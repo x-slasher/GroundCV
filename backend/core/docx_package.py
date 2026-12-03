@@ -100,9 +100,6 @@ class DocxPackage:
             return serialize(self._trees[name], self._raw[name])
         return self._raw[name]
 
-    def original_raw(self, name: str) -> bytes:
-        return self._raw[name]
-
     def xml(self, name: str) -> etree._ElementTree:
         """Parsed part (cached). Call `mark_modified` after changing it."""
         if name not in self._trees:

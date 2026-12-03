@@ -25,8 +25,6 @@ NS = {
     "xml": "http://www.w3.org/XML/1998/namespace",
 }
 
-REL_BASE = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/"
-
 
 def qn(tag: str) -> str:
     """'w:p' -> '{namespace}p'."""

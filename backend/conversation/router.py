@@ -48,29 +48,6 @@ IntentName = Literal[
     "delete_profile",
     "list_changes",
 ]
-ROUTED = (
-    "answer",
-    "edit_request",
-    "question",
-    "new_jd",
-    "export",
-    "cover_letter",
-    "email",
-    "profile_view",
-    "profile_edit",
-    "forget",
-    "skip",
-    "off_topic",
-    "correct_fact",
-    "approve",
-    "choose_format",
-    "retry",
-    "confirm",
-    "stop",
-    "choose_option",
-    "delete_profile",
-    "title_change",
-)
 
 
 class Intent(BaseModel):

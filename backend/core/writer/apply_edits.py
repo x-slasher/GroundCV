@@ -44,12 +44,6 @@ log = logging.getLogger(__name__)
 
 W_TAB, W_BR, W_CR = qn("w:tab"), qn("w:br"), qn("w:cr")
 FIXED = {W_TAB: "\t", W_BR: "\n", W_CR: "\n"}
-# Children of a cloned paragraph that never travel with an insert (fields, bookmarks,
-# comments, drawings, hyperlinks without their relationship).
-CLONE_DROP = {
-    qn("w:bookmarkStart"), qn("w:bookmarkEnd"), qn("w:commentRangeStart"),
-    qn("w:commentRangeEnd"), qn("w:fldSimple"), qn("w:proofErr"), qn("w:sdt"),
-}  # fmt: skip
 _SEPARATORS = (" | ", " • ", "; ", ", ", " · ", "|", ";", ",")
 ORDER = {"rephrase": 0, "add_skill": 0, "reorder_skills": 0, "insert": 1, "move": 2, "drop": 3}
 
@@ -161,11 +155,15 @@ def replace_text(p: etree._Element, styles: StyleSheet, new_text: str) -> None:
 
 def clone_for_insert(anchor: etree._Element, text: str) -> etree._Element:
     """A copy of a sibling paragraph (same pPr, so the same bullet numbering) holding one
-    plain run with the first run's formatting and the new text."""
+    plain run with the first run's formatting and the new text. A section break in the pPr
+    stays with the sibling only: a copy would start an extra section after the new line."""
     new = etree.Element(W_P, nsmap=anchor.nsmap)
     ppr = anchor.find(W_PPR)
     if ppr is not None:
-        new.append(copy.deepcopy(ppr))
+        ppr = copy.deepcopy(ppr)
+        for sect in ppr.findall(qn("w:sectPr")):
+            ppr.remove(sect)
+        new.append(ppr)
     first_run = next((r for r in anchor.iter(W_R) if r.find(W_T) is not None), None)
     run = etree.SubElement(new, W_R)
     if first_run is not None and first_run.find(W_RPR) is not None:

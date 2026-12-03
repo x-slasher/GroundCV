@@ -32,3 +32,29 @@ async def test_audit10_1_font_check_runs_off_the_event_loop(
     with pytest.raises(_Stop):
         await build_cv(job, build_llm(), Settings(), tmp_path / "w", tmp_path / "out")
     assert seen == {"on_loop_thread": False}
+
+
+def test_audit10_2_insert_never_copies_a_section_break() -> None:
+    """AUDIT10-2 (hard rule 3, PLAN 6.4): an insert clones its sibling's paragraph properties
+    (bullet numbering) but never its section break (w:sectPr). In Word files the break often
+    sits on the last line of text before it; a copied break would start an extra section
+    after the new line (a new page by default). The anchor keeps its own break untouched."""
+    from lxml import etree
+
+    from core.ingest.ooxml import qn
+    from core.writer.apply_edits import clone_for_insert
+
+    w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+    anchor = etree.fromstring(
+        f'<w:p xmlns:w="{w}"><w:pPr><w:pStyle w:val="ListBullet"/>'
+        '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>'
+        '<w:sectPr><w:type w:val="continuous"/><w:cols w:num="2"/></w:sectPr></w:pPr>'
+        "<w:r><w:t>Excel</w:t></w:r></w:p>"
+    )
+    before = etree.tostring(anchor)
+    new = clone_for_insert(anchor, "Power BI")
+    ppr = new.find(qn("w:pPr"))
+    assert ppr.find(qn("w:numPr")) is not None and ppr.find(qn("w:pStyle")) is not None
+    assert new.find(f".//{qn('w:sectPr')}") is None
+    assert "".join(new.itertext()) == "Power BI"
+    assert etree.tostring(anchor) == before

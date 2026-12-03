@@ -50,11 +50,6 @@ def is_counted(
     return bool(settings.get(OTHER_CATEGORIES[requirement.category], settings.get("all", False)))
 
 
-def round_half_up(value: float, places: int = 1) -> float:
-    quantum = Decimal(1).scaleb(-places)
-    return float(Decimal(str(value)).quantize(quantum, rounding=ROUND_HALF_UP))
-
-
 def compute_score(
     requirements: Sequence[Requirement],
     matches: Sequence[Match],

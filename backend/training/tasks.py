@@ -45,7 +45,6 @@ from evals.prompt_evals import (
 
 TaskName = Literal["route", "parse_answers", "extract_jd"]
 TASKS: tuple[TaskName, ...] = ("route", "parse_answers", "extract_jd")
-REASONS = ("kept", "schema", "guard", "label", "no_call")
 NON_SKILL = ("experience_years", "education", "language", "location")
 
 

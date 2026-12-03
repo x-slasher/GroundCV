@@ -124,10 +124,6 @@ def pdf_words(pdf: Path) -> list[Word]:
     return out
 
 
-def pdf_text(pdf: Path) -> str:
-    return " ".join(w.text for w in pdf_words(pdf))
-
-
 # ---------------------------------------------------------------------------
 # Layout check
 

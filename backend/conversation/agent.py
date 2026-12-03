@@ -44,7 +44,6 @@ log = logging.getLogger(__name__)
 
 MAX_TOOL_CALLS = 4
 MAX_MODEL_CALLS = 6
-MAX_BUILDS = 1  # build_cv ends the loop
 MAX_MODEL_FAILURES = 2
 STEP_OUTPUT_TOKENS = 200
 OWN_WORDS_SHARE = 0.9

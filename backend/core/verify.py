@@ -121,7 +121,6 @@ def check_draft(text: str, answer: Answer) -> list[str]:
 
 Layer = Literal["code", "nli", "llm"]
 _YEAR = re.compile(r"\b(19\d{2}|20\d{2})\b")
-_CAPITALISED = re.compile(r"\b[A-Z][a-zA-Z0-9&.-]+(?:\s+[A-Z][a-zA-Z0-9&.-]+)*")
 
 
 @dataclass

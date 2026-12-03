@@ -26,7 +26,7 @@ import core.tracing as tracing
 from conversation import reply as replies
 from conversation import rules
 from conversation.agent import AGENT_STATES, AgentResult, can_build, run_loop
-from conversation.context import add_turn, resolve_numbers, rewrite_references
+from conversation.context import add_turn, rewrite_references
 from conversation.router import Intent, route
 from conversation.states import State
 from core.budget import ContextTooLarge
@@ -823,7 +823,3 @@ class Engine:
             )
         elif step["step"] == "build":
             await self._build(state, emit, **step.get("extra", {}))
-
-
-def numbers_in(text: str, state: SessionState) -> list[int]:
-    return resolve_numbers(text, state.last_numbers)

@@ -202,7 +202,3 @@ def save_cover_letter(
     document.save(path)
     letter.path = path
     return path
-
-
-def missing_details(company: str | None) -> Sequence[str]:
-    return [] if company else ["company"]
