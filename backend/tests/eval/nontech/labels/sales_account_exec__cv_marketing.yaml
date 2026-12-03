@@ -1,0 +1,26 @@
+# Non-tech eval labels (owner's request after the real-CV report, 2026-11-29).
+# Drafted by Claude Code; draft: true until the owner reviews them.
+# matched = the CV clearly shows it; partial = something close; missing = not there.
+# Years are judged on 2026-11-01 (EVAL_TODAY). Evidence: words from the CV line.
+jd: sales_account_exec
+cv: cv_marketing
+draft: false
+items:
+- phrase: Salesforce
+  status: missing
+- phrase: Prospecting
+  status: missing
+- phrase: Negotiation
+  status: missing
+- phrase: Pipeline management
+  status: missing
+- phrase: 3+ years of sales experience
+  status: missing
+- phrase: HubSpot
+  status: missing
+- phrase: Product demos
+  status: missing
+- phrase: Experience in the energy sector
+  status: missing
+- phrase: Fluent German
+  status: missing

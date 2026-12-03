@@ -1,0 +1,26 @@
+Data Engineer, Example Payments
+
+Example Payments processes card payments for online shops across Europe. The data team
+builds the pipelines and models that finance, risk and product teams rely on every day.
+
+Your role
+- Build and run batch and streaming pipelines.
+- Model data in our warehouse so analysts can answer questions quickly.
+- Improve data quality checks and monitoring.
+
+You must have
+- Python
+- SQL
+- Apache Airflow
+- dbt
+- BigQuery or Snowflake
+- 3+ years of data engineering experience
+
+Bonus points
+- Spark
+- Kafka
+- Looker
+- Terraform
+- A degree in a quantitative field such as mathematics or statistics
+
+Benefits include private health cover, a pension plan and flexible hours.

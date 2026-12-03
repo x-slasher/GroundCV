@@ -1,0 +1,30 @@
+# Labels drafted by Claude Code; reviewed by the owner 2026-11-23 (Stage 2 human check).
+jd: sre
+cv: cv_textbox_sidebar
+draft: false
+items:
+- phrase: Linux
+  status: missing
+- phrase: Kubernetes
+  status: matched
+  evidence:
+  - kubernetes
+- phrase: Prometheus
+  status: missing
+- phrase: Grafana
+  status: missing
+- phrase: Incident response and on-call experience
+  status: missing
+- phrase: Python or Go
+  status: matched
+  evidence:
+  - python
+  - go
+- phrase: 5+ years of experience in operations or SRE
+  status: missing
+- phrase: Terraform
+  status: matched
+  evidence:
+  - terraform
+- phrase: Kafka
+  status: missing

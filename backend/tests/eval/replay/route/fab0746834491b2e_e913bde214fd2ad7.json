@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "edit_request",
+    "items": [],
+    "option": "",
+    "text": "can you add Terraform to my CV"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "e913bde214fd2ad7d5808cdd521a87e2da35684191197a60d639baa00eecf84d"
+}

@@ -1,0 +1,25 @@
+Full Stack Developer, Example Health
+
+Example Health builds booking and reminder tools for clinics. We are a small team that
+values simple, well-tested code and close work with the clinics we serve.
+
+The job
+- Build features across our Django backend and web front end.
+- Keep background jobs reliable.
+- Talk to clinic staff to understand their problems.
+
+Essential
+- Python
+- Django
+- PostgreSQL
+- JavaScript
+- Celery
+- 3+ years of professional software development
+- Based in the UK or with the right to work in the UK
+
+Desirable
+- React
+- Docker
+- AWS
+
+Salary, share options and a cycle-to-work scheme. Office in Leeds, two days a week.

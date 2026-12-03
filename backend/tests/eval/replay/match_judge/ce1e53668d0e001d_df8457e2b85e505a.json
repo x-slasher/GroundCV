@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "ce1e53668d0e001d788d628c7a236e462eaa72d470f32aee38080e4669f6705c",
+ "prompt_name": "match_judge",
+ "response": {
+  "results": [
+   {
+    "fact_ids": [],
+    "note": "",
+    "requirement_id": "R5",
+    "status": "missing"
+   }
+  ]
+ },
+ "schema": "JudgeReply",
+ "variables_sha256": "df8457e2b85e505a65f630e33792472d92db0effb25e1c3fbbddaa7d57625185"
+}

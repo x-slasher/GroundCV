@@ -1,0 +1,12 @@
+{
+ "fixed_sha256": "6477fedfef43dea332ace018a32a8fb07b204e1359d249d8a938556824939ae2",
+ "prompt_name": "parse_correction",
+ "response": {
+  "field": "end",
+  "is_correction": true,
+  "role": "Company A",
+  "value": "January 2021"
+ },
+ "schema": "CorrectionReply",
+ "variables_sha256": "fa41f14458b3e2026fdbfb5a1eac35067e132d46fe35f09ca7576f180f841ee0"
+}

@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "edit_request",
+    "items": [],
+    "option": "",
+    "text": "make the cover letter warmer"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "3e198f21bcee201d8c5c764bd9aad1954a16365057f03c96ac250730fa8f0e0c"
+}

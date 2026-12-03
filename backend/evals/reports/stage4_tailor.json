@@ -1,0 +1,334 @@
+{
+ "pairs": [
+  {
+   "pair": "backend_python/cv_single_column",
+   "status": "ok",
+   "pages": 1,
+   "base_pages": 1,
+   "ops": {
+    "skill": 1,
+    "answer": 1,
+    "reorder": 15
+   },
+   "notes": []
+  },
+  {
+   "pair": "data_analyst/cv_layout_table",
+   "status": "ok",
+   "pages": 1,
+   "base_pages": 1,
+   "ops": {
+    "skill": 1,
+    "answer": 1,
+    "reorder": 9
+   },
+   "notes": []
+  },
+  {
+   "pair": "data_engineer/cv_data_tables",
+   "status": "ok",
+   "pages": 1,
+   "base_pages": 1,
+   "ops": {
+    "skill": 1,
+    "answer": 1,
+    "reorder": 7
+   },
+   "notes": []
+  },
+  {
+   "pair": "devops_platform/cv_textbox_sidebar",
+   "status": "ok",
+   "pages": 1,
+   "base_pages": 1,
+   "ops": {
+    "answer": 1,
+    "reorder": 9
+   },
+   "notes": []
+  },
+  {
+   "pair": "eng_manager/cv_word_template_sdt",
+   "status": "ok",
+   "pages": 1,
+   "base_pages": 1,
+   "ops": {
+    "summary": 1,
+    "answer": 1,
+    "reorder": 8
+   },
+   "notes": []
+  },
+  {
+   "pair": "frontend_react/cv_single_column",
+   "status": "ok",
+   "pages": 1,
+   "base_pages": 1,
+   "ops": {
+    "skill": 1,
+    "reorder": 16,
+    "answer": 1
+   },
+   "notes": []
+  },
+  {
+   "pair": "fullstack_django/cv_layout_table",
+   "status": "ok",
+   "pages": 1,
+   "base_pages": 1,
+   "ops": {
+    "skill": 1,
+    "answer": 1,
+    "reorder": 9
+   },
+   "notes": []
+  },
+  {
+   "pair": "ml_engineer/cv_data_tables",
+   "status": "ok",
+   "pages": 1,
+   "base_pages": 1,
+   "ops": {
+    "skill": 1,
+    "answer": 1,
+    "reorder": 7
+   },
+   "notes": []
+  },
+  {
+   "pair": "mobile_app/cv_textbox_sidebar",
+   "status": "ok",
+   "pages": 1,
+   "base_pages": 1,
+   "ops": {
+    "skill": 1,
+    "answer": 1,
+    "reorder": 9
+   },
+   "notes": []
+  },
+  {
+   "pair": "sre/cv_word_template_sdt",
+   "status": "ok",
+   "pages": 1,
+   "base_pages": 1,
+   "ops": {
+    "summary": 1,
+    "skill": 1,
+    "answer": 1,
+    "reorder": 8
+   },
+   "notes": []
+  }
+ ],
+ "unexplained": [],
+ "over_budget": [],
+ "metrics": {
+  "lines_failing_final_verifier": 0.0,
+  "tailored_pairs": 10.0
+ },
+ "review": [
+  [
+   "backend_python/cv_single_column",
+   "Used Kafka for internal tools for the team at Northwind Logistics.",
+   [
+    "internal tools for the team",
+    "Northwind Logistics",
+    "Kafka",
+    "Senior Backend Engineer, Northwind Logistics, Mar 2021 to Present"
+   ]
+  ],
+  [
+   "backend_python/cv_single_column",
+   "Kafka",
+   [
+    "internal tools for the team",
+    "Northwind Logistics",
+    "Kafka",
+    "Senior Backend Engineer, Northwind Logistics, Mar 2021 to Present"
+   ]
+  ],
+  [
+   "data_analyst/cv_layout_table",
+   "Used Tableau to create internal tools for the team at Meadow Health.",
+   [
+    "internal tools for the team",
+    "Meadow Health",
+    "Tableau",
+    "Software Engineer, Meadow Health, Jan 2020 to Present"
+   ]
+  ],
+  [
+   "data_analyst/cv_layout_table",
+   "Tableau",
+   [
+    "internal tools for the team",
+    "Meadow Health",
+    "Tableau",
+    "Software Engineer, Meadow Health, Jan 2020 to Present"
+   ]
+  ],
+  [
+   "data_engineer/cv_data_tables",
+   "Used Kafka for internal tools for the team at Coral Payments.",
+   [
+    "internal tools for the team",
+    "Coral Payments",
+    "Kafka",
+    "Data Engineer, Coral Payments, Apr 2021 to Present"
+   ]
+  ],
+  [
+   "data_engineer/cv_data_tables",
+   "Kafka",
+   [
+    "internal tools for the team",
+    "Coral Payments",
+    "Kafka",
+    "Data Engineer, Coral Payments, Apr 2021 to Present"
+   ]
+  ],
+  [
+   "devops_platform/cv_textbox_sidebar",
+   "Used Jenkins for internal tools for the team at Lantern Systems.",
+   [
+    "internal tools for the team",
+    "Lantern Systems",
+    "CI/CD with Jenkins",
+    "Platform Engineer, Lantern Systems, May 2021 to Present"
+   ]
+  ],
+  [
+   "eng_manager/cv_word_template_sdt",
+   "Frontend Developer focused on building accessible and fast web applications using React and TypeScript. Experience includes rebuilding course players and improving Lighthouse accessibility scores.",
+   [
+    "Rebuilt the course player in React and TypeScript.",
+    "Raised the Lighthouse accessibility score from 62 to 98.",
+    "React",
+    "TypeScript"
+   ]
+  ],
+  [
+   "eng_manager/cv_word_template_sdt",
+   "Used internal tools for the team while hiring engineers at Orchid Learning.",
+   [
+    "internal tools for the team",
+    "Orchid Learning",
+    "Hiring engineers",
+    "Frontend Developer, Orchid Learning, Mar 2021 to Present"
+   ]
+  ],
+  [
+   "frontend_react/cv_single_column",
+   "Used React to build internal tools for the team at Northwind Logistics.",
+   [
+    "internal tools for the team",
+    "Northwind Logistics",
+    "React",
+    "Senior Backend Engineer, Northwind Logistics, Mar 2021 to Present"
+   ]
+  ],
+  [
+   "frontend_react/cv_single_column",
+   "React",
+   [
+    "internal tools for the team",
+    "Northwind Logistics",
+    "React",
+    "Senior Backend Engineer, Northwind Logistics, Mar 2021 to Present"
+   ]
+  ],
+  [
+   "fullstack_django/cv_layout_table",
+   "Used JavaScript to build internal tools for the team.",
+   [
+    "internal tools for the team",
+    "Meadow Health",
+    "JavaScript",
+    "Software Engineer, Meadow Health, Jan 2020 to Present"
+   ]
+  ],
+  [
+   "fullstack_django/cv_layout_table",
+   "JavaScript",
+   [
+    "internal tools for the team",
+    "Meadow Health",
+    "JavaScript",
+    "Software Engineer, Meadow Health, Jan 2020 to Present"
+   ]
+  ],
+  [
+   "ml_engineer/cv_data_tables",
+   "Used PyTorch for internal tools for the team.",
+   [
+    "internal tools for the team",
+    "Coral Payments",
+    "PyTorch",
+    "Data Engineer, Coral Payments, Apr 2021 to Present"
+   ]
+  ],
+  [
+   "ml_engineer/cv_data_tables",
+   "PyTorch",
+   [
+    "internal tools for the team",
+    "Coral Payments",
+    "PyTorch",
+    "Data Engineer, Coral Payments, Apr 2021 to Present"
+   ]
+  ],
+  [
+   "mobile_app/cv_textbox_sidebar",
+   "Used Swift for internal tools for the team.",
+   [
+    "internal tools for the team",
+    "Lantern Systems",
+    "Swift",
+    "Platform Engineer, Lantern Systems, May 2021 to Present"
+   ]
+  ],
+  [
+   "mobile_app/cv_textbox_sidebar",
+   "Swift",
+   [
+    "internal tools for the team",
+    "Lantern Systems",
+    "Swift",
+    "Platform Engineer, Lantern Systems, May 2021 to Present"
+   ]
+  ],
+  [
+   "sre/cv_word_template_sdt",
+   "Frontend Developer focused on building web applications using React and TypeScript, with experience improving accessibility scores and optimizing bundle size.",
+   [
+    "Frontend Developer, Orchid Learning, Mar 2021 to Present",
+    "Rebuilt the course player in React and TypeScript.",
+    "Raised the Lighthouse accessibility score from 62 to 98.",
+    "Cut bundle size by 40% with code splitting.",
+    "React",
+    "TypeScript"
+   ]
+  ],
+  [
+   "sre/cv_word_template_sdt",
+   "Used Linux for internal tools for the team.",
+   [
+    "internal tools for the team",
+    "Orchid Learning",
+    "Linux",
+    "Frontend Developer, Orchid Learning, Mar 2021 to Present"
+   ]
+  ],
+  [
+   "sre/cv_word_template_sdt",
+   "Linux",
+   [
+    "internal tools for the team",
+    "Orchid Learning",
+    "Linux",
+    "Frontend Developer, Orchid Learning, Mar 2021 to Present"
+   ]
+  ]
+ ]
+}

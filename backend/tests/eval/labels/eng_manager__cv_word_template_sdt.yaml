@@ -1,0 +1,25 @@
+# Labels drafted by Claude Code; reviewed by the owner 2026-11-23 (Stage 2 human check).
+jd: eng_manager
+cv: cv_word_template_sdt
+draft: false
+items:
+- phrase: Team leadership
+  status: missing
+- phrase: 7+ years of software engineering experience
+  status: matched
+- phrase: Hiring engineers
+  status: missing
+- phrase: Agile or Scrum
+  status: missing
+- phrase: Code review
+  status: missing
+- phrase: Stakeholder communication
+  status: missing
+- phrase: Fluent English
+  status: missing
+- phrase: Based in London or able to come to the London office twice a week
+  status: missing
+- phrase: Python
+  status: missing
+- phrase: AWS
+  status: missing

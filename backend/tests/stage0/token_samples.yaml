@@ -1,0 +1,36 @@
+# Synthetic texts for the token-estimate reference counts (R17, R63). No real personal data.
+# Each sample starts with different words so Ollama cannot reuse a cached prefix between them.
+samples:
+  cv_prose: |
+    Senior Backend Engineer, Northwind Logistics (Mar 2021 to Present)
+    Built REST APIs with FastAPI and PostgreSQL serving 2.3 million requests a day.
+    Mentored three junior developers and introduced code review guidelines for the team.
+    Cut the nightly batch runtime from 4 hours to 35 minutes by moving it to async workers.
+    Software Engineer, Bluefin Analytics (Jun 2018 to Feb 2021)
+    Maintained the Django reporting service and migrated 40 dashboards to React.
+  jd_text: |
+    About the role: we are hiring a backend engineer to join our payments platform team.
+    You will design and operate services that move money for thousands of small businesses.
+    Must have: 5+ years of backend development, Python, PostgreSQL, REST API design,
+    experience with Kafka or another event streaming system, and running Kubernetes in production.
+    Nice to have: Terraform, AWS, Redis, CI/CD pipelines, and a degree in computer science.
+    We offer remote work within Europe, a learning budget, and 30 days of paid leave.
+  json_schema: |
+    {"type": "object", "properties": {"requirements": {"type": "array", "items": {"type":
+    "object", "properties": {"id": {"type": "string"}, "text": {"type": "string"}, "type":
+    {"enum": ["must", "nice"]}, "category": {"enum": ["skill", "experience_years", "education",
+    "language", "location", "soft"]}}, "required": ["id", "text", "type", "category"]}}},
+    "required": ["requirements"]}
+  bullets_numbers: |
+    - Reduced p95 latency from 820 ms to 140 ms across 12 services (Q3 2023).
+    - Processed about 50k order events a day on Kafka 3.6 with 99.95% uptime.
+    - Saved EUR 18,400 a year by right-sizing 37 EC2 instances and 4 RDS clusters.
+    - Led 4 developers; shipped v2.0 on 2024-05-14, two weeks before the deadline.
+    - Skills: Python 3.12, Go 1.22, SQL, k8s, Docker, GitHub Actions, gRPC, OAuth 2.0.
+  mixed_markup: |
+    <cv_text>
+    EDUCATION | Lakeside University | BSc Computer Science | First Class | 2017
+    Certifications: AWS Solutions Architect (Associate), CKA — Certified Kubernetes Administrator
+    Languages: English (fluent), Spanish (B2); Interests: rowing, open-source, chess
+    Links: example.com/dev · example.org/blog · +44 7700 900123
+    </cv_text>

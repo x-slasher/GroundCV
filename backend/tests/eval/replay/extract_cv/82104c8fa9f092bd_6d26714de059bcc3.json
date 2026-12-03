@@ -1,0 +1,23 @@
+{
+ "fixed_sha256": "82104c8fa9f092bd3b4f5dc1b6e24878b1bd3f00e462ae063612e882f1708aee",
+ "prompt_name": "extract_cv",
+ "response": {
+  "facts": [
+   {
+    "address": "body/tbl[0]/tr[0]/tc[1]/p[7]",
+    "company": "Pennine Retail",
+    "degree": "",
+    "end": "Dec 2019",
+    "institute": "",
+    "kind": "role",
+    "name": "",
+    "result": "",
+    "start": "Sep 2018",
+    "title": "Junior Developer",
+    "year": ""
+   }
+  ]
+ },
+ "schema": "ExtractReply",
+ "variables_sha256": "6d26714de059bcc34543fc05615efa0176e435745916e284de0ad6699cc31a65"
+}

@@ -1,0 +1,19 @@
+{
+ "fixed_sha256": "d83bf1149e0fc115a2e00d963b2f691c84fda41a84d8036d2f463988139c4c9f",
+ "prompt_name": "agent_step",
+ "response": {
+  "action": "call",
+  "drop_bullets": [],
+  "format": "",
+  "instruction": "tighten it",
+  "keep_extra_page": false,
+  "message": "",
+  "number": 1,
+  "question": "",
+  "reason": "",
+  "remove": [],
+  "tool": "revise_addition"
+ },
+ "schema": "AgentStep",
+ "variables_sha256": "0106a40e4078bcdb79e84d9697242868f1a5fa0cd5bf8f2521382333411cba6a"
+}

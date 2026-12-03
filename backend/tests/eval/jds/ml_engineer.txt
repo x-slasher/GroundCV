@@ -1,0 +1,24 @@
+Machine Learning Engineer, Example Retail AI
+
+Example Retail AI builds demand forecasting models for supermarkets. You will take models
+from research into production and keep them running well.
+
+The role
+- Train, evaluate and deploy forecasting models.
+- Build training and serving pipelines.
+- Monitor model quality in production.
+
+Requirements
+- Python
+- PyTorch or TensorFlow
+- MLOps
+- SQL
+- Docker
+- MSc in Computer Science, Machine Learning or a related field
+
+Nice to have
+- Spark
+- Kubernetes
+- AWS
+
+We offer conference budgets, remote-first working and stock options.

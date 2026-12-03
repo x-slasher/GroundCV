@@ -1,0 +1,37 @@
+# Labels drafted by Claude Code; reviewed by the owner 2026-11-23 (Stage 2 human check).
+jd: frontend_react
+cv: cv_word_template_sdt
+draft: false
+items:
+- phrase: React
+  status: matched
+  evidence:
+  - react
+- phrase: TypeScript
+  status: matched
+  evidence:
+  - typescript
+- phrase: CSS
+  status: matched
+  evidence:
+  - css
+- phrase: Accessibility (WCAG)
+  status: matched
+  evidence:
+  - accessibility score
+- phrase: End-to-end testing with Playwright or Cypress
+  status: matched
+  evidence:
+  - playwright
+- phrase: 3+ years of frontend development
+  status: matched
+- phrase: Next.js
+  status: missing
+- phrase: GraphQL
+  status: missing
+- phrase: Design systems
+  status: matched
+  evidence:
+  - component library
+- phrase: Node.js
+  status: missing

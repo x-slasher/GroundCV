@@ -1,0 +1,30 @@
+# Non-tech eval labels (owner's request after the real-CV report, 2026-11-29).
+# Drafted by Claude Code; draft: true until the owner reviews them.
+# matched = the CV clearly shows it; partial = something close; missing = not there.
+# Years are judged on 2026-11-01 (EVAL_TODAY). Evidence: words from the CV line.
+jd: marketing_digital
+cv: cv_student
+draft: false
+items:
+- phrase: Paid social advertising
+  status: missing
+- phrase: Email marketing
+  status: missing
+- phrase: Google Analytics
+  status: missing
+- phrase: SEO
+  status: missing
+- phrase: Content writing
+  status: missing
+- phrase: 3+ years of digital marketing experience
+  status: missing
+- phrase: Mailchimp
+  status: missing
+- phrase: Canva
+  status: matched
+  evidence:
+  - canva
+- phrase: Google Ads
+  status: missing
+- phrase: A degree in marketing or communications
+  status: missing

@@ -1,0 +1,26 @@
+Frontend Developer, Example Learning
+
+Example Learning makes online courses for adult learners. Our web app is used by 400,000
+students, many of whom rely on screen readers, so accessibility is part of everything we
+build.
+
+You will
+- Build new course features with designers and backend engineers.
+- Keep the web app fast and accessible on every device.
+- Write tests that let us release with confidence.
+
+Requirements
+- React
+- TypeScript
+- CSS
+- Accessibility (WCAG)
+- End-to-end testing with Playwright or Cypress
+- 3+ years of frontend development
+
+Nice to have
+- Next.js
+- GraphQL
+- Design systems
+- Node.js
+
+We offer a four-day week trial, a learning budget and regular team days.

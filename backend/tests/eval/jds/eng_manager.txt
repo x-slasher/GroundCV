@@ -1,0 +1,26 @@
+Engineering Manager, Example Logistics Software
+
+Example Logistics Software builds warehouse management tools. We are hiring a manager for
+a team of six engineers working on our order and stock services.
+
+As a manager you will
+- Lead, coach and support the engineers in your team.
+- Plan work with product and operations stakeholders.
+- Keep delivery steady and quality high.
+
+Requirements
+- Team leadership
+- 7+ years of software engineering experience
+- Hiring engineers
+- Agile or Scrum
+- Code review
+- Stakeholder communication
+- Fluent English
+- Based in London or able to come to the London office twice a week
+
+Nice to have
+- Python
+- AWS
+
+Benefits include a management training programme, private health cover and 30 days of
+holiday.

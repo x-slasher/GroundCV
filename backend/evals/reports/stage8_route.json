@@ -1,0 +1,37 @@
+{
+ "prompt": "route",
+ "metric": "routing_accuracy",
+ "current_runs": [
+  0.9333333333333333,
+  0.9333333333333333,
+  0.9333333333333333
+ ],
+ "candidate_runs": [
+  0.9333333333333333,
+  0.9333333333333333,
+  0.9333333333333333
+ ],
+ "current_mean": 0.9333333333333333,
+ "candidate_mean": 0.9333333333333333,
+ "fixed_tokens": {
+  "current": 756,
+  "candidate": 756
+ },
+ "median_seconds_per_case": {
+  "current": 2.6940812418333127,
+  "candidate": 2.6852157676666746
+ },
+ "checks": {
+  "locked": [],
+  "leaks": [],
+  "budget": []
+ },
+ "decision": {
+  "adopt": false,
+  "reasons": [
+   "mean gain +0.000 is below +0.05"
+  ]
+ },
+ "candidate_sha256": "f9902d8cb68f5192288d05685b7960f1a56a7a54292a2cfb1f25db8ccafb483d",
+ "adopted": false
+}

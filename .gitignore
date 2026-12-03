@@ -1,0 +1,41 @@
+# Personal data: never commit
+private/
+*.docx
+!backend/tests/fixtures/**/*.docx
+*.pdf
+!docs/**/*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+*.egg-info/
+
+# Web app
+frontend/node_modules/
+frontend/dist/
+
+# Local app data and tools
+.groundcv/
+.claude/settings.local.json
+.env
+*.log
+
+# Generated test fixtures
+backend/tests/fixtures/generated/
+
+# Stage 9 training outputs (datasets, adapters, GGUF files)
+backend/training/out/
+
+# Internal build notes (spec, decisions, progress log, stage specs): kept on this machine only.
+# The public docs are SETUP, FINETUNE, PERFORMANCE, PROMPT-OPTIMIZATION and the screenshot.
+docs/PLAN.md
+docs/DECISIONS.md
+docs/PROGRESS.md
+docs/FUTURE.md
+docs/stages/

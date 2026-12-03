@@ -1,0 +1,955 @@
+{
+ "config": "configured",
+ "metrics": {
+  "label_agreement": 0.9565217391304348,
+  "label_agreement/cv_marketing": 0.9444444444444444,
+  "label_agreement/cv_sales": 0.8823529411764706,
+  "label_agreement/cv_student": 1.0,
+  "label_agreement/cv_teacher": 1.0,
+  "recall_at_5": 1.0,
+  "schema_errors": 0.0,
+  "judge_calls": 0.0,
+  "median_seconds_per_jd": 25.14773992699992,
+  "median_prompt_eval_seconds": 4.344735
+ },
+ "pairs": [
+  {
+   "jd": "designer_graphic",
+   "cv": "cv_marketing",
+   "agreed": 9,
+   "total": 9,
+   "judge_calls": 0,
+   "seconds": 28.24,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "Adobe Illustrator",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Adobe Illustrator",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "Adobe Photoshop",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Adobe Photoshop",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "Figma",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Figma",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R3"
+    },
+    {
+     "phrase": "Typography",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Typography",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R4"
+    },
+    {
+     "phrase": "2+ years of graphic design experience",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "2+ years of graphic design experience",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R5"
+    },
+    {
+     "phrase": "Canva",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Canva",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R6"
+    },
+    {
+     "phrase": "Social media graphics",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Social media graphics",
+     "method": "rerank",
+     "recall_hit": true,
+     "requirement_id": "R7"
+    },
+    {
+     "phrase": "Print design",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Print design",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R8"
+    },
+    {
+     "phrase": "Motion graphics",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Motion graphics",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R9"
+    }
+   ]
+  },
+  {
+   "jd": "designer_graphic",
+   "cv": "cv_student",
+   "agreed": 9,
+   "total": 9,
+   "judge_calls": 0,
+   "seconds": 25.44,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "Adobe Illustrator",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Adobe Illustrator",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "Adobe Photoshop",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Adobe Photoshop",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "Figma",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Figma",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R3"
+    },
+    {
+     "phrase": "Typography",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Typography",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R4"
+    },
+    {
+     "phrase": "2+ years of graphic design experience",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "2+ years of graphic design experience",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R5"
+    },
+    {
+     "phrase": "Canva",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Canva",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R6"
+    },
+    {
+     "phrase": "Social media graphics",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Social media graphics",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R7"
+    },
+    {
+     "phrase": "Print design",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Print design",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R8"
+    },
+    {
+     "phrase": "Motion graphics",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Motion graphics",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R9"
+    }
+   ]
+  },
+  {
+   "jd": "marketing_digital",
+   "cv": "cv_marketing",
+   "agreed": 9,
+   "total": 10,
+   "judge_calls": 0,
+   "seconds": 25.54,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "Paid social advertising",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Paid social advertising",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "Email marketing",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Email marketing",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "Google Analytics",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Google Analytics",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R3"
+    },
+    {
+     "phrase": "SEO",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "SEO",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R4"
+    },
+    {
+     "phrase": "Content writing",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Content writing",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R5"
+    },
+    {
+     "phrase": "3+ years of digital marketing experience",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "3+ years of digital marketing experience",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R6"
+    },
+    {
+     "phrase": "Mailchimp",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Mailchimp",
+     "method": "synonym",
+     "recall_hit": true,
+     "requirement_id": "R7"
+    },
+    {
+     "phrase": "Canva",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Canva",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R8"
+    },
+    {
+     "phrase": "Google Ads",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Google Ads",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R9"
+    },
+    {
+     "phrase": "A degree in marketing or communications",
+     "expected": "matched",
+     "got": "missing",
+     "requirement": "degree in marketing or communications",
+     "method": "rerank",
+     "recall_hit": true,
+     "requirement_id": "R10"
+    }
+   ]
+  },
+  {
+   "jd": "marketing_digital",
+   "cv": "cv_student",
+   "agreed": 10,
+   "total": 10,
+   "judge_calls": 0,
+   "seconds": 24.85,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "Paid social advertising",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Paid social advertising",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "Email marketing",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Email marketing",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "Google Analytics",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Google Analytics",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R3"
+    },
+    {
+     "phrase": "SEO",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "SEO",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R4"
+    },
+    {
+     "phrase": "Content writing",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Content writing",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R5"
+    },
+    {
+     "phrase": "3+ years of digital marketing experience",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "3+ years of digital marketing experience",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R6"
+    },
+    {
+     "phrase": "Mailchimp",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Mailchimp",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R7"
+    },
+    {
+     "phrase": "Canva",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Canva",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R8"
+    },
+    {
+     "phrase": "Google Ads",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Google Ads",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R9"
+    },
+    {
+     "phrase": "A degree in marketing or communications",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "degree in marketing or communications",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R10"
+    }
+   ]
+  },
+  {
+   "jd": "operations_coordinator",
+   "cv": "cv_marketing",
+   "agreed": 7,
+   "total": 8,
+   "judge_calls": 0,
+   "seconds": 24.13,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "Microsoft Excel",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Microsoft Excel",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "Inventory management",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Inventory management",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "Process improvement",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Process improvement",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R3"
+    },
+    {
+     "phrase": "Supplier management",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Supplier management",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R4"
+    },
+    {
+     "phrase": "2+ years in an operations role",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "2+ years in an operations role",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R5"
+    },
+    {
+     "phrase": "Salesforce",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Salesforce",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R6"
+    },
+    {
+     "phrase": "Training new staff",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Training new staff",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R7"
+    },
+    {
+     "phrase": "Event coordination",
+     "expected": "matched",
+     "got": "missing",
+     "requirement": "Event coordination",
+     "method": "rerank",
+     "recall_hit": true,
+     "requirement_id": "R8"
+    }
+   ]
+  },
+  {
+   "jd": "operations_coordinator",
+   "cv": "cv_sales",
+   "agreed": 7,
+   "total": 8,
+   "judge_calls": 0,
+   "seconds": 24.27,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "Microsoft Excel",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Microsoft Excel",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "Inventory management",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Inventory management",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "Process improvement",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Process improvement",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R3"
+    },
+    {
+     "phrase": "Supplier management",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Supplier management",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R4"
+    },
+    {
+     "phrase": "2+ years in an operations role",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "2+ years in an operations role",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R5"
+    },
+    {
+     "phrase": "Salesforce",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Salesforce",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R6"
+    },
+    {
+     "phrase": "Training new staff",
+     "expected": "matched",
+     "got": "missing",
+     "requirement": "Training new staff",
+     "method": "rerank",
+     "recall_hit": true,
+     "requirement_id": "R7"
+    },
+    {
+     "phrase": "Event coordination",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Event coordination",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R8"
+    }
+   ]
+  },
+  {
+   "jd": "sales_account_exec",
+   "cv": "cv_marketing",
+   "agreed": 9,
+   "total": 9,
+   "judge_calls": 0,
+   "seconds": 24.38,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "Salesforce",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Salesforce",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "Prospecting",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Prospecting",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "Negotiation",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Negotiation",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R3"
+    },
+    {
+     "phrase": "Pipeline management",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Pipeline management",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R4"
+    },
+    {
+     "phrase": "3+ years of sales experience",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "3+ years of sales experience",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R5"
+    },
+    {
+     "phrase": "HubSpot",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "HubSpot",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R6"
+    },
+    {
+     "phrase": "Product demos",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Product demos",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R7"
+    },
+    {
+     "phrase": "Experience in the energy sector",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Experience in the energy sector",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R8"
+    },
+    {
+     "phrase": "Fluent German",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Fluent German",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R9"
+    }
+   ]
+  },
+  {
+   "jd": "sales_account_exec",
+   "cv": "cv_sales",
+   "agreed": 8,
+   "total": 9,
+   "judge_calls": 0,
+   "seconds": 23.29,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "Salesforce",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Salesforce",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "Prospecting",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Prospecting",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "Negotiation",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Negotiation",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R3"
+    },
+    {
+     "phrase": "Pipeline management",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Pipeline management",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R4"
+    },
+    {
+     "phrase": "3+ years of sales experience",
+     "expected": "matched",
+     "got": "partial",
+     "requirement": "3+ years of sales experience",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R5"
+    },
+    {
+     "phrase": "HubSpot",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "HubSpot",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R6"
+    },
+    {
+     "phrase": "Product demos",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Product demos",
+     "method": "synonym",
+     "recall_hit": true,
+     "requirement_id": "R7"
+    },
+    {
+     "phrase": "Experience in the energy sector",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Experience in the energy sector",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R8"
+    },
+    {
+     "phrase": "Fluent German",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Fluent German",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R9"
+    }
+   ]
+  },
+  {
+   "jd": "teacher_maths",
+   "cv": "cv_student",
+   "agreed": 10,
+   "total": 10,
+   "judge_calls": 0,
+   "seconds": 28.62,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "A teaching qualification (PGCE or equivalent)",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "PGCE or equivalent",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "Experience teaching GCSE mathematics",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Experience teaching GCSE mathematics",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "Classroom management",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Classroom management",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R3"
+    },
+    {
+     "phrase": "Curriculum planning",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Curriculum planning",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R4"
+    },
+    {
+     "phrase": "3+ years of teaching experience",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "3+ years of teaching experience",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R5"
+    },
+    {
+     "phrase": "A level mathematics teaching",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "A level mathematics teaching",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R6"
+    },
+    {
+     "phrase": "Experience mentoring trainee teachers",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Experience mentoring trainee teachers",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R7"
+    },
+    {
+     "phrase": "Google Classroom",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Google Classroom",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R8"
+    },
+    {
+     "phrase": "Supporting students with special educational needs",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Supporting students with special educational needs",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R9"
+    },
+    {
+     "phrase": "Form tutor experience",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Form tutor experience",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R10"
+    }
+   ]
+  },
+  {
+   "jd": "teacher_maths",
+   "cv": "cv_teacher",
+   "agreed": 10,
+   "total": 10,
+   "judge_calls": 0,
+   "seconds": 28.6,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "A teaching qualification (PGCE or equivalent)",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "PGCE or equivalent",
+     "method": "rerank",
+     "recall_hit": true,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "Experience teaching GCSE mathematics",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Experience teaching GCSE mathematics",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "Classroom management",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Classroom management",
+     "method": "rerank",
+     "recall_hit": true,
+     "requirement_id": "R3"
+    },
+    {
+     "phrase": "Curriculum planning",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Curriculum planning",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R4"
+    },
+    {
+     "phrase": "3+ years of teaching experience",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "3+ years of teaching experience",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R5"
+    },
+    {
+     "phrase": "A level mathematics teaching",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "A level mathematics teaching",
+     "method": "rerank",
+     "recall_hit": true,
+     "requirement_id": "R6"
+    },
+    {
+     "phrase": "Experience mentoring trainee teachers",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Experience mentoring trainee teachers",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R7"
+    },
+    {
+     "phrase": "Google Classroom",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Google Classroom",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R8"
+    },
+    {
+     "phrase": "Supporting students with special educational needs",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Supporting students with special educational needs",
+     "method": "rerank",
+     "recall_hit": true,
+     "requirement_id": "R9"
+    },
+    {
+     "phrase": "Form tutor experience",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Form tutor experience",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R10"
+    }
+   ]
+  }
+ ]
+}

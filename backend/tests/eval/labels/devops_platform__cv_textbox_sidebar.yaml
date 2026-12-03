@@ -1,0 +1,40 @@
+# Labels drafted by Claude Code; reviewed by the owner 2026-11-23 (Stage 2 human check).
+jd: devops_platform
+cv: cv_textbox_sidebar
+draft: false
+items:
+- phrase: Kubernetes
+  status: matched
+  evidence:
+  - kubernetes
+- phrase: Terraform
+  status: matched
+  evidence:
+  - terraform
+- phrase: CI/CD with GitHub Actions or Jenkins
+  status: matched
+  evidence:
+  - jenkins to github actions
+- phrase: Go or Python
+  status: matched
+  evidence:
+  - python
+  - go
+- phrase: Prometheus
+  status: missing
+- phrase: 4+ years of DevOps or SRE experience
+  status: matched
+- phrase: Helm
+  status: matched
+  evidence:
+  - helm
+- phrase: Argo CD
+  status: matched
+  evidence:
+  - argo cd
+- phrase: AWS
+  status: missing
+- phrase: Loki
+  status: matched
+  evidence:
+  - loki

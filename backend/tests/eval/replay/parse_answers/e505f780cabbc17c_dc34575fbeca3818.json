@@ -1,0 +1,35 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 10,
+    "kind": "work",
+    "level": "production",
+    "scale": "",
+    "status": "yes",
+    "text": "Kafka at Company A for payment events, in production",
+    "what": "payment events",
+    "when": "",
+    "where": "Company A"
+   },
+   {
+    "item": 12,
+    "kind": "work",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "Terraform",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "dc34575fbeca3818e6025686355ea1763d940c55b40e46d2b4f0b786820f9a62"
+}

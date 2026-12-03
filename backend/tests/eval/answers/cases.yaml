@@ -1,0 +1,107 @@
+# Gap-answer eval set (Stage 8, answer_mapping_v2). Synthetic. Drafted by Claude Code
+# 2026-11-27; draft: true until the owner reviews it (Stage 8 human check).
+#
+# expect: item number -> "status" or "status:level". Status is yes, no or skip. A level after
+# the colon must match exactly; "yes:-" means no level may be set. Without a colon the level
+# is not checked. Items not listed must not be touched.
+# count: item numbers of "other" items the user asks to count, or "all".
+# split: train / dev / test, fixed after the first optimization run (never reshuffle).
+draft: false
+
+item_sets:
+  reference:  # jd_reference (R25), numbered as in R57
+    items:
+      - {number: 9, text: Team leadership, category: soft, status: partial, evidence: "Mentored two junior developers through their first year."}
+      - {number: 10, text: Kafka}
+      - {number: 11, text: Kubernetes in production}
+      - {number: 12, text: Terraform, type: nice}
+    others:
+      - {number: 13, text: BSc in Computer Science, category: education}
+      - {number: 14, text: 5+ years of backend development, category: experience_years}
+  frontend:  # tests/eval/jds/frontend_react.txt
+    items:
+      - {number: 5, text: CSS}
+      - {number: 6, text: End-to-end testing with Playwright or Cypress}
+      - {number: 7, text: Next.js, type: nice}
+      - {number: 8, text: GraphQL, type: nice}
+      - {number: 9, text: Design systems, type: nice, status: partial, evidence: "Built shared button and form components."}
+    others:
+      - {number: 10, text: 3+ years of frontend development, category: experience_years}
+  data:  # tests/eval/jds/data_engineer.txt
+    items:
+      - {number: 4, text: Apache Airflow}
+      - {number: 5, text: dbt}
+      - {number: 6, text: BigQuery or Snowflake, status: partial, evidence: "Loaded data into Postgres for reporting."}
+      - {number: 7, text: Spark, type: nice}
+      - {number: 8, text: Looker, type: nice}
+    others:
+      - {number: 9, text: A degree in a quantitative field such as mathematics or statistics, category: education}
+
+cases:
+  # --- reference (the 5 Stage 3 messages are a01 to a05) ---
+  - {id: a01, split: train, items: reference, message: "10 yes, at company B for order events, about 50k a day. 12 no. 9 i led 4 devs on the payments project", expect: {10: "yes:production", 12: "no", 9: "yes:led"}}
+  - {id: a02, split: test, items: reference, message: "no terraform. kubernetes only locally on my laptop", expect: {12: "no", 11: "yes:used"}}
+  - {id: a03, split: dev, items: reference, message: "For 11: we ran our services on Kubernetes in production at Company A for two years. Skip 10.", expect: {11: "yes:production", 10: "skip"}}
+  - {id: a04, split: test, items: reference, message: "I led a team of three engineers at Company B (that's 9). Never used Kafka.", expect: {9: "yes:led", 10: "no"}}
+  - {id: a05, split: train, items: reference, message: "12 - yes, I wrote Terraform modules for our AWS setup at Company A. 11 no.", expect: {12: "yes", 11: "no"}}
+  - {id: a06, split: train, items: reference, message: "9 yes that covers it", expect: {9: "yes"}}
+  - {id: a07, split: train, items: reference, message: "kafka: used it in a side project to stream sensor readings, nothing at work", expect: {10: "yes"}}
+  - {id: a08, split: dev, items: reference, message: "11 no, 12 no, 10 no", expect: {11: "no", 12: "no", 10: "no"}}
+  - {id: a09, split: test, items: reference, message: "skip 9 and 12", expect: {9: "skip", 12: "skip"}}
+  - {id: a10, split: train, items: reference, message: "I've only done the Kafka quickstart tutorial, so just tried it", expect: {10: "yes:familiar"}}
+  - {id: a11, split: train, items: reference, message: "Terraform yes at Company B, we manage all our infra with it in production", expect: {12: "yes:production"}}
+  - {id: a12, split: test, items: reference, message: "10 yes. 11 yes. count 13", expect: {10: "yes", 11: "yes"}, count: [13]}
+  - {id: a13, split: dev, items: reference, message: "count all. 12 no", expect: {12: "no"}, count: all}
+  - {id: a14, split: train, items: reference, message: "none of the kafka or kubernetes stuff, sorry", expect: {10: "no", 11: "no"}}
+  - {id: a15, split: test, items: reference, message: "11: I set up our EKS clusters at Company B and ran them in production for 3 years", expect: {11: "yes:production"}}
+  - {id: a16, split: train, items: reference, message: "for 9, I was tech lead for a team of 5 at Company B", expect: {9: "yes:led"}}
+  - {id: a17, split: dev, items: reference, message: "10 - learning it right now in a course", expect: {10: "yes:familiar"}}
+  - {id: a18, split: train, items: reference, message: "12 yes but only for personal projects", expect: {12: "yes"}}
+  - {id: a19, split: test, items: reference, message: "Kafka no. Terraform yes, at Company A I wrote the modules for our staging environment", expect: {10: "no", 12: "yes:used"}}
+  - {id: a20, split: train, items: reference, message: "please skip the kubernetes question", expect: {11: "skip"}}
+  - {id: a21, split: dev, items: reference, message: "9 no, mentoring was informal", expect: {9: "no"}}
+  - {id: a22, split: train, items: reference, message: "10 yes at Company B, 11 yes at Company B, 12 no", expect: {10: "yes", 11: "yes", 12: "no"}}
+  - {id: a23, split: test, items: reference, message: "What I have: Kafka at Company A for payment events, in production. What I don't have: Terraform.", expect: {10: "yes:production", 12: "no"}}
+  - {id: a24, split: train, items: reference, message: "11 i only used minikube locally", expect: {11: "yes:used"}}
+  - {id: a25, split: dev, items: reference, message: "yes to 10 and 12", expect: {10: "yes", 12: "yes"}}
+  - {id: a26, split: train, items: reference, message: "10 no 11 no 12 no 9 yes", expect: {10: "no", 11: "no", 12: "no", 9: "yes"}}
+  - {id: a27, split: test, items: reference, message: "I have the degree, count it please. Kafka no.", expect: {10: "no"}, count: [13]}
+  - {id: a28, split: train, items: reference, message: "I've used Terraform at work for small things", expect: {12: "yes:used"}}
+  - {id: a29, split: dev, items: reference, message: "Led the Kafka migration at Company B, 6 engineers", expect: {10: "yes:led"}}
+  - {id: a30, split: train, items: reference, message: "9: yes, I also run the weekly team standup and do code reviews", expect: {9: "yes"}}
+  - {id: a31, split: train, items: reference, message: "11 skip, 12 no, 10 yes at Company A where I built consumers for click events", expect: {11: "skip", 12: "no", 10: "yes"}}
+  - {id: a32, split: train, items: reference, message: "kubernetes yes, we deploy everything to k8s in production at Company B", expect: {11: "yes:production"}}
+  - {id: a33, split: dev, items: reference, message: "10 yes 50k msgs/sec at Company B", expect: {10: "yes:production"}}
+  - {id: a34, split: train, items: reference, message: "12 no. I'd like to skip 11.", expect: {12: "no", 11: "skip"}}
+  # --- frontend ---
+  - {id: f01, split: train, items: frontend, message: "5 yes, I write CSS every day at Orchid Learning. 7 no.", expect: {5: "yes", 7: "no"}}
+  - {id: f02, split: test, items: frontend, message: "Playwright yes at Orchid Learning for our checkout tests", expect: {6: "yes"}}
+  - {id: f03, split: dev, items: frontend, message: "7 yes I built my portfolio in Next.js. 8 no", expect: {7: "yes", 8: "no"}}
+  - {id: f04, split: train, items: frontend, message: "9 - yes, I led the design system work for 2 years", expect: {9: "yes:led"}}
+  - {id: f05, split: test, items: frontend, message: "GraphQL: just tried it in a tutorial", expect: {8: "yes:familiar"}}
+  - {id: f06, split: train, items: frontend, message: "skip 6, 7 and 8", expect: {6: "skip", 7: "skip", 8: "skip"}}
+  - {id: f07, split: dev, items: frontend, message: "count 10. 5 yes", expect: {5: "yes"}, count: [10]}
+  - {id: f08, split: train, items: frontend, message: "Next.js in production at Orchid Learning for the marketing site", expect: {7: "yes:production"}}
+  - {id: f09, split: test, items: frontend, message: "6 no, 9 no", expect: {6: "no", 9: "no"}}
+  - {id: f10, split: train, items: frontend, message: "CSS yes, Next.js no, GraphQL no", expect: {5: "yes", 7: "no", 8: "no"}}
+  - {id: f11, split: dev, items: frontend, message: "We used Cypress for end-to-end tests at Orchid Learning, I wrote most of them", expect: {6: "yes"}}
+  - {id: f12, split: train, items: frontend, message: "8 yes, I use GraphQL with Apollo at work", expect: {8: "yes:used"}}
+  - {id: f13, split: test, items: frontend, message: "9 yes that's exactly it", expect: {9: "yes"}}
+  - {id: f14, split: train, items: frontend, message: "design systems: no, the components were just for one app", expect: {9: "no"}}
+  - {id: f15, split: dev, items: frontend, message: "7 i'm learning it", expect: {7: "yes:familiar"}}
+  - {id: f16, split: train, items: frontend, message: "5 yes, 6 yes with Playwright, 7 no, 8 no", expect: {5: "yes", 6: "yes", 7: "no", 8: "no"}}
+  # --- data ---
+  - {id: d01, split: train, items: data, message: "4 yes, I run Airflow DAGs in production at Coral Payments. 5 no.", expect: {4: "yes:production", 5: "no"}}
+  - {id: d02, split: test, items: data, message: "dbt yes, we model the whole warehouse with dbt at Coral Payments", expect: {5: "yes"}}
+  - {id: d03, split: dev, items: data, message: "6: we use Snowflake at work, I write queries in it every day", expect: {6: "yes:used"}}
+  - {id: d04, split: train, items: data, message: "Spark no, Looker no", expect: {7: "no", 8: "no"}}
+  - {id: d05, split: test, items: data, message: "skip 7. 8 yes, I build Looker dashboards for the finance team", expect: {7: "skip", 8: "yes"}}
+  - {id: d06, split: train, items: data, message: "I have a maths degree, count 9", expect: {}, count: [9]}
+  - {id: d07, split: dev, items: data, message: "4 just tried it on a course", expect: {4: "yes:familiar"}}
+  - {id: d08, split: train, items: data, message: "7 yes, I led the Spark migration with 3 engineers", expect: {7: "yes:led"}}
+  - {id: d09, split: test, items: data, message: "BigQuery no, never used Snowflake either", expect: {6: "no"}}
+  - {id: d10, split: train, items: data, message: "5 yes 6 no 7 no 8 yes", expect: {5: "yes", 6: "no", 7: "no", 8: "yes"}}
+  - {id: d11, split: dev, items: data, message: "airflow yes at a previous job, used it for nightly batch jobs", expect: {4: "yes"}}
+  - {id: d12, split: train, items: data, message: "8: skip", expect: {8: "skip"}}
+  - {id: d13, split: test, items: data, message: "Spark only locally on my laptop", expect: {7: "yes:used"}}
+  - {id: d14, split: dev, items: data, message: "count all, 4 no", expect: {4: "no"}, count: all}

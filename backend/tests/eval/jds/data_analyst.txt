@@ -1,0 +1,24 @@
+Data Analyst, Example Telecom
+
+Example Telecom provides broadband and mobile services. Our analytics team helps the
+business understand customers, network quality and churn.
+
+What you will do
+- Build dashboards and reports for the retention and network teams.
+- Analyse large data sets to find trends and problems.
+- Present findings to non-technical colleagues.
+
+Requirements
+- SQL
+- Tableau or Power BI
+- Python
+- Statistics
+- 2+ years of experience as a data analyst
+
+Nice to have
+- Looker
+- dbt
+- Excel
+- A degree in mathematics, statistics or a similar subject
+
+Hybrid working, training budget and a generous pension.

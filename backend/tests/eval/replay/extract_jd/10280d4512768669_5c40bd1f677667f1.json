@@ -1,0 +1,75 @@
+{
+ "fixed_sha256": "10280d451276866998eec97ce81dc24d62aabc0390c66a1666a85874b7a0e03f",
+ "prompt_name": "extract_jd",
+ "response": {
+  "requirements": [
+   {
+    "category": "skill",
+    "text": "Kubernetes",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Terraform",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "CI/CD with GitHub Actions",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "CI/CD with Jenkins",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Go",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Python",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Prometheus",
+    "type": "must"
+   },
+   {
+    "category": "experience_years",
+    "text": "4+ years of DevOps or SRE experience",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Helm",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "Argo CD",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "AWS",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "Loki",
+    "type": "nice"
+   },
+   {
+    "category": "location",
+    "text": "Remote within Europe",
+    "type": "must"
+   }
+  ]
+ },
+ "schema": "JDReply",
+ "variables_sha256": "5c40bd1f677667f15db28e1ff5058799c2ba6453c6973de808d1bd7b2b854b8e"
+}

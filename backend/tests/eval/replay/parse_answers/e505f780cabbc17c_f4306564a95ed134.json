@@ -1,0 +1,24 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 12,
+    "kind": "work",
+    "level": "used",
+    "scale": "",
+    "status": "yes",
+    "text": "I wrote Terraform modules for the staging environment at Company B",
+    "what": "wrote Terraform modules for the staging environment",
+    "when": "",
+    "where": "Company B"
+   }
+  ],
+  "count": [],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "f4306564a95ed13430cfa1491d66d0d33bf8961ae09816e5fdd74f6a2213f7f8"
+}

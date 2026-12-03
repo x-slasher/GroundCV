@@ -1,0 +1,19 @@
+{
+ "fixed_sha256": "d83bf1149e0fc115a2e00d963b2f691c84fda41a84d8036d2f463988139c4c9f",
+ "prompt_name": "agent_step",
+ "response": {
+  "action": "call",
+  "drop_bullets": [],
+  "format": "",
+  "instruction": "",
+  "keep_extra_page": false,
+  "message": "can you add Terraform to my CV",
+  "number": 0,
+  "question": "",
+  "reason": "",
+  "remove": [],
+  "tool": "record_answers"
+ },
+ "schema": "AgentStep",
+ "variables_sha256": "326e75345b2f271f29d2b4cca9443e05fb44fd439ca895f813a45f20ad0f98e8"
+}

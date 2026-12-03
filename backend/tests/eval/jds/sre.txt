@@ -1,0 +1,24 @@
+Site Reliability Engineer, Example Hosting
+
+Example Hosting runs managed databases for thousands of customers. Our SRE team keeps the
+platform reliable, responds to incidents and builds the automation that prevents them.
+
+Responsibilities
+- Take part in the on-call rotation and lead incident reviews.
+- Improve monitoring and alerting.
+- Automate routine operations work.
+
+Requirements
+- Linux
+- Kubernetes
+- Prometheus
+- Grafana
+- Incident response and on-call experience
+- Python or Go
+- 5+ years of experience in operations or SRE
+
+Nice to have
+- Terraform
+- Kafka
+
+On-call is paid, and we offer a home office budget and private health cover.

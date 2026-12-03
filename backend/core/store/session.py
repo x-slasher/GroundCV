@@ -1,0 +1,174 @@
+"""Session state and session stores (R42): in memory (tests) and on disk (Stage 5: one folder
+per session under GROUNDCV_HOME/sessions/, last-activity time, 24-hour expiry).
+
+A session holds everything about the current job (PLAN 3.4): the JD, requirements, matches,
+score, numbered items, session answers, proposals. A new JD replaces it.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import time
+from pathlib import Path
+from typing import Protocol
+
+from pydantic import BaseModel, Field
+
+from core.schemas import (
+    Answer,
+    Match,
+    ProposedAddition,
+    Requirement,
+    ResultsView,
+    ScoreResult,
+)
+
+
+class CorrectionRecord(BaseModel):
+    fact_id: str
+    field: str
+    old: str
+    new: str
+    printed: bool
+
+
+class SessionState(BaseModel):
+    session_id: str = "default"
+    cv_path: str | None = None  # working copy inside the session folder
+    jd_text: str | None = None
+    company: str | None = None  # from the JD, for output file names
+    requirements: list[Requirement] = Field(default_factory=list)
+    original_matches: list[Match] = Field(default_factory=list)  # before any answer
+    matches: list[Match] = Field(default_factory=list)
+    score: ScoreResult | None = None
+    view: ResultsView | None = None
+    numbers: dict[str, int] = Field(default_factory=dict)  # requirement id -> item number
+    count_other: dict[str, bool] = Field(default_factory=dict)
+    count_ids: list[str] = Field(default_factory=list)
+    answers: list[Answer] = Field(default_factory=list)  # this session's answers
+    pending_followup: str | None = None  # requirement key awaiting a follow-up answer
+    corrections: list[CorrectionRecord] = Field(default_factory=list)
+    proposals: list[ProposedAddition] = Field(default_factory=list)
+    approved: list[ProposedAddition] = Field(default_factory=list)
+    removed_keys: list[str] = Field(default_factory=list)  # additions removed at approval
+    # Conversation (Stage 5)
+    conv_state: str = "WAIT_INPUT"
+    paused_from: str | None = None  # state before a stop (R30, R54)
+    interrupted: dict | None = None  # the step to rerun on "try again": {"step": ..., "args": ...}
+    pending: dict | None = None  # an open question: {"kind": ..., "options": [...]}
+    turns: list[dict] = Field(default_factory=list)  # last turns: {"role": ..., "text": ...}
+    last_numbers: list[int] = Field(default_factory=list)  # item numbers last shown
+    analysis_only: bool = False  # tracked changes refused (R10) or uneditable CV
+    delivered: list[str] = Field(default_factory=list)  # files delivered
+    drop_bullets: list[int] = Field(default_factory=list)  # CV bullets the user asked to drop
+    new_cv: str | None = None  # an uploaded CV not analysed yet (path in the session folder)
+    jd_waiting: str | None = None  # a job post received before the CV
+    format: str = "both"  # docx, pdf or both
+    skipped: list[int] = Field(default_factory=list)  # items skipped during gap Q&A
+    skips_offered: bool = False  # skipped items were offered once more (PLAN 4.5)
+    change_list: list[str] = Field(default_factory=list)  # changes in the delivered file
+    # Stage 10: approved added lines the user removed after delivery (numbers), and rewordings
+    # of approved lines ({"number", "old", "new"}). Both reset when lines are proposed again.
+    removed_additions: list[int] = Field(default_factory=list)
+    revisions: list[dict] = Field(default_factory=list)
+
+    @property
+    def analyzed(self) -> bool:
+        return self.view is not None
+
+    def new_job(self) -> None:
+        """A new JD replaces everything about the previous job (PLAN 3.4)."""
+        keep = {
+            "session_id": self.session_id,
+            "cv_path": self.cv_path,
+            "turns": self.turns,
+            "format": self.format,
+        }
+        fresh = SessionState(**keep)
+        for name in type(self).model_fields:
+            setattr(self, name, getattr(fresh, name))
+
+
+class SessionStore(Protocol):
+    def get(self, session_id: str = "default") -> SessionState: ...
+
+    def save(self, state: SessionState) -> None: ...
+
+    def clear(self, session_id: str = "default") -> None: ...
+
+
+class MemorySessionStore:
+    """One process, one active session per install (R41)."""
+
+    def __init__(self) -> None:
+        self._states: dict[str, SessionState] = {}
+
+    def get(self, session_id: str = "default") -> SessionState:
+        return self._states.setdefault(session_id, SessionState(session_id=session_id))
+
+    def save(self, state: SessionState) -> None:
+        self._states[state.session_id] = state
+
+    def clear(self, session_id: str = "default") -> None:
+        self._states.pop(session_id, None)
+
+
+STATE_FILE = "state.json"
+
+
+class FileSessionStore:
+    """Sessions on disk: GROUNDCV_HOME/sessions/<id>/state.json plus every job artifact
+    (uploads, outputs, render folders) in the same folder, so cleanup removes all of it."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = Path(root)
+        self.root.mkdir(parents=True, exist_ok=True)
+
+    def folder(self, session_id: str = "default") -> Path:
+        if not session_id.replace("-", "").replace("_", "").isalnum():
+            raise ValueError("Invalid session id.")
+        path = self.root / session_id
+        path.mkdir(parents=True, exist_ok=True)
+        return path
+
+    def get(self, session_id: str = "default") -> SessionState:
+        state_file = self.root / session_id / STATE_FILE
+        if state_file.is_file():
+            return SessionState.model_validate_json(state_file.read_text(encoding="utf-8"))
+        return SessionState(session_id=session_id)
+
+    def save(self, state: SessionState) -> None:
+        folder = self.folder(state.session_id)
+        tmp = folder / (STATE_FILE + ".tmp")
+        tmp.write_text(state.model_dump_json(), encoding="utf-8")
+        tmp.replace(folder / STATE_FILE)
+        touch(folder)
+
+    def clear(self, session_id: str = "default") -> None:
+        shutil.rmtree(self.root / session_id, ignore_errors=True)
+
+    def clear_job(self, session_id: str = "default") -> None:
+        """A new JD: remove everything about the previous job but keep the session."""
+        folder = self.root / session_id
+        if not folder.exists():
+            return
+        for child in folder.iterdir():
+            if child.name in (STATE_FILE, ACTIVITY_FILE, "uploads", ".busy"):
+                continue
+            shutil.rmtree(child, ignore_errors=True) if child.is_dir() else child.unlink()
+
+
+ACTIVITY_FILE = ".last_activity"
+
+
+def touch(folder: Path) -> None:
+    (folder / ACTIVITY_FILE).write_text(json.dumps({"at": time.time()}), encoding="utf-8")
+
+
+def last_activity(folder: Path) -> float:
+    marker = folder / ACTIVITY_FILE
+    try:
+        return float(json.loads(marker.read_text(encoding="utf-8"))["at"])
+    except (OSError, ValueError, KeyError):
+        return folder.stat().st_mtime if folder.exists() else 0.0

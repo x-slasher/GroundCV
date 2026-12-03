@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "cover_letter",
+    "items": [],
+    "option": "Example Commerce",
+    "text": "write a cover letter for Example Commerce"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "6c9efc45c2732cbc5e78c03d460d3cbe0fced09a622cf3cd9876fedada26649d"
+}

@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "ce1e53668d0e001d788d628c7a236e462eaa72d470f32aee38080e4669f6705c",
+ "prompt_name": "match_judge",
+ "response": {
+  "results": [
+   {
+    "fact_ids": [
+     "F013"
+    ],
+    "note": "",
+    "requirement_id": "R10",
+    "status": "matched"
+   }
+  ]
+ },
+ "schema": "JudgeReply",
+ "variables_sha256": "be4e4baedd49bb07a9535ee6efdcb5a38efc452f6719bd0987b2d87d78e7f272"
+}

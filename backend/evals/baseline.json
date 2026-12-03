@@ -1,0 +1,48 @@
+{
+ "history": [
+  {
+   "date": "2026-11-22",
+   "reason": "Stage 2 live eval (gate 5 --live run, jina reranker, thresholds 0.55/0.60): agreement 0.912, every eval CV >= 0.85, recall@5 0.965",
+   "report": "latest.json"
+  },
+  {
+   "date": "2026-11-22",
+   "reason": "Stage 3 answer mapping (4 of 5 after the mention rule) and Stage 4 grounding with NLI plus the 10-JD tailoring eval",
+   "report": "stage3_4_metrics.json"
+  },
+  {
+   "date": "2026-11-27",
+   "reason": "Stage 8 baseline: routing_accuracy and answer_mapping_v2 on the test split with the current prompts (mean of 3 live runs; draft labels, before any tuning)",
+   "report": "stage8_current.json"
+  },
+  {
+   "date": "2026-12-02",
+   "reason": "Stage 10: change-request eval adopted (S10-L01 on 0.789 vs off 0.367, 0 violations); baseline from the recorded test-split run with the agent on (replay 0.800, 0 violations)",
+   "report": "stage10_replay.json"
+  }
+ ],
+ "metrics": {
+  "agent_rule_violations": 0.0,
+  "answer_mapping": 0.8,
+  "answer_mapping_v2": 0.8125,
+  "change_request_success": 0.8,
+  "false_reject_rate": 0.0,
+  "grounding_llm_calls": 0.0,
+  "judge_calls": 4.0,
+  "label_agreement": 0.9122448979591836,
+  "label_agreement/cv_data_tables": 0.8877551020408163,
+  "label_agreement/cv_layout_table": 0.8979591836734694,
+  "label_agreement/cv_single_column": 0.9285714285714286,
+  "label_agreement/cv_textbox_sidebar": 0.9081632653061225,
+  "label_agreement/cv_word_template_sdt": 0.9387755102040817,
+  "lines_failing_final_verifier": 0.0,
+  "median_prompt_eval_seconds": 4.649747,
+  "median_seconds_per_jd": 26.38633885099989,
+  "median_seconds_per_line": 0.002031341500696726,
+  "recall_at_5": 0.9652173913043478,
+  "routing_accuracy": 0.9333333333333333,
+  "schema_errors": 0.0,
+  "tailored_pairs": 10.0,
+  "unsupported_line_recall": 1.0
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "fixed_sha256": "10280d451276866998eec97ce81dc24d62aabc0390c66a1666a85874b7a0e03f",
+ "prompt_name": "extract_jd",
+ "response": {
+  "requirements": [
+   {
+    "category": "soft",
+    "text": "Team leadership",
+    "type": "must"
+   },
+   {
+    "category": "experience_years",
+    "text": "7+ years of software engineering experience",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Hiring engineers",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Agile",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Scrum",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Code review",
+    "type": "must"
+   },
+   {
+    "category": "soft",
+    "text": "Stakeholder communication",
+    "type": "must"
+   },
+   {
+    "category": "language",
+    "text": "Fluent English",
+    "type": "must"
+   },
+   {
+    "category": "location",
+    "text": "Based in London",
+    "type": "must"
+   },
+   {
+    "category": "location",
+    "text": "Able to come to the London office twice a week",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Python",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "AWS",
+    "type": "nice"
+   }
+  ]
+ },
+ "schema": "JDReply",
+ "variables_sha256": "13a3cf34fb43f51330b9ae150ff5d202ad263b28dade6395c7b7f894d90f6baf"
+}

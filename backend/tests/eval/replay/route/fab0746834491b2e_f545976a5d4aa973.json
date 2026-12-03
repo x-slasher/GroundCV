@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "off_topic",
+    "items": [],
+    "option": "",
+    "text": "tell me a joke"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "f545976a5d4aa9732bbc3caca498b0f9a54d5224a3e82713af299d886eca37cc"
+}

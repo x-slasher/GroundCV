@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "edit_request",
+    "items": [
+     2
+    ],
+    "option": "",
+    "text": "can you start the Kafka bullet with a different verb"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "6d58da2a21abb477e9e634f0e86c1fca87be437adb0c02a111465a894ebbb98d"
+}

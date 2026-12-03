@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "new_jd",
+    "items": [],
+    "option": "",
+    "text": "Backend Engineer at Northwind Logistics, needs Python, Django and PostgreSQL"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "3624dff5ca08dccdb4685f28e7adf49a9b192615a7563daed76ccad000223c9a"
+}

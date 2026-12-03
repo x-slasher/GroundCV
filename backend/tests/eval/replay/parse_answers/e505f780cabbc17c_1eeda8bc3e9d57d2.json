@@ -1,0 +1,28 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 13,
+    "kind": "certification",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "I have the degree, count it please",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   13
+  ],
+  "count_all": false,
+  "unmapped": [
+   "Kafka no."
+  ]
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "1eeda8bc3e9d57d2378f982e2c347c31b09dfd41ed8095a5d83a7191e5f7343d"
+}

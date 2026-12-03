@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "edit_request",
+    "items": [],
+    "option": "",
+    "text": "add Terraform as well"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "04e3a49db2e4130f5865608a5b1b91cd73a9ae3886f25cbe411329e43dc91556"
+}

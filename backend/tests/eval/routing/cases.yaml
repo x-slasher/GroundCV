@@ -1,0 +1,214 @@
+# Routing eval set (Stage 8, routing_accuracy). Synthetic. Drafted by Claude Code 2026-11-27;
+# draft: true until the owner reviews it (Stage 8 human check).
+#
+# Each case runs the whole route() function (code rules first, then the model) in a session
+# situation built from `situations` below. `expect` is the ordered intent list:
+#   intent             the intent name only
+#   answer[10,12]      an answer; the set of item numbers it is about (by number or by name)
+#   answer[*]          an answer with any item numbers (a follow-up reply names no item)
+#   choose_format=pdf  choose_format or confirm with its option (docx/pdf/both, yes/no)
+# split: train / dev / test, fixed after the first optimization run (never reshuffle).
+draft: false
+
+situations:
+  new:
+    conv_state: WAIT_INPUT
+  cv_only:
+    conv_state: WAIT_INPUT
+    cv: true
+  results:
+    conv_state: SHOW_RESULT
+    cv: true
+    jd: true
+    analyzed: true
+    last: "Your match is 6.7/10. Answer any of 9 to 12 in your own words, in any order. Say no for the ones you don't have. The job also lists 13 and 14. Should I count any of them in your score?"
+  gap_qa:
+    conv_state: GAP_QA
+    cv: true
+    jd: true
+    analyzed: true
+    last: "Thanks. Your score is now 7.5/10. Items 11 and 12 are still open."
+  followup:
+    conv_state: GAP_QA
+    cv: true
+    jd: true
+    analyzed: true
+    followup: kafka
+    last: "Thanks. Your score is now 8.0/10. Where did you use Kafka? Name the company or the project."
+  proposals:
+    conv_state: PROPOSE_ADDITIONS
+    cv: true
+    jd: true
+    analyzed: true
+    proposals: 3
+    last: "Here are the lines I would add. 1. Experience, Company B: ... 2. Skills: ... 3. Experience, Company A: ... Approve them, change one, or remove one."
+  page_budget:
+    conv_state: BUILDING
+    cv: true
+    jd: true
+    analyzed: true
+    proposals: 2
+    pending: {kind: page_budget, options: ["keep the extra page", "remove 1", "remove 2"]}
+    last: "With the new lines the CV is 2 pages instead of 1. Keep the extra page, or remove one of the new lines (1 or 2)?"
+  delivered:
+    conv_state: DELIVERED
+    cv: true
+    jd: true
+    analyzed: true
+    delivered: true
+    last: "Your tailored CV is ready. Do you want it as DOCX, PDF or both?"
+  forget_pending:
+    conv_state: DELIVERED
+    cv: true
+    jd: true
+    analyzed: true
+    delivered: true
+    pending: {kind: forget, skill: kafka}
+    last: "Should I forget what you told me about Kafka? Yes or no."
+  delete_pending:
+    conv_state: DELIVERED
+    cv: true
+    jd: true
+    analyzed: true
+    delivered: true
+    pending: {kind: delete}
+    last: "This deletes your saved CV, facts and answers. Are you sure? Yes or no."
+  job_choice:
+    conv_state: WAIT_INPUT
+    cv: true
+    jd: true
+    pending: {kind: job_choice, options: ["Backend Engineer", "Platform Engineer"]}
+    last: "This post lists two roles: Backend Engineer and Platform Engineer. Which one should I use?"
+
+cases:
+  # --- new session ---
+  - {id: r001, split: train, situation: new, message: "hi, what can you do?", expect: [question]}
+  - {id: r002, split: train, situation: new, message: "how do I prepare for a system design interview?", expect: [question]}
+  - {id: r003, split: dev, situation: new, message: "what's the weather like in Dhaka today?", expect: [off_topic]}
+  - {id: r004, split: test, situation: new, message: "stop", expect: [stop]}
+  - {id: r005, split: train, situation: new, message: "https://jobs.example.com/12345", expect: [url_only]}
+  - {id: r006, split: train, situation: new, message: "Senior Backend Engineer at Example Commerce. We build the order and payment services behind a busy online marketplace. Must have Python, PostgreSQL, REST API design, Kafka and team leadership. Nice to have Docker, AWS and Terraform. Also five years of backend work.", expect: [new_jd]}
+  - {id: r007, split: dev, situation: new, message: "what do you know about me?", expect: [profile_view]}
+  - {id: r008, split: test, situation: new, message: "delete my profile and everything you saved", expect: [delete_profile]}
+  - {id: r009, split: train, situation: new, message: "write me a poem about cats", expect: [off_topic]}
+  - {id: r010, split: train, situation: new, message: "is it worth getting an AWS certification for a backend role?", expect: [question]}
+  - {id: r011, split: dev, situation: new, message: "should I mention a career gap on my CV?", expect: [question]}
+  - {id: r012, split: test, situation: new, message: "tell me a joke", expect: [off_topic]}
+  - {id: r013, split: train, situation: new, message: "go", expect: [retry]}
+  - {id: r014, split: train, situation: new, message: "can you help me write a LinkedIn summary?", expect: [question]}
+  # --- CV uploaded, no job post yet ---
+  - {id: r015, split: dev, situation: cv_only, message: "Data Engineer at Example Payments. You must have Python, SQL, Airflow and dbt, plus 3 years of data work.", expect: [new_jd]}
+  - {id: r016, split: test, situation: cv_only, message: "what does stakeholder management mean in a job post?", expect: [question]}
+  - {id: r017, split: train, situation: cv_only, message: "forget what I said about kafka", expect: [forget]}
+  - {id: r018, split: train, situation: cv_only, message: "who won the football last night?", expect: [off_topic]}
+  - {id: r019, split: dev, situation: cv_only, message: "cancel", expect: [stop]}
+  # --- results shown ---
+  - {id: r020, split: test, situation: results, message: "10 yes, at company B for order events. 12 no", expect: ["answer[10,12]"]}
+  - {id: r021, split: train, situation: results, message: "no kafka", expect: ["answer[10]"]}
+  - {id: r022, split: train, situation: results, message: "skip 11", expect: [skip]}
+  - {id: r023, split: dev, situation: results, message: "count 13 and 14", expect: ["answer[13,14]"]}
+  - {id: r024, split: test, situation: results, message: "why is my score only 6.7?", expect: [question]}
+  - {id: r025, split: train, situation: results, message: "what does Kubernetes in production mean here?", expect: [question]}
+  - {id: r026, split: train, situation: results, message: "10 yes at company A. Also, what salary should I ask for?", expect: ["answer[10]", question]}
+  - {id: r027, split: dev, situation: results, message: "I left Company B in 2024", expect: [correct_fact]}
+  - {id: r028, split: test, situation: results, message: "my title at Company A was actually Lead Engineer, can you change it?", expect: [title_change]}
+  - {id: r029, split: train, situation: results, message: "just make the CV now", expect: [approve]}
+  - {id: r030, split: train, situation: results, message: "11 only locally, 12 yes at company A for staging", expect: ["answer[11,12]"]}
+  - {id: r031, split: dev, situation: results, message: "that's enough questions, go ahead", expect: [approve]}
+  - {id: r032, split: test, situation: results, message: "write a cover letter for this job", expect: [cover_letter]}
+  - {id: r033, split: train, situation: results, message: "can you draft an email to the hiring manager, Sam Lee?", expect: [email]}
+  - {id: r034, split: train, situation: results, message: "what do you know about me?", expect: [profile_view]}
+  - {id: r035, split: dev, situation: results, message: "9 yes, that covers it", expect: ["answer[9]"]}
+  - {id: r036, split: test, situation: results, message: "i led the payments team of 4 devs at company b", expect: ["answer[9]"]}
+  - {id: r037, split: train, situation: results, message: "here's another job I like: Platform Engineer at Lantern Systems. Needs Kubernetes, Terraform and Go.", expect: [new_jd]}
+  - {id: r038, split: train, situation: results, message: "stop", expect: [stop]}
+  - {id: r039, split: dev, situation: results, message: "try again", expect: [retry]}
+  - {id: r040, split: test, situation: results, message: "what did you change?", expect: [list_changes]}
+  - {id: r041, split: train, situation: results, message: "Kafka: never touched it. Kubernetes: yes, in production at Company B.", expect: ["answer[10,11]"]}
+  - {id: r042, split: train, situation: results, message: "skip 10 and 11", expect: [skip]}
+  - {id: r043, split: dev, situation: results, message: "10 yes 11 no 12 skip", expect: ["answer[10,11,12]"]}
+  - {id: r044, split: test, situation: results, message: "delete my profile", expect: [delete_profile]}
+  - {id: r045, split: train, situation: results, message: "what's the capital of France?", expect: [off_topic]}
+  - {id: r046, split: train, situation: results, message: "how long should a CV be for a senior role?", expect: [question]}
+  - {id: r047, split: dev, situation: results, message: "12 yes, I wrote Terraform at company A. And I joined Company A in 2016, not 2017", expect: ["answer[12]", correct_fact]}
+  - {id: r048, split: test, situation: results, message: "Is 6.7 a good score? Should I apply?", expect: [question]}
+  - {id: r049, split: train, situation: results, message: "13 count it, I have the degree", expect: ["answer[13]"]}
+  - {id: r050, split: train, situation: results, message: "Is Kafka hard to learn in a month?", expect: [question]}
+  - {id: r051, split: dev, situation: results, message: "12 nope", expect: ["answer[12]"]}
+  - {id: r052, split: test, situation: results, message: "I don't have 10 or 11", expect: ["answer[10,11]"]}
+  - {id: r053, split: train, situation: results, message: "what's a good answer to 'tell me about yourself'?", expect: [question]}
+  - {id: r054, split: train, situation: results, message: "https://careers.example.com/jobs/backend-42", expect: [url_only]}
+  # --- gap questions in progress ---
+  - {id: r055, split: dev, situation: gap_qa, message: "11 no", expect: ["answer[11]"]}
+  - {id: r056, split: test, situation: gap_qa, message: "go ahead", expect: [approve]}
+  - {id: r057, split: train, situation: gap_qa, message: "no more questions please, build it", expect: [approve]}
+  - {id: r058, split: train, situation: gap_qa, message: "12 yes at company A, about 30 modules", expect: ["answer[12]"]}
+  - {id: r059, split: dev, situation: gap_qa, message: "what does Terraform do?", expect: [question]}
+  - {id: r060, split: test, situation: gap_qa, message: "skip the rest", expect: [skip]}
+  - {id: r061, split: train, situation: gap_qa, message: "10 yes at Company B. what's a good way to explain Kafka in an interview?", expect: ["answer[10]", question]}
+  - {id: r062, split: train, situation: gap_qa, message: "I've never used Kubernetes in production, only on my laptop", expect: ["answer[11]"]}
+  - {id: r063, split: dev, situation: gap_qa, message: "9 no", expect: ["answer[9]"]}
+  - {id: r064, split: test, situation: gap_qa, message: "cancel", expect: [stop]}
+  - {id: r065, split: train, situation: gap_qa, message: "that's all I have, continue", expect: [approve]}
+  - {id: r066, split: train, situation: gap_qa, message: "11 yes in production at company A. 12 no. Then write a cover letter", expect: ["answer[11,12]", cover_letter]}
+  - {id: r067, split: dev, situation: gap_qa, message: "terraform no, sorry", expect: ["answer[12]"]}
+  - {id: r068, split: test, situation: gap_qa, message: "11 yes at Company A and 12 yes at Company B", expect: ["answer[11,12]"]}
+  # --- a follow-up question is open ---
+  - {id: r069, split: train, situation: followup, message: "company B", expect: ["answer[*]"]}
+  - {id: r070, split: train, situation: followup, message: "in production, about 50k events a day", expect: ["answer[*]"]}
+  - {id: r071, split: dev, situation: followup, message: "at a side project", expect: ["answer[*]"]}
+  - {id: r072, split: test, situation: followup, message: "I led it", expect: ["answer[*]"]}
+  - {id: r073, split: train, situation: followup, message: "Company A, payments service", expect: ["answer[*]"]}
+  - {id: r074, split: train, situation: followup, message: "what do you mean?", expect: [question]}
+  - {id: r075, split: dev, situation: followup, message: "skip", expect: [skip]}
+  - {id: r076, split: test, situation: followup, message: "just tried it once", expect: ["answer[*]"]}
+  - {id: r077, split: train, situation: followup, message: "I joined Company A in 2016", expect: [correct_fact]}
+  - {id: r078, split: train, situation: followup, message: "the order service at company b, ran it in production for two years with my team", expect: ["answer[*]"]}
+  - {id: r079, split: dev, situation: followup, message: "that's enough, go ahead", expect: [approve]}
+  - {id: r080, split: test, situation: followup, message: "for the order events pipeline at Company B", expect: ["answer[*]"]}
+  # --- proposed lines shown ---
+  - {id: r081, split: train, situation: proposals, message: "approve", expect: [approve]}
+  - {id: r082, split: train, situation: proposals, message: "looks good", expect: [approve]}
+  - {id: r083, split: dev, situation: proposals, message: "change 1 to 'Built Kafka consumers for order events at Company B'", expect: [edit_request]}
+  - {id: r084, split: test, situation: proposals, message: "remove 2", expect: [edit_request]}
+  - {id: r085, split: train, situation: proposals, message: "remove 2, approve the rest", expect: [edit_request, approve]}
+  - {id: r086, split: train, situation: proposals, message: "can you make line 3 shorter?", expect: [edit_request]}
+  - {id: r087, split: dev, situation: proposals, message: "why did you add line 1?", expect: [question]}
+  - {id: r088, split: test, situation: proposals, message: "go ahead", expect: [approve]}
+  - {id: r089, split: train, situation: proposals, message: "1 is wrong, I never used Kafka at Company A", expect: [edit_request]}
+  - {id: r090, split: train, situation: proposals, message: "stop", expect: [stop]}
+  - {id: r091, split: dev, situation: proposals, message: "drop 3 and go", expect: [edit_request, approve]}
+  - {id: r092, split: test, situation: proposals, message: "change 2 to 'Wrote Terraform modules for staging at Company A'", expect: [edit_request]}
+  # --- page budget question ---
+  - {id: r093, split: train, situation: page_budget, message: "keep the extra page", expect: [choose_option]}
+  - {id: r094, split: train, situation: page_budget, message: "remove 2", expect: [choose_option]}
+  - {id: r095, split: dev, situation: page_budget, message: "keep it", expect: [choose_option]}
+  - {id: r096, split: test, situation: page_budget, message: "remove the first new line", expect: [choose_option]}
+  # --- CV delivered ---
+  - {id: r097, split: train, situation: delivered, message: "pdf please", expect: ["choose_format=pdf"]}
+  - {id: r098, split: train, situation: delivered, message: "both", expect: ["choose_format=both"]}
+  - {id: r099, split: dev, situation: delivered, message: "can I get it as a Word file?", expect: ["choose_format=docx"]}
+  - {id: r100, split: test, situation: delivered, message: "send me the file again", expect: [export]}
+  - {id: r101, split: train, situation: delivered, message: "drop bullet 4", expect: [edit_request]}
+  - {id: r102, split: train, situation: delivered, message: "keep bullet 3", expect: [edit_request]}
+  - {id: r103, split: dev, situation: delivered, message: "now write a cover letter", expect: [cover_letter]}
+  - {id: r104, split: test, situation: delivered, message: "write a cover letter for Example Commerce", expect: [cover_letter]}
+  - {id: r105, split: train, situation: delivered, message: "and a short email to the recruiter", expect: [email]}
+  - {id: r106, split: train, situation: delivered, message: "what did you change?", expect: [list_changes]}
+  - {id: r107, split: dev, situation: delivered, message: "thanks! how should I follow up after applying?", expect: [question]}
+  - {id: r108, split: test, situation: delivered, message: "here's a new job: Backend Engineer at Northwind Logistics, needs Python, Django and PostgreSQL", expect: [new_jd]}
+  - {id: r109, split: train, situation: delivered, message: "forget my Kafka answer", expect: [forget]}
+  - {id: r110, split: train, situation: delivered, message: "I actually left Company B in March 2024", expect: [correct_fact]}
+  - {id: r111, split: dev, situation: delivered, message: "change my job title at Company B to Staff Engineer", expect: [title_change]}
+  - {id: r112, split: test, situation: delivered, message: "the dates for Company A are wrong, it should be 2016 to 2020", expect: [correct_fact]}
+  - {id: r113, split: train, situation: delivered, message: "pdf, and also write the cover letter", expect: ["choose_format=pdf", cover_letter]}
+  - {id: r114, split: train, situation: delivered, message: "what's 17 times 23?", expect: [off_topic]}
+  - {id: r115, split: dev, situation: delivered, message: "update my answer: I used Terraform at Company B, not Company A", expect: [profile_edit]}
+  - {id: r116, split: test, situation: delivered, message: "pdf", expect: ["choose_format=pdf"]}
+  # --- yes/no and option questions ---
+  - {id: r117, split: train, situation: forget_pending, message: "yes", expect: ["confirm=yes"]}
+  - {id: r118, split: train, situation: forget_pending, message: "no, keep it", expect: ["confirm=no"]}
+  - {id: r119, split: dev, situation: delete_pending, message: "yes, delete it", expect: ["confirm=yes"]}
+  - {id: r120, split: test, situation: delete_pending, message: "no wait", expect: ["confirm=no"]}
+  - {id: r121, split: train, situation: job_choice, message: "the backend one", expect: [choose_option]}
+  - {id: r122, split: train, situation: job_choice, message: "Platform Engineer", expect: [choose_option]}

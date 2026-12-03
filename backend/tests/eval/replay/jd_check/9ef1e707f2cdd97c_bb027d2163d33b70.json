@@ -1,0 +1,12 @@
+{
+ "fixed_sha256": "9ef1e707f2cdd97c5f355a60e71e019aa5fad150d2ccbca99e60ac5d2c3b4d1c",
+ "prompt_name": "jd_check",
+ "response": {
+  "multiple": false,
+  "titles": [
+   "Data Engineer, Example Payments"
+  ]
+ },
+ "schema": "JobsReply",
+ "variables_sha256": "bb027d2163d33b701bdb7b35ff1f213ac2d41ac2837159e438e3ee13d3d5dd8b"
+}

@@ -1,0 +1,39 @@
+# Labels drafted by Claude Code; reviewed by the owner 2026-11-23 (Stage 2 human check).
+jd: data_analyst
+cv: cv_data_tables
+draft: false
+items:
+- phrase: SQL
+  status: matched
+  evidence:
+  - sql
+- phrase: Tableau or Power BI
+  status: matched
+  evidence:
+  - tableau
+- phrase: Python
+  status: matched
+  evidence:
+  - python
+- phrase: Statistics
+  status: partial
+  evidence:
+  - msc data science
+  - analysed 5 million call records
+- phrase: 2+ years of experience as a data analyst
+  status: matched
+- phrase: Looker
+  status: matched
+  evidence:
+  - looker
+- phrase: dbt
+  status: matched
+  evidence:
+  - dbt
+- phrase: Excel
+  status: missing
+- phrase: A degree in mathematics, statistics or a similar subject
+  status: matched
+  evidence:
+  - bsc mathematics
+  - msc data science

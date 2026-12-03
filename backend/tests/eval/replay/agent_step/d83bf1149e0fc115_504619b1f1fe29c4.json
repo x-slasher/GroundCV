@@ -1,0 +1,19 @@
+{
+ "fixed_sha256": "d83bf1149e0fc115a2e00d963b2f691c84fda41a84d8036d2f463988139c4c9f",
+ "prompt_name": "agent_step",
+ "response": {
+  "action": "call",
+  "drop_bullets": [],
+  "format": "",
+  "instruction": "",
+  "keep_extra_page": false,
+  "message": "I also used Terraform at Company A to set up the test servers",
+  "number": 0,
+  "question": "",
+  "reason": "",
+  "remove": [],
+  "tool": "record_answers"
+ },
+ "schema": "AgentStep",
+ "variables_sha256": "504619b1f1fe29c459c2e611a1cb2b0c0e9099cabb23700476199573ac245c03"
+}

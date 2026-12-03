@@ -1,0 +1,65 @@
+{
+ "fixed_sha256": "10280d451276866998eec97ce81dc24d62aabc0390c66a1666a85874b7a0e03f",
+ "prompt_name": "extract_jd",
+ "response": {
+  "requirements": [
+   {
+    "category": "skill",
+    "text": "Python",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "PyTorch",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "TensorFlow",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "MLOps",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "SQL",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Docker",
+    "type": "must"
+   },
+   {
+    "category": "education",
+    "text": "MSc in Computer Science",
+    "type": "must"
+   },
+   {
+    "category": "education",
+    "text": "MSc in Machine Learning",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Spark",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "Kubernetes",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "AWS",
+    "type": "nice"
+   }
+  ]
+ },
+ "schema": "JDReply",
+ "variables_sha256": "405e248a0a4574574d2a6594688fe81b16736ef154b527ce64ead11e5a9b4062"
+}

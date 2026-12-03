@@ -1,0 +1,24 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 8,
+    "kind": "skill",
+    "level": "familiar",
+    "scale": "",
+    "status": "yes",
+    "text": "GraphQL: just tried it in a tutorial",
+    "what": "just tried it in a tutorial",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "f8957aa07710f09bc89288b0042c17937db8a46a146e05d67e7fce3c3f220f51"
+}

@@ -1,0 +1,70 @@
+{
+ "fixed_sha256": "10280d451276866998eec97ce81dc24d62aabc0390c66a1666a85874b7a0e03f",
+ "prompt_name": "extract_jd",
+ "response": {
+  "requirements": [
+   {
+    "category": "skill",
+    "text": "Python",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "SQL",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Apache Airflow",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "dbt",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "BigQuery",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Snowflake",
+    "type": "must"
+   },
+   {
+    "category": "experience_years",
+    "text": "3+ years of data engineering experience",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Spark",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "Kafka",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "Looker",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "Terraform",
+    "type": "nice"
+   },
+   {
+    "category": "education",
+    "text": "degree in a quantitative field such as mathematics or statistics",
+    "type": "nice"
+   }
+  ]
+ },
+ "schema": "JDReply",
+ "variables_sha256": "6d4964d6b187026fef218f42017744c24c55b8c154c6c8cbf20e76f497f14665"
+}

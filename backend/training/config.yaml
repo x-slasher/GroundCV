@@ -1,0 +1,38 @@
+# Stage 9 fine-tuning settings (docs/stages/STAGE-9.md). Dev time only.
+# Amendment A1 (owner, 2026-11-29): no GPU, so the student is a small helper model for the
+# three JSON tasks, trained on this CPU; the teacher is the shipped default model.
+base:                               # the student (helper) model
+  ollama_tag: qwen3:0.6b
+  hf_repo: Qwen/Qwen3-0.6B
+  licence: Apache-2.0               # model card; confirmed again before download
+teacher:
+  ollama_tag: gemma4:e4b            # the shipped default model (DECISIONS 21), runs locally
+  licence: Apache-2.0               # `ollama show gemma4:e4b --license`, 2026-11-29
+main_model: gemma4:e4b              # what the helper is compared with (amendment A1)
+teach_per_task: 250                 # inputs labelled per task (about 200 kept)
+allowed_licences: [Apache-2.0, MIT, BSD-3-Clause]
+tasks: [route, parse_answers, extract_jd]
+inputs_per_task: 600
+seed: 9
+exclude:                            # owner, 2026-12-01: no off-topic chat in the routing set
+  route: [off_topic]
+review:
+  fraction: 0.10
+  minimum: 30
+  max_reject: 0.05
+lora:
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+train:
+  epochs: 1
+  learning_rate: 2.0e-4
+  batch_size: 1
+  grad_accum: 8
+  val_fraction: 0.1
+  max_length: 4096
+  gradient_checkpointing: true      # needed: 5.3 GB peak at 1,555 tokens vs over 7 GB without (2026-12-01)
+export:
+  quant: Q4_K_M
+  name_prefix: groundcv-ft

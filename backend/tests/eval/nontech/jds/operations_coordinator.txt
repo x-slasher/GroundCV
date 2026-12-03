@@ -1,0 +1,23 @@
+Operations Coordinator, Northwind Parcel
+
+Northwind Parcel runs same-day delivery for shops in three cities. The operations team keeps
+drivers, depots and customers in step.
+
+What you will do
+- Plan daily routes and staffing with depot managers.
+- Track deliveries and solve problems as they come up.
+- Improve how we work, one process at a time.
+
+Requirements
+- Microsoft Excel
+- Inventory management
+- Process improvement
+- Supplier management
+- 2+ years in an operations role
+
+Nice to have
+- Salesforce
+- Training new staff
+- Event coordination
+
+Shift allowance, a pension plan and free parking.

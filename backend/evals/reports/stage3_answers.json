@@ -1,0 +1,12 @@
+{
+ "metrics": {
+  "answer_mapping": 0.8
+ },
+ "per_message": [
+  true,
+  true,
+  true,
+  true,
+  false
+ ]
+}

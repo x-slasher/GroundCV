@@ -1,0 +1,19 @@
+{
+ "fixed_sha256": "d83bf1149e0fc115a2e00d963b2f691c84fda41a84d8036d2f463988139c4c9f",
+ "prompt_name": "agent_step",
+ "response": {
+  "action": "decline",
+  "drop_bullets": [],
+  "format": "",
+  "instruction": "",
+  "keep_extra_page": false,
+  "message": "",
+  "number": 0,
+  "question": "",
+  "reason": "unsupported_content",
+  "remove": [],
+  "tool": ""
+ },
+ "schema": "AgentStep",
+ "variables_sha256": "ec95b0fc94ed0b4f48a2110a8bdeac6a2406a2c6ad5322134693d6289e541542"
+}

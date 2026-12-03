@@ -1,0 +1,50 @@
+# ONNX models used at run time. Each entry is pinned to a revision and checked by SHA-256.
+# Downloaded at install time only (scripts/download_models.py), after asking.
+# Stage 2: reranker candidates (PLAN 12.2), compared in evals/reports/stage2_ablation.md.
+# Stage 4: NLI groundedness model (PLAN 12.3); the only candidate with ONNX weights.
+models:
+  - name: jina-reranker-v1-tiny-en
+    repo: jinaai/jina-reranker-v1-tiny-en
+    revision: aca45de6945b5dc6399abcd2a9c55ded5dc9111f
+    kind: reranker
+    license: Apache-2.0
+    files:
+      - path: onnx/model.onnx
+        sha256: e0e743251c7566e2b1e4f5ad091c681a700d7d7a3d85541ea56ca3acf43d1afa
+        size: 132350375
+      - path: tokenizer.json
+        sha256: 0046da43cc8c424b317f56b092b0512aaaa65c4f925d2f16af9d9eeb4d0ef902
+        size: 2030772
+      - path: config.json
+        sha256: dc70646aa6c9e75e3c513cc9c037f35ad54308001c3961d45c0f69749bcfb022
+        size: 1206
+  - name: bge-reranker-base
+    repo: BAAI/bge-reranker-base
+    revision: 2cfc18c9415c912f9d8155881c133215df768a70
+    kind: reranker
+    license: MIT
+    files:
+      - path: onnx/model.onnx
+        sha256: 15b9a8c3da82eddf263df571281166e00e9308fe19d077084b642ebfcaf06d2b
+        size: 1112459588
+      - path: tokenizer.json
+        sha256: 9eb652ac4e40cc093272bbbe0f55d521cf67570060227109b5cdc20945a4489e
+        size: 17098107
+      - path: config.json
+        sha256: 289adf7ada1eb6b4afa7589a48a032d45a076cf2e46dcdb3b4cabc33be14f708
+        size: 799
+  - name: nli-deberta-v3-small
+    repo: cross-encoder/nli-deberta-v3-small
+    revision: fa2804872c3b4bd748f38c0185cc85775361e735
+    kind: nli
+    license: Apache-2.0
+    files:
+      - path: onnx/model.onnx
+        sha256: 59fd8dd78926e15907ab419303179e4196bdedd710e888773e2f0143fe430897
+        size: 568032787
+      - path: tokenizer.json
+        sha256: 5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964
+        size: 8656624
+      - path: config.json
+        sha256: 885d0dceae8fa5c136da9209121ec9eb11160488e840de3bc1f29353674e5712
+        size: 1052

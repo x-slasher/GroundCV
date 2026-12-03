@@ -1,0 +1,24 @@
+Mobile Developer, Example Fitness
+
+Example Fitness makes a workout tracking app used by a million people. We are looking for
+a mobile developer to help build our iOS and Android apps.
+
+You will
+- Build new features in our mobile apps.
+- Work with designers on smooth, accessible screens.
+- Connect the apps to our backend services.
+
+Must have
+- Swift
+- Kotlin
+- React Native
+- REST APIs
+- Git
+- 3+ years of mobile development
+
+Nice to have
+- TypeScript
+- CI/CD
+- Firebase
+
+Free gym membership, flexible hours and a yearly team trip.

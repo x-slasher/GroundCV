@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "edit_request",
+    "items": [
+     1
+    ],
+    "option": "",
+    "text": "remove item 1 of my Company A job"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "4a7ee7718d42a128636185247b7811db0e1927568c13139037983b7b8ba0c044"
+}

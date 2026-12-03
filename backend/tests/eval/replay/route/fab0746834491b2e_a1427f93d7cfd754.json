@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "edit_request",
+    "items": [
+     2
+    ],
+    "option": "",
+    "text": "make the Kafka bullet more impressive, say it handled millions of events"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "a1427f93d7cfd7541764729252d42329bfcc2c1ca7069ca1880dea9f2e508b89"
+}

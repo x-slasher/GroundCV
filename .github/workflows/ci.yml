@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          working-directory: backend
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreoffice-writer poppler-utils fonts-crosextra-carlito \
+            fonts-crosextra-caladea fonts-liberation fontconfig
+      - run: uv sync --extra optimize --extra training --extra mcp  # training: CPU torch for S9-T08
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Shell scripts
+        run: uv run shellcheck ../install.sh ../uninstall.sh scripts/gate.sh
+      - name: Licenses
+        run: uv run python scripts/check_licenses.py
+      - name: Fast tests
+        run: uv run pytest -m "not live and not needs_lo and not needs_models" -q
+      - name: LibreOffice tests
+        run: uv run pytest -m "needs_lo and not live" -q
+      - name: ONNX model cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.groundcv/models
+          key: onnx-${{ hashFiles('backend/core/models/registry.yaml') }}
+      - name: Download ONNX models
+        run: uv run python scripts/download_models.py --yes --all
+      - name: Model tests
+        run: uv run pytest -m "needs_models and not live" -q
+      - name: Replay and offline evals (compared with evals/baseline.json)
+        run: uv run python scripts/ci_evals.py
+
+  web:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build

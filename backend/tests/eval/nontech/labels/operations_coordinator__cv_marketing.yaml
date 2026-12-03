@@ -1,0 +1,26 @@
+# Non-tech eval labels (owner's request after the real-CV report, 2026-11-29).
+# Drafted by Claude Code; draft: true until the owner reviews them.
+# matched = the CV clearly shows it; partial = something close; missing = not there.
+# Years are judged on 2026-11-01 (EVAL_TODAY). Evidence: words from the CV line.
+jd: operations_coordinator
+cv: cv_marketing
+draft: false
+items:
+- phrase: Microsoft Excel
+  status: missing
+- phrase: Inventory management
+  status: missing
+- phrase: Process improvement
+  status: missing
+- phrase: Supplier management
+  status: missing
+- phrase: 2+ years in an operations role
+  status: missing
+- phrase: Salesforce
+  status: missing
+- phrase: Training new staff
+  status: missing
+- phrase: Event coordination
+  status: matched
+  evidence:
+  - coordinated two product launch events

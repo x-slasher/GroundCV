@@ -1,0 +1,28 @@
+Senior Backend Engineer, Example Freight Ltd
+
+Example Freight moves parcels for over 2,000 small businesses. Our platform team builds the
+services that plan routes, track shipments and bill customers. We are a friendly team of
+twelve engineers and we care about good code review and calm on-call.
+
+What you will do
+- Design and build services that handle millions of shipment events a day.
+- Work with product managers to plan new features for the tracking platform.
+- Review code and help other engineers grow.
+
+Requirements
+- Python
+- PostgreSQL
+- REST API design
+- Docker
+- Kafka
+- 5+ years of backend development
+
+Nice to have
+- Kubernetes
+- Terraform
+- Redis
+- Mentoring junior engineers
+- BSc in Computer Science or a related field
+
+We offer a hybrid setup, a learning budget and 28 days of holiday. We welcome applications
+from people of every background.

@@ -1,0 +1,9 @@
+{
+ "fixed_sha256": "6de2550d8b443d1c0586a2355cd256a5088efd3c40f0d34475805e0aa4bf84b9",
+ "prompt_name": "draft_addition",
+ "response": {
+  "text": "Ran the staging cluster on Kubernetes at Company B."
+ },
+ "schema": "DraftReply",
+ "variables_sha256": "dc7af5cbc4441fe0ebf95f30684d5754d51478f4f14067597e04e273aeed32fd"
+}

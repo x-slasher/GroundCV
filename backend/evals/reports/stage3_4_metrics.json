@@ -1,0 +1,11 @@
+{
+ "metrics": {
+  "answer_mapping": 0.8,
+  "unsupported_line_recall": 1.0,
+  "false_reject_rate": 0.0,
+  "grounding_llm_calls": 0.0,
+  "median_seconds_per_line": 0.002031341500696726,
+  "lines_failing_final_verifier": 0.0,
+  "tailored_pairs": 10.0
+ }
+}

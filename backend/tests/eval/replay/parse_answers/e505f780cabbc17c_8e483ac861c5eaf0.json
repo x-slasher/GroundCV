@@ -1,0 +1,14 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [],
+  "count": [],
+  "count_all": false,
+  "unmapped": [
+   "two pages is fine, keep the extra page"
+  ]
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "8e483ac861c5eaf0fb84fc1ba42553c337d68b42699e365c954f712d57f58cdd"
+}

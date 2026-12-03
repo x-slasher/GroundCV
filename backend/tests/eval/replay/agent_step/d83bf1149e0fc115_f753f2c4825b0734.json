@@ -1,0 +1,19 @@
+{
+ "fixed_sha256": "d83bf1149e0fc115a2e00d963b2f691c84fda41a84d8036d2f463988139c4c9f",
+ "prompt_name": "agent_step",
+ "response": {
+  "action": "call",
+  "drop_bullets": [],
+  "format": "",
+  "instruction": "",
+  "keep_extra_page": false,
+  "message": "add Terraform as well",
+  "number": 0,
+  "question": "",
+  "reason": "",
+  "remove": [],
+  "tool": "record_answers"
+ },
+ "schema": "AgentStep",
+ "variables_sha256": "f753f2c4825b0734d9ecc74664f7c4f7e46a6f33626e2a2f9f7c43d7175ffe04"
+}

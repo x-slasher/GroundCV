@@ -1,0 +1,12 @@
+{
+ "fixed_sha256": "9ef1e707f2cdd97c5f355a60e71e019aa5fad150d2ccbca99e60ac5d2c3b4d1c",
+ "prompt_name": "jd_check",
+ "response": {
+  "multiple": false,
+  "titles": [
+   "Mobile Developer"
+  ]
+ },
+ "schema": "JobsReply",
+ "variables_sha256": "f21b53ba034746a09dc213a66824a99af9013d0ef9878d3474240a7e1dc7725e"
+}

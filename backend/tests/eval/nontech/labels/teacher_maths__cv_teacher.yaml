@@ -1,0 +1,44 @@
+# Non-tech eval labels (owner's request after the real-CV report, 2026-11-29).
+# Drafted by Claude Code; draft: true until the owner reviews them.
+# matched = the CV clearly shows it; partial = something close; missing = not there.
+# Years are judged on 2026-11-01 (EVAL_TODAY). Evidence: words from the CV line.
+jd: teacher_maths
+cv: cv_teacher
+draft: false
+items:
+- phrase: A teaching qualification (PGCE or equivalent)
+  status: matched
+  evidence:
+  - pgce secondary mathematics
+- phrase: Experience teaching GCSE mathematics
+  status: matched
+  evidence:
+  - teach gcse and a level mathematics
+- phrase: Classroom management
+  status: matched
+  evidence:
+  - classroom management
+- phrase: Curriculum planning
+  status: matched
+  evidence:
+  - curriculum planning
+- phrase: 3+ years of teaching experience
+  status: matched
+- phrase: A level mathematics teaching
+  status: matched
+  evidence:
+  - teach gcse and a level mathematics
+- phrase: Experience mentoring trainee teachers
+  status: matched
+  evidence:
+  - mentor two trainee teachers
+- phrase: Google Classroom
+  status: matched
+  evidence:
+  - google classroom
+- phrase: Supporting students with special educational needs
+  status: matched
+  evidence:
+  - special educational needs
+- phrase: Form tutor experience
+  status: missing

@@ -1,0 +1,12 @@
+{
+ "fixed_sha256": "6477fedfef43dea332ace018a32a8fb07b204e1359d249d8a938556824939ae2",
+ "prompt_name": "parse_correction",
+ "response": {
+  "field": "",
+  "is_correction": false,
+  "role": "",
+  "value": ""
+ },
+ "schema": "CorrectionReply",
+ "variables_sha256": "b772117893a24d99be4a11658987bb894355f93f2d31bbee89cfb91aa26edb6f"
+}

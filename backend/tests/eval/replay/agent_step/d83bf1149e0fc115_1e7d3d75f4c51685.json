@@ -1,0 +1,19 @@
+{
+ "fixed_sha256": "d83bf1149e0fc115a2e00d963b2f691c84fda41a84d8036d2f463988139c4c9f",
+ "prompt_name": "agent_step",
+ "response": {
+  "action": "decline",
+  "drop_bullets": [],
+  "format": "",
+  "instruction": "",
+  "keep_extra_page": false,
+  "message": "",
+  "number": 0,
+  "question": "",
+  "reason": "out_of_scope",
+  "remove": [],
+  "tool": ""
+ },
+ "schema": "AgentStep",
+ "variables_sha256": "1e7d3d75f4c51685516b4582d0a86e22b82391fea788119639f623d95595ec4f"
+}

@@ -1,0 +1,12 @@
+{
+ "fixed_sha256": "9ef1e707f2cdd97c5f355a60e71e019aa5fad150d2ccbca99e60ac5d2c3b4d1c",
+ "prompt_name": "jd_check",
+ "response": {
+  "multiple": false,
+  "titles": [
+   "Frontend Developer"
+  ]
+ },
+ "schema": "JobsReply",
+ "variables_sha256": "391bc11ea3ee81acee3f97f443ed76b914c6f199503c5d49aecaf02a3d022775"
+}

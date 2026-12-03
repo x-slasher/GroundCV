@@ -1,0 +1,21 @@
+{
+ "fixed_sha256": "d83bf1149e0fc115a2e00d963b2f691c84fda41a84d8036d2f463988139c4c9f",
+ "prompt_name": "agent_step",
+ "response": {
+  "action": "call",
+  "drop_bullets": [],
+  "format": "",
+  "instruction": "",
+  "keep_extra_page": false,
+  "message": "",
+  "number": 0,
+  "question": "",
+  "reason": "",
+  "remove": [
+   2
+  ],
+  "tool": "build_cv"
+ },
+ "schema": "AgentStep",
+ "variables_sha256": "047d4fa138134db893c49568dcc36e1e67a57f66d16ce56efad45f5b2ab38c58"
+}

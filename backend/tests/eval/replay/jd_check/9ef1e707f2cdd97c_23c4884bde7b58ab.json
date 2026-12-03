@@ -1,0 +1,12 @@
+{
+ "fixed_sha256": "9ef1e707f2cdd97c5f355a60e71e019aa5fad150d2ccbca99e60ac5d2c3b4d1c",
+ "prompt_name": "jd_check",
+ "response": {
+  "multiple": false,
+  "titles": [
+   "Site Reliability Engineer"
+  ]
+ },
+ "schema": "JobsReply",
+ "variables_sha256": "23c4884bde7b58abb74aded7828c8a6474f5209217c4a13534ba701059da0998"
+}

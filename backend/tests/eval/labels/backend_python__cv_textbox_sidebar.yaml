@@ -1,0 +1,37 @@
+# Labels drafted by Claude Code; reviewed by the owner 2026-11-23 (Stage 2 human check).
+jd: backend_python
+cv: cv_textbox_sidebar
+draft: false
+items:
+- phrase: Python
+  status: matched
+  evidence:
+  - python
+- phrase: PostgreSQL
+  status: missing
+- phrase: REST API design
+  status: missing
+- phrase: Docker
+  status: missing
+- phrase: Kafka
+  status: missing
+- phrase: 5+ years of backend development
+  status: missing
+- phrase: Kubernetes
+  status: matched
+  evidence:
+  - kubernetes
+- phrase: Terraform
+  status: matched
+  evidence:
+  - terraform
+- phrase: Redis
+  status: missing
+- phrase: Mentoring junior engineers
+  status: partial
+  evidence:
+  - trained teams on helm
+- phrase: BSc in Computer Science or a related field
+  status: matched
+  evidence:
+  - beng computer systems

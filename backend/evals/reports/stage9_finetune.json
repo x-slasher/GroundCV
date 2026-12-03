@@ -1,0 +1,61 @@
+{
+ "mode": "helper",
+ "base": "gemma4:e4b",
+ "tuned": "groundcv-ft:137b74376db7",
+ "runs": 3,
+ "metrics": {
+  "routing_accuracy": {
+   "base": [
+    0.9333333333333333,
+    0.9333333333333333,
+    0.9333333333333333
+   ],
+   "tuned": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "gain": -0.1333
+  },
+  "answer_mapping_v2": {
+   "base": [
+    0.8125,
+    0.8125,
+    0.8125
+   ],
+   "tuned": [
+    0.75,
+    0.75,
+    0.75
+   ],
+   "gain": -0.0625
+  },
+  "label_agreement": {
+   "base": [
+    0.9224489795918367,
+    0.9142857142857143,
+    0.9122448979591836
+   ],
+   "tuned": [
+    0.8775510204081632,
+    0.8979591836734694,
+    0.8775510204081632
+   ],
+   "gain": -0.032
+  }
+ },
+ "base_seconds": 5.013,
+ "helper_seconds": 1.864,
+ "peak_ram_gb": 9.36,
+ "live_gate_passed": false,
+ "verifier_failures": 0,
+ "decision": {
+  "adopt": false,
+  "reasons": [
+   "routing_accuracy drops by 0.133 (tolerance 0.03)",
+   "answer_mapping_v2 drops by 0.062 (tolerance 0.03)",
+   "label_agreement drops by 0.032 (tolerance 0.02)",
+   "the full live gate did not pass with the helper set"
+  ]
+ }
+}

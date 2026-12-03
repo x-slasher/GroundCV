@@ -1,0 +1,11 @@
+{
+ "counts": {
+  "bullets_numbers": 160,
+  "cv_prose": 111,
+  "jd_text": 114,
+  "json_schema": 114,
+  "mixed_markup": 97
+ },
+ "model": "gemma4:e4b",
+ "overhead": 1
+}

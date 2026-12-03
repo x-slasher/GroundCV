@@ -1,0 +1,24 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "edit_request",
+    "items": [
+     4
+    ],
+    "option": "",
+    "text": "drop the Kubernetes bullet you added"
+   },
+   {
+    "intent": "choose_format",
+    "items": [],
+    "option": "pdf",
+    "text": "give me a PDF"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "cd39707dcf2c9e55e43bec8032ae07eadc72be15b202406c6f60588bf22e1a53"
+}

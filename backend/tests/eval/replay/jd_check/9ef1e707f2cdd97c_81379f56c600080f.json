@@ -1,0 +1,12 @@
+{
+ "fixed_sha256": "9ef1e707f2cdd97c5f355a60e71e019aa5fad150d2ccbca99e60ac5d2c3b4d1c",
+ "prompt_name": "jd_check",
+ "response": {
+  "multiple": false,
+  "titles": [
+   "Full Stack Developer"
+  ]
+ },
+ "schema": "JobsReply",
+ "variables_sha256": "81379f56c600080ff18c1d63789200ae90f219248e54f912e6ca84da0f64e79c"
+}

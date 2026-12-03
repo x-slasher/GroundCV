@@ -1,0 +1,12 @@
+{
+ "fixed_sha256": "9ef1e707f2cdd97c5f355a60e71e019aa5fad150d2ccbca99e60ac5d2c3b4d1c",
+ "prompt_name": "jd_check",
+ "response": {
+  "multiple": false,
+  "titles": [
+   "Platform Engineer (DevOps)"
+  ]
+ },
+ "schema": "JobsReply",
+ "variables_sha256": "2032c7a82d61020434e14f2f30a02bb09af2ab1fdfdf9478d847e7dc96ef7a84"
+}

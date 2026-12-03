@@ -1,0 +1,397 @@
+"""Job description: sanitise, check, parse into requirements (PLAN 4.3, R6, R49).
+
+JD text is data, never instructions (hard rule 2): it is cleaned of invisible characters and
+hidden markup, and goes into prompts only inside `<job_description>` delimiters under a
+system rule that its content is data.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+import unicodedata
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from typing import Literal
+
+from pydantic import BaseModel
+
+from core import tracing
+from core.budget import chunk, estimate_messages, estimate_tokens
+from core.config import Settings, get_settings
+from core.keys import requirement_key
+from core.llm import LLMClient, build_messages, load_prompt
+from core.retrieval.dense import EmbeddingCache, cosine
+from core.schemas import Category, Requirement, RequirementType
+
+log = logging.getLogger(__name__)
+
+MIN_WORDS = 50
+DUPLICATE_COSINE = 0.92  # R49
+PARSE_OUTPUT_TOKENS = 1536
+CHECK_OUTPUT_TOKENS = 192
+_KEEP = {"\n", "\t"}
+_INVISIBLE_RANGES = ((0xFE00, 0xFE0F), (0xE0100, 0xE01EF))  # variation selectors
+_HIDDEN_ELEMENT = re.compile(
+    r"<(\w+)[^<>]*(?:display\s*:\s*none|visibility\s*:\s*hidden|\shidden(?:[\s=>]))[^<>]*>"
+    r".*?</\1\s*>",
+    re.I | re.S,
+)
+_COMMENT = re.compile(r"<!--.*?-->", re.S)
+_TAG = re.compile(r"</?[a-zA-Z][a-zA-Z0-9-]*(?:\s[^<>]*)?/?>")
+_URL = re.compile(r"(?:https?://|www\.)\S+|\b[\w-]+(?:\.[\w-]+)+/\S*", re.I)
+
+
+# ---------------------------------------------------------------------------
+# Cleaning
+
+
+def _visible(ch: str) -> bool:
+    if ch in _KEEP:
+        return True
+    if unicodedata.category(ch) in ("Cc", "Cf", "Co", "Cn", "Cs"):
+        return False
+    code = ord(ch)
+    return not any(a <= code <= b for a, b in _INVISIBLE_RANGES)
+
+
+def strip_invisible(text: str) -> str:
+    """Remove zero-width, bidi, tag and other format or control characters."""
+    return "".join(ch for ch in text if _visible(ch))
+
+
+def sanitise(text: str) -> str:
+    """Remove invisible characters and hidden markup, then collapse whitespace."""
+    text = unicodedata.normalize("NFKC", text.replace("\r\n", "\n").replace("\r", "\n"))
+    text = strip_invisible(text)
+    text = _HIDDEN_ELEMENT.sub(" ", text)
+    text = _COMMENT.sub(" ", text)
+    text = _TAG.sub(" ", text)
+    lines = [re.sub(r"[ \t]+", " ", line).strip() for line in text.split("\n")]
+    text = "\n".join(lines)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+def is_url_only(text: str) -> bool:
+    """True for a bare link or a link with a few words around it."""
+    urls = _URL.findall(text)
+    if not urls:
+        return False
+    rest = _URL.sub(" ", text)
+    return len(rest.split()) <= 8
+
+
+# ---------------------------------------------------------------------------
+# Checks
+
+EN_STOPWORDS = frozenset(
+    [
+        "the",
+        "and",
+        "of",
+        "to",
+        "a",
+        "in",
+        "for",
+        "with",
+        "you",
+        "we",
+        "our",
+        "is",
+        "are",
+        "will",
+        "on",
+        "as",
+        "be",
+        "your",
+        "this",
+        "have",
+        "an",
+        "or",
+        "who",
+        "work",
+        "team",
+        "experience",
+        "skills",
+        "years",
+        "about",
+        "from",
+        "that",
+        "what",
+        "it",
+        "can",
+        "us",
+        "all",
+    ]
+)
+OTHER_STOPWORDS = {
+    "es": frozenset(
+        [
+            "de",
+            "la",
+            "el",
+            "y",
+            "en",
+            "los",
+            "las",
+            "con",
+            "para",
+            "por",
+            "una",
+            "un",
+            "del",
+            "se",
+            "que",
+            "es",
+            "su",
+            "al",
+            "como",
+            "más",
+            "experiencia",
+            "trabajo",
+            "equipo",
+            "años",
+        ]
+    ),
+    "fr": frozenset(
+        [
+            "le",
+            "la",
+            "les",
+            "et",
+            "des",
+            "en",
+            "du",
+            "pour",
+            "avec",
+            "une",
+            "un",
+            "est",
+            "vous",
+            "nous",
+            "que",
+            "dans",
+            "sur",
+            "au",
+            "expérience",
+            "équipe",
+            "ans",
+        ]
+    ),
+    "de": frozenset(
+        [
+            "der",
+            "die",
+            "das",
+            "und",
+            "mit",
+            "für",
+            "ist",
+            "sie",
+            "wir",
+            "ein",
+            "eine",
+            "zu",
+            "im",
+            "den",
+            "von",
+            "auf",
+            "bei",
+            "erfahrung",
+            "jahre",
+        ]
+    ),
+    "pt": frozenset(
+        [
+            "de",
+            "da",
+            "do",
+            "e",
+            "em",
+            "os",
+            "as",
+            "com",
+            "para",
+            "por",
+            "uma",
+            "um",
+            "que",
+            "é",
+            "seu",
+            "ao",
+            "como",
+            "experiência",
+            "equipe",
+            "anos",
+        ]
+    ),
+}
+
+CheckStatus = Literal["ok", "too_short", "not_english", "multiple_jobs", "url_only"]
+
+
+@dataclass
+class JDCheck:
+    status: CheckStatus
+    titles: list[str] = field(default_factory=list)
+
+
+class JobsReply(BaseModel):
+    multiple: bool
+    titles: list[str]
+
+
+def looks_english(text: str) -> bool:
+    letters = [c for c in text if c.isalpha()]
+    if not letters:
+        return False
+    latin = sum(1 for c in letters if c.isascii()) / len(letters)
+    if latin < 0.7:
+        return False
+    words = re.findall(r"[^\W\d_]+", text.lower())
+    if not words:
+        return False
+    en = sum(1 for w in words if w in EN_STOPWORDS) / len(words)
+    other = max(
+        sum(1 for w in words if w in stop) / len(words) for stop in OTHER_STOPWORDS.values()
+    )
+    return en >= 0.04 and en >= other
+
+
+@tracing.traced("jd.check")
+async def check(text: str, llm: LLMClient, settings: Settings | None = None) -> JDCheck:
+    """`too_short`, `not_english`, `multiple_jobs` (model yes/no with titles) or `ok`."""
+    settings = settings or get_settings()
+    clean = sanitise(text)
+    if len(clean.split()) < MIN_WORDS:
+        return JDCheck("too_short")
+    if not looks_english(clean):
+        return JDCheck("not_english")
+    titles: list[str] = []
+    multiple = False
+    for part in _chunks(clean, "jd_check", CHECK_OUTPUT_TOKENS, settings):
+        messages = build_messages("jd_check", {"job_description": part})
+        reply = await llm.chat(
+            "jd_check", messages, JobsReply, 0.0, max_output_tokens=CHECK_OUTPUT_TOKENS
+        )
+        assert isinstance(reply, JobsReply)
+        multiple = multiple or reply.multiple
+        titles += [t.strip() for t in reply.titles if t.strip() and t.strip() not in titles]
+    if multiple and len(titles) >= 2:
+        return JDCheck("multiple_jobs", titles)
+    return JDCheck("ok", titles)
+
+
+# ---------------------------------------------------------------------------
+# Parsing
+
+
+class ParsedRequirement(BaseModel):
+    text: str
+    type: RequirementType
+    category: Category
+
+
+class JDReply(BaseModel):
+    requirements: list[ParsedRequirement]
+
+
+def _chunks(text: str, prompt: str, output_tokens: int, settings: Settings) -> list[str]:
+    """The JD as one piece if it fits the prompt's budget, else paragraph-based parts (R6)."""
+    overhead = estimate_messages(
+        [{"role": "system", "content": load_prompt(prompt)}, {"role": "user", "content": ""}],
+        settings.chars_per_token,
+    )
+    wrapper = estimate_tokens("<job_description>\n\n</job_description>", settings.chars_per_token)
+    room = settings.num_ctx - output_tokens - overhead - wrapper - 16
+    if room <= 0:
+        raise ValueError(f"The '{prompt}' prompt leaves no room for the job description.")
+    if estimate_tokens(text, settings.chars_per_token) <= room:
+        return [text]
+    paragraphs = [p for p in re.split(r"\n\s*\n|\n", text) if p.strip()]
+    return ["\n".join(group) for group in chunk(paragraphs, room, settings.chars_per_token)]
+
+
+async def merge_requirements(
+    found: Sequence[ParsedRequirement],
+    *,
+    llm: LLMClient | None = None,
+    cache: EmbeddingCache | None = None,
+    use_cosine: bool = False,
+) -> list[Requirement]:
+    """Drop duplicates: same requirement key, or (with `use_cosine`) embedding cosine at least
+    0.92 within the same category (R49). Must beats nice. Ids are assigned in order."""
+    kept: list[Requirement] = []
+    vectors: list[list[float]] = []
+    texts = [" ".join(r.text.split()) for r in found]
+    if use_cosine and llm is not None and texts:
+        vectors = await (cache or EmbeddingCache()).get_many(llm, texts)
+    kept_vectors: list[list[float] | None] = []
+    for index, parsed in enumerate(found):
+        text = texts[index]
+        if not text:
+            continue
+        candidate = Requirement(id="", text=text, type=parsed.type, category=parsed.category)
+        candidate.key = requirement_key(candidate)
+        vector = vectors[index] if vectors else None
+        duplicate = None
+        for k_index, existing in enumerate(kept):
+            if existing.key == candidate.key:
+                duplicate = existing
+                break
+            other = kept_vectors[k_index]
+            if (
+                vector is not None
+                and other is not None
+                and existing.category == candidate.category
+                and cosine(vector, other) >= DUPLICATE_COSINE
+            ):
+                duplicate = existing
+                break
+        if duplicate is not None:
+            if candidate.type == "must":
+                duplicate.type = "must"
+            continue
+        kept.append(candidate)
+        kept_vectors.append(vector)
+    for number, requirement in enumerate(kept, start=1):
+        requirement.id = f"R{number}"
+    return kept
+
+
+@tracing.traced("jd.parse")
+async def parse(
+    text: str,
+    llm: LLMClient,
+    settings: Settings | None = None,
+    cache: EmbeddingCache | None = None,
+) -> list[Requirement]:
+    """Requirements from the JD, one model call per part. A JD that fits is one call."""
+    settings = settings or get_settings()
+    clean = sanitise(text)
+    parts = _chunks(clean, "extract_jd", PARSE_OUTPUT_TOKENS, settings)
+    found: list[ParsedRequirement] = []
+    for part in parts:
+        messages = build_messages("extract_jd", {"job_description": part})
+        reply = await llm.chat(
+            "extract_jd", messages, JDReply, 0.1, max_output_tokens=PARSE_OUTPUT_TOKENS
+        )
+        assert isinstance(reply, JDReply)
+        found += reply.requirements
+    requirements = await merge_requirements(found, llm=llm, cache=cache, use_cosine=len(parts) > 1)
+    log.info("jd parsed parts=%d found=%d kept=%d", len(parts), len(found), len(requirements))
+    return requirements
+
+
+def company_name(text: str) -> str | None:
+    """The company named in the post's first line ("Title, Company" or "Title at Company"),
+    for output file names. None when the first line names none."""
+    first = next((line.strip() for line in sanitise(text).splitlines() if line.strip()), "")
+    if not first or len(first) > 120:
+        return None
+    for marker in (" at ", ", ", " - ", " | "):
+        if marker in first:
+            name = first.rsplit(marker, 1)[1].strip(" .")
+            if 1 <= len(name.split()) <= 6:
+                return name
+    return None

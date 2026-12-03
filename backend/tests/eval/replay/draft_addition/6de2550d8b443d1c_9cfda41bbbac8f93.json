@@ -1,0 +1,9 @@
+{
+ "fixed_sha256": "6de2550d8b443d1c0586a2355cd256a5088efd3c40f0d34475805e0aa4bf84b9",
+ "prompt_name": "draft_addition",
+ "response": {
+  "text": "Used Terraform to set up the test servers at Company A."
+ },
+ "schema": "DraftReply",
+ "variables_sha256": "9cfda41bbbac8f930dfd646168860619aee504d6d978846b6b1aa09a313fc58f"
+}

@@ -1,0 +1,12 @@
+{
+ "fixed_sha256": "9ef1e707f2cdd97c5f355a60e71e019aa5fad150d2ccbca99e60ac5d2c3b4d1c",
+ "prompt_name": "jd_check",
+ "response": {
+  "multiple": false,
+  "titles": [
+   "Senior Backend Engineer"
+  ]
+ },
+ "schema": "JobsReply",
+ "variables_sha256": "d696b242287901f0243468a011e0e87881df12749977548b5ba2fecfc3ecda10"
+}

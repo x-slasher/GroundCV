@@ -1,0 +1,44 @@
+# Labels drafted by Claude Code; reviewed by the owner 2026-11-23 (Stage 2 human check).
+jd: data_engineer
+cv: cv_data_tables
+draft: false
+items:
+- phrase: Python
+  status: matched
+  evidence:
+  - python
+- phrase: SQL
+  status: matched
+  evidence:
+  - sql
+- phrase: Apache Airflow
+  status: matched
+  evidence:
+  - airflow
+- phrase: dbt
+  status: matched
+  evidence:
+  - dbt
+- phrase: BigQuery or Snowflake
+  status: matched
+  evidence:
+  - bigquery
+- phrase: 3+ years of data engineering experience
+  status: matched
+- phrase: Spark
+  status: matched
+  evidence:
+  - spark
+- phrase: Kafka
+  status: missing
+- phrase: Looker
+  status: matched
+  evidence:
+  - looker
+- phrase: Terraform
+  status: missing
+- phrase: A degree in a quantitative field such as mathematics or statistics
+  status: matched
+  evidence:
+  - bsc mathematics
+  - msc data science

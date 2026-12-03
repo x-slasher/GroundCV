@@ -1,0 +1,12 @@
+{
+ "fixed_sha256": "9ef1e707f2cdd97c5f355a60e71e019aa5fad150d2ccbca99e60ac5d2c3b4d1c",
+ "prompt_name": "jd_check",
+ "response": {
+  "multiple": false,
+  "titles": [
+   "Engineering Manager, Example Logistics Software"
+  ]
+ },
+ "schema": "JobsReply",
+ "variables_sha256": "197dbe3382415e3edb13c8b8140154de78d7901ca891ff7c602acaf9b101541f"
+}

@@ -1,0 +1,25 @@
+# Labels drafted by Claude Code; reviewed by the owner 2026-11-23 (Stage 2 human check).
+jd: mobile_app
+cv: cv_layout_table
+draft: false
+items:
+- phrase: Swift
+  status: missing
+- phrase: Kotlin
+  status: missing
+- phrase: React Native
+  status: missing
+- phrase: REST APIs
+  status: matched
+  evidence:
+  - scheduling apis
+- phrase: Git
+  status: missing
+- phrase: 3+ years of mobile development
+  status: missing
+- phrase: TypeScript
+  status: missing
+- phrase: CI/CD
+  status: missing
+- phrase: Firebase
+  status: missing

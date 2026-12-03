@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "profile_edit",
+    "items": [],
+    "option": "",
+    "text": "add a summary section at the top of my CV"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "f2bbc52d0f60ccccf28383407a127fa221f8a6fc6440cefd7ba5b68f82e6c437"
+}

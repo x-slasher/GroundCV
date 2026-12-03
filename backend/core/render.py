@@ -1,0 +1,319 @@
+"""Render checks (PLAN 6.6, R16, R59): LibreOffice PDF conversion, page count, page images,
+and the layout check.
+
+Each conversion uses its own temporary LibreOffice profile and a timeout; a hung conversion
+is killed. The layout check has three parts:
+(a) every unedited paragraph renders with the same font, size and x position (y may move),
+    from pdfplumber word positions;
+(b) header and footer bands and page-anchored text boxes are pixel-identical within tolerance;
+(c) everything before the first edit is pixel-identical; later content may reflow.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import re
+import shutil
+import tempfile
+import uuid
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from core import tracing
+from core.config import Settings, get_settings
+
+log = logging.getLogger(__name__)
+
+PIXEL_TOLERANCE = 0.002  # share of differing pixels allowed in a compared area
+X_TOLERANCE = 1.5  # points
+HEADER_BAND = 0.07  # top and bottom share of the page treated as header and footer
+DPI = 50
+
+
+class RenderError(Exception):
+    """LibreOffice could not convert the document (missing, failed or timed out)."""
+
+
+def soffice_path() -> str:
+    path = shutil.which("soffice") or shutil.which("libreoffice")
+    if not path:
+        raise RenderError("LibreOffice is not installed, so I can't make a PDF.")
+    return path
+
+
+@tracing.traced("render")
+async def to_pdf(docx: Path, out_dir: Path, settings: Settings | None = None) -> Path:
+    """Convert with a fresh profile; kill and raise RenderError on timeout."""
+    settings = settings or get_settings()
+    out_dir.mkdir(parents=True, exist_ok=True)  # noqa: ASYNC240
+    with tempfile.TemporaryDirectory(prefix="groundcv-lo-") as profile:
+        args = [
+            soffice_path(),
+            f"-env:UserInstallation=file://{profile}/{uuid.uuid4().hex}",
+            "--headless",
+            "--norestore",
+            "--convert-to",
+            "pdf",
+            "--outdir",
+            str(out_dir),
+            str(docx),
+        ]
+        process = await asyncio.create_subprocess_exec(
+            *args, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL
+        )
+        try:
+            await asyncio.wait_for(process.wait(), timeout=settings.soffice_timeout_s)
+        except TimeoutError:
+            process.kill()
+            await process.wait()
+            raise RenderError(
+                f"Making the PDF took longer than {settings.soffice_timeout_s} seconds."
+            ) from None
+        except asyncio.CancelledError:
+            process.kill()
+            await process.wait()
+            raise
+    pdf = out_dir / (docx.stem + ".pdf")
+    if process.returncode != 0 or not pdf.is_file():  # noqa: ASYNC240
+        raise RenderError("LibreOffice could not convert the document.")
+    return pdf
+
+
+def page_count(pdf: Path) -> int:
+    from pypdf import PdfReader
+
+    return len(PdfReader(str(pdf)).pages)
+
+
+async def page_images(pdf: Path, out_dir: Path, dpi: int = DPI) -> list[Path]:
+    """One PNG per page (pdftoppm)."""
+    tool = shutil.which("pdftoppm")
+    if not tool:
+        raise RenderError("pdftoppm is not installed.")
+    out_dir.mkdir(parents=True, exist_ok=True)  # noqa: ASYNC240
+    prefix = out_dir / "page"
+    process = await asyncio.create_subprocess_exec(
+        tool, "-png", "-r", str(dpi), str(pdf), str(prefix),
+        stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL,
+    )  # fmt: skip
+    await process.wait()
+    return sorted(out_dir.glob("page*.png"))  # noqa: ASYNC240
+
+
+@dataclass
+class Word:
+    page: int
+    text: str
+    x0: float
+    top: float
+    font: str
+    size: float
+
+
+def pdf_words(pdf: Path) -> list[Word]:
+    import pdfplumber
+
+    out: list[Word] = []
+    with pdfplumber.open(str(pdf)) as doc:
+        for number, page in enumerate(doc.pages):
+            for w in page.extract_words(extra_attrs=["fontname", "size"], keep_blank_chars=False):
+                size = round(w["size"], 1)
+                out.append(Word(number, w["text"], w["x0"], w["top"], w["fontname"], size))
+    return out
+
+
+def pdf_text(pdf: Path) -> str:
+    return " ".join(w.text for w in pdf_words(pdf))
+
+
+# ---------------------------------------------------------------------------
+# Layout check
+
+
+@dataclass
+class Box:
+    """A page-anchored area in points from the page's top left corner."""
+
+    page: int
+    x: float
+    y: float
+    width: float
+    height: float
+
+
+@dataclass
+class LayoutReport:
+    problems: list[str] = field(default_factory=list)
+
+    @property
+    def ok(self) -> bool:
+        return not self.problems
+
+
+def _line_starts(words: list[Word]) -> list[bool]:
+    """True for a word that begins its printed line (no word left of it on the same line)."""
+    starts = []
+    for i, w in enumerate(words):
+        j = i - 1
+        while j >= 0 and _is_marker(words[j].text) and words[j].page == w.page:
+            j -= 1  # bullet glyphs and list numbers do not count as words before it
+        prev = words[j] if j >= 0 else None
+        same_line = prev is not None and prev.page == w.page and abs(prev.top - w.top) < 2
+        starts.append(not (same_line and prev.x0 < w.x0))
+    return starts
+
+
+def _is_marker(text: str) -> bool:
+    return not any(c.isalnum() for c in text) or bool(re.fullmatch(r"\(?\d{1,2}[.)]", text))
+
+
+def _locate(
+    words: list[Word], tokens: Sequence[str], start: int, *, ends_line: bool = False
+) -> int | None:
+    """First position at or after `start` where `tokens` begin a printed line, so a paragraph
+    is never matched against the same words in the middle of another paragraph. With
+    `ends_line`, the tokens must also fill the line (the next word starts a new one): a short
+    paragraph such as a heading then never matches a wrapped line of an edited paragraph that
+    happens to begin with the same word."""
+    n = len(tokens)
+    starts = _line_starts(words)
+    for i in range(start, len(words) - n + 1):
+        if not (starts[i] and all(words[i + k].text == tokens[k] for k in range(n))):
+            continue
+        if ends_line and i + n < len(words) and not starts[i + n]:
+            continue
+        return i
+    return None
+
+
+def check_paragraphs(base: list[Word], edited: list[Word], unedited: Sequence[str]) -> list[str]:
+    """(a) Each unedited paragraph's first words keep font, size and x position."""
+    problems = []
+    pb = pe = 0
+    for index, text in enumerate(unedited):
+        tokens = text.split()[:4]
+        if not tokens:
+            continue
+        # A short paragraph that fills its line in the baseline (a heading, a one-line skill)
+        # must fill its line in the output too. A short table cell that shares its line keeps
+        # the plain rule.
+        ib = _locate(base, tokens, pb, ends_line=True) if len(text.split()) <= 4 else None
+        whole = ib is not None
+        if ib is None:
+            ib = _locate(base, tokens, pb)
+        ie = _locate(edited, tokens, pe, ends_line=whole)
+        if ib is None:
+            continue  # not rendered in the baseline either (hidden or in a shape)
+        if ie is None:
+            problems.append(f"an unedited paragraph is missing from the output ({len(text)} chars)")
+            continue
+        pb, pe = ib + len(tokens), ie + len(tokens)
+        for k in range(len(tokens)):
+            a, b = base[ib + k], edited[ie + k]
+            if a.font != b.font or abs(a.size - b.size) > 0.05 or abs(a.x0 - b.x0) > X_TOLERANCE:
+                # Positions and font names only, never text (hard rule 6).
+                log.warning(
+                    "layout paragraph changed index=%d tokens=%d word=%d words=%d->%d "
+                    "base=(%s %.1f x%.1f y%.1f) edited=(%s %.1f x%.1f y%.1f)",
+                    index, len(tokens), k, ib, ie,
+                    a.font, a.size, a.x0, a.top, b.font, b.size, b.x0, b.top,
+                )  # fmt: skip
+                problems.append(
+                    f"an unedited paragraph changed font, size or position (page {b.page + 1})"
+                )
+                break
+    return problems
+
+
+def _diff_share(a: object, b: object, box: tuple[int, int, int, int]) -> float:
+    from PIL import ImageChops
+
+    ca, cb = a.crop(box), b.crop(box)  # type: ignore[attr-defined]
+    if ca.size != cb.size or ca.size[0] == 0 or ca.size[1] == 0:
+        return 1.0 if ca.size != cb.size else 0.0
+    diff = ImageChops.difference(ca.convert("L"), cb.convert("L"))
+    diff = diff.point(lambda v: 255 if v > 40 else 0)
+    hist = diff.histogram()
+    return hist[255] / (ca.size[0] * ca.size[1])
+
+
+def check_pixels(
+    base_pages: Sequence[Path],
+    edited_pages: Sequence[Path],
+    page_size_pt: tuple[float, float],
+    boxes: Sequence[Box] = (),
+    first_edit: tuple[int, float] | None = None,
+) -> list[str]:
+    """(b) header and footer bands and page-anchored boxes; (c) content before the first edit
+    (page index and y in points from the top of that page)."""
+    from PIL import Image
+
+    problems = []
+    for index, (pa, pb) in enumerate(zip(base_pages, edited_pages, strict=False)):
+        a, b = Image.open(pa), Image.open(pb)
+        width, height = a.size
+        sx, sy = width / page_size_pt[0], height / page_size_pt[1]
+        band = int(height * HEADER_BAND)
+        areas = {"header": (0, 0, width, band), "footer": (0, height - band, width, height)}
+        for box in boxes:
+            if box.page == index:
+                areas["text box"] = (
+                    int(box.x * sx), int(box.y * sy),
+                    int((box.x + box.width) * sx), int((box.y + box.height) * sy),
+                )  # fmt: skip
+        if first_edit is not None:
+            page, y = first_edit
+            if index < page:
+                areas["content before the first edit"] = (0, 0, width, height)
+            elif index == page and y * sy > band:
+                areas["content before the first edit"] = (0, 0, width, max(band, int(y * sy) - 2))
+        for name, area in areas.items():
+            if _diff_share(a, b, area) > PIXEL_TOLERANCE:
+                problems.append(f"{name} on page {index + 1} looks different")
+    return problems
+
+
+def page_size(pdf: Path) -> tuple[float, float]:
+    from pypdf import PdfReader
+
+    box = PdfReader(str(pdf)).pages[0].mediabox
+    return float(box.width), float(box.height)
+
+
+def first_edit_position(words: list[Word], edited_texts: Sequence[str]) -> tuple[int, float] | None:
+    """Page and top of the earliest edited paragraph found in the baseline rendering."""
+    best: tuple[int, float] | None = None
+    for text in edited_texts:
+        tokens = text.split()[:4]
+        if not tokens:
+            continue
+        i = _locate(words, tokens, 0)
+        if i is not None:
+            spot = (words[i].page, words[i].top)
+            best = spot if best is None or spot < best else best
+    return best
+
+
+async def layout_check(
+    base_pdf: Path,
+    edited_pdf: Path,
+    *,
+    unedited: Sequence[str],
+    edited_texts: Sequence[str],
+    boxes: Sequence[Box] = (),
+    work_dir: Path,
+) -> LayoutReport:
+    base_words, edited_words = pdf_words(base_pdf), pdf_words(edited_pdf)
+    report = LayoutReport(check_paragraphs(base_words, edited_words, unedited))
+    base_pages = await page_images(base_pdf, work_dir / "base")
+    edited_pages = await page_images(edited_pdf, work_dir / "edited")
+    report.problems += check_pixels(
+        base_pages,
+        edited_pages,
+        page_size(base_pdf),
+        boxes,
+        first_edit_position(base_words, edited_texts),
+    )
+    return report

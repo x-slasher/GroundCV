@@ -1,0 +1,23 @@
+{
+ "fixed_sha256": "82104c8fa9f092bd3b4f5dc1b6e24878b1bd3f00e462ae063612e882f1708aee",
+ "prompt_name": "extract_cv",
+ "response": {
+  "facts": [
+   {
+    "address": "body/p[11]",
+    "company": "Bluefin Analytics",
+    "degree": "",
+    "end": "Feb 2021",
+    "institute": "",
+    "kind": "role",
+    "name": "",
+    "result": "",
+    "start": "Jun 2018",
+    "title": "Backend Engineer",
+    "year": ""
+   }
+  ]
+ },
+ "schema": "ExtractReply",
+ "variables_sha256": "f20d8a102afdbd240622ec225b1046dad601a72535df004e73a19433d0bc7afa"
+}

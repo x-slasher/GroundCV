@@ -1,0 +1,25 @@
+# Labels drafted by Claude Code; reviewed by the owner 2026-11-23 (Stage 2 human check).
+jd: ml_engineer
+cv: cv_word_template_sdt
+draft: false
+items:
+- phrase: Python
+  status: missing
+- phrase: PyTorch or TensorFlow
+  status: missing
+- phrase: MLOps
+  status: missing
+- phrase: SQL
+  status: missing
+- phrase: Docker
+  status: missing
+- phrase: MSc in Computer Science, Machine Learning or a related field
+  status: partial
+  evidence:
+  - bsc web development
+- phrase: Spark
+  status: missing
+- phrase: Kubernetes
+  status: missing
+- phrase: AWS
+  status: missing

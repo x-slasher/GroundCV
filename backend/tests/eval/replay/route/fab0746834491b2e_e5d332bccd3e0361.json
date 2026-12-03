@@ -1,0 +1,19 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "answer",
+    "items": [
+     11,
+     12
+    ],
+    "option": "",
+    "text": "11 yes at Company A and 12 yes at Company B"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "e5d332bccd3e0361a220b302b35711257756fe15c8162c3b6aab9b4b315b379e"
+}

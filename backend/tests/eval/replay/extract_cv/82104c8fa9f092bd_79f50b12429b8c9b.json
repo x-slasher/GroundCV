@@ -1,0 +1,23 @@
+{
+ "fixed_sha256": "82104c8fa9f092bd3b4f5dc1b6e24878b1bd3f00e462ae063612e882f1708aee",
+ "prompt_name": "extract_cv",
+ "response": {
+  "facts": [
+   {
+    "address": "body/p[3]",
+    "company": "Lantern Systems",
+    "degree": "",
+    "end": "Present",
+    "institute": "",
+    "kind": "role",
+    "name": "",
+    "result": "",
+    "start": "May 2021",
+    "title": "Platform Engineer",
+    "year": ""
+   }
+  ]
+ },
+ "schema": "ExtractReply",
+ "variables_sha256": "79f50b12429b8c9bfa61bc8285c26f147120dda3c577f09cbc3980c665a0de9f"
+}

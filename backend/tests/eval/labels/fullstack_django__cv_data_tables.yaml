@@ -1,0 +1,27 @@
+# Labels drafted by Claude Code; reviewed by the owner 2026-11-23 (Stage 2 human check).
+jd: fullstack_django
+cv: cv_data_tables
+draft: false
+items:
+- phrase: Python
+  status: matched
+  evidence:
+  - python
+- phrase: Django
+  status: missing
+- phrase: PostgreSQL
+  status: missing
+- phrase: JavaScript
+  status: missing
+- phrase: Celery
+  status: missing
+- phrase: 3+ years of professional software development
+  status: matched
+- phrase: Based in the UK or with the right to work in the UK
+  status: missing
+- phrase: React
+  status: missing
+- phrase: Docker
+  status: missing
+- phrase: AWS
+  status: missing

@@ -1,0 +1,33 @@
+{
+ "metrics": {
+  "routing_accuracy": 0.9333333333333333,
+  "answer_mapping_v2": 0.8125
+ },
+ "runs": {
+  "routing_accuracy": [
+   0.9333333333333333,
+   0.9333333333333333,
+   0.9333333333333333
+  ],
+  "answer_mapping_v2": [
+   0.8125,
+   0.8125,
+   0.8125
+  ]
+ },
+ "errors": {
+  "routing_accuracy": 0,
+  "answer_mapping_v2": 0
+ },
+ "failed_cases": {
+  "routing_accuracy": [
+   "r096",
+   "r120"
+  ],
+  "answer_mapping_v2": [
+   "a19",
+   "a27",
+   "d13"
+  ]
+ }
+}

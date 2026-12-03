@@ -1,0 +1,9 @@
+{
+ "fixed_sha256": "6de2550d8b443d1c0586a2355cd256a5088efd3c40f0d34475805e0aa4bf84b9",
+ "prompt_name": "draft_addition",
+ "response": {
+  "text": "Wrote Terraform modules for the staging environment."
+ },
+ "schema": "DraftReply",
+ "variables_sha256": "15c9ac4dcab04fd70fc789b9ec29225a3878d8f1e48307cf3a4edec3369e168c"
+}

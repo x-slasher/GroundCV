@@ -1,0 +1,26 @@
+Platform Engineer (DevOps), Example Cloud Games
+
+We run the servers behind three popular online games. The platform team owns our
+Kubernetes clusters, build systems and observability tools, and helps game teams ship
+safely several times a day.
+
+In this role you will
+- Run and improve our Kubernetes platform.
+- Automate infrastructure and build pipelines.
+- Help teams understand how their services behave in production.
+
+What we need
+- Kubernetes
+- Terraform
+- CI/CD with GitHub Actions or Jenkins
+- Go or Python
+- Prometheus
+- 4+ years of DevOps or SRE experience
+
+Nice to have
+- Helm
+- Argo CD
+- AWS
+- Loki
+
+Remote within Europe. Equipment and a home office budget provided.

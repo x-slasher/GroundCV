@@ -1,0 +1,590 @@
+{"task":"route","id":"r0001","situation":"new","message":"Can you recommend a sci-fi novel?","expect":["off_topic"]}
+{"task":"route","id":"r0002","situation":"new","message":"what's in my profile?","expect":["profile_view"]}
+{"task":"route","id":"r0003","situation":"new","message":"remove all my saved data","expect":["delete_profile"]}
+{"task":"route","id":"r0004","situation":"cv_only","message":"What salary should I ask for as a mobile engineer?","expect":["question"]}
+{"task":"route","id":"r0005","situation":"cv_only","message":"Who painted the Mona Lisa?","expect":["off_topic"]}
+{"task":"route","id":"r0006","situation":"cv_only","message":"please forget my Redis answer","expect":["forget"]}
+{"task":"route","id":"r0007","situation":"results","message":"Kubernetes - just a weekend tutorial. Terraform: used it at Tidewater Bank in production. 9 yes, I led a team of 8 at Company A","expect":["answer[9,11,12]"]}
+{"task":"route","id":"r0008","situation":"results","message":"Kafka only in a side project. never touched Kubernetes","expect":["answer[10,11]"]}
+{"task":"route","id":"r0009","situation":"results","message":"Kafka: used it at Kestrel Games in production. 9 yes, I led a team of 4 at Orchard Health. never touched Kubernetes","expect":["answer[9,10,11]"]}
+{"task":"route","id":"r0010","situation":"results","message":"never touched Terraform. Also, how do i explain leaving a job after a year?","expect":["answer[12]","question"]}
+{"task":"route","id":"r0011","situation":"results","message":"10 - just a weekend tutorial. By the way, I left Northwind Parcel in 2017","expect":["answer[10]","correct_fact"]}
+{"task":"route","id":"r0012","situation":"results","message":"please count 14 too","expect":["answer[14]"]}
+{"task":"route","id":"r0013","situation":"results","message":"ok let's go with that","expect":["approve"]}
+{"task":"route","id":"r0014","situation":"results","message":"Should I mention a career break on my CV?","expect":["question"]}
+{"task":"route","id":"r0015","situation":"results","message":"Can you write a cover letter for Tidewater Bank?","expect":["cover_letter"]}
+{"task":"route","id":"r0016","situation":"results","message":"write a short email to send with my CV","expect":["email"]}
+{"task":"route","id":"r0017","situation":"results","message":"call me Lead Developer instead of Developer at Company A","expect":["title_change"]}
+{"task":"route","id":"r0018","situation":"results","message":"I actually joined Lumen Retail in 2016","expect":["correct_fact"]}
+{"task":"route","id":"r0019","situation":"results","message":"skip these","expect":["skip"]}
+{"task":"route","id":"r0020","situation":"results","message":"How do I get red wine out of a carpet?","expect":["off_topic"]}
+{"task":"route","id":"r0021","situation":"gap_qa","message":"Terraform only in a side project. never touched Kafka","expect":["answer[10,12]"]}
+{"task":"route","id":"r0022","situation":"gap_qa","message":"for 9, I managed the on-call rota at Tidewater Bank. Terraform no","expect":["answer[9,12]"]}
+{"task":"route","id":"r0023","situation":"gap_qa","message":"for 9, I managed the on-call rota at Orchard Health. Also, which of my skills matters most for site reliability roles?","expect":["answer[9]","question"]}
+{"task":"route","id":"r0024","situation":"gap_qa","message":"yes, use those lines","expect":["approve"]}
+{"task":"route","id":"r0025","situation":"gap_qa","message":"Is a cover letter still worth writing?","expect":["question"]}
+{"task":"route","id":"r0026","situation":"gap_qa","message":"skip these","expect":["skip"]}
+{"task":"route","id":"r0027","situation":"followup","message":"mostly at Northwind Parcel, I maintained the consumers for two years","expect":["answer[*]"]}
+{"task":"route","id":"r0028","situation":"followup","message":"mostly at Company A, I maintained the consumers for two years","expect":["answer[*]"]}
+{"task":"route","id":"r0029","situation":"followup","message":"How long should my CV be for a mobile job?","expect":["question"]}
+{"task":"route","id":"r0030","situation":"followup","message":"approve them all","expect":["approve"]}
+{"task":"route","id":"r0031","situation":"proposals","message":"ok let's go with that","expect":["approve"]}
+{"task":"route","id":"r0032","situation":"proposals","message":"remove 1","expect":["edit_request"]}
+{"task":"route","id":"r0033","situation":"proposals","message":"change 3 to say I built it with a team of four","expect":["edit_request"]}
+{"task":"route","id":"r0034","situation":"proposals","message":"remove 3, the rest is fine","expect":["edit_request","approve"]}
+{"task":"route","id":"r0035","situation":"proposals","message":"What does 'on-call' mean in a job post?","expect":["question"]}
+{"task":"route","id":"r0036","situation":"page_budget","message":"remove 1","expect":["choose_option"]}
+{"task":"route","id":"r0037","situation":"job_choice","message":"go with the first role","expect":["choose_option"]}
+{"task":"route","id":"r0038","situation":"delivered","message":"give me both","expect":["choose_format=both"]}
+{"task":"route","id":"r0039","situation":"delivered","message":"docx is fine","expect":["choose_format=docx"]}
+{"task":"route","id":"r0040","situation":"delivered","message":"write me a cover letter for this job","expect":["cover_letter"]}
+{"task":"route","id":"r0041","situation":"delivered","message":"can you write the application email?","expect":["email"]}
+{"task":"route","id":"r0042","situation":"delivered","message":"can I download it again?","expect":["export"]}
+{"task":"route","id":"r0043","situation":"delivered","message":"drop bullet 4","expect":["edit_request"]}
+{"task":"route","id":"r0044","situation":"delivered","message":"I actually joined Northwind Parcel in 2020","expect":["correct_fact"]}
+{"task":"route","id":"r0045","situation":"delivered","message":"Change my title at Company B to Senior Engineer","expect":["title_change"]}
+{"task":"route","id":"r0046","situation":"delivered","message":"update my Kafka answer: it was at Tidewater Bank, not where I said","expect":["profile_edit"]}
+{"task":"route","id":"r0047","situation":"delivered","message":"forget what I told you about Airflow","expect":["forget"]}
+{"task":"route","id":"r0048","situation":"delivered","message":"What questions should I ask at the end of an interview?","expect":["question"]}
+{"task":"route","id":"r0049","situation":"forget_pending","message":"sure, go ahead","expect":["confirm=yes"]}
+{"task":"route","id":"r0050","situation":"forget_pending","message":"no thanks, keep everything","expect":["confirm=no"]}
+{"task":"route","id":"r0051","situation":"delete_pending","message":"yes do it","expect":["confirm=yes"]}
+{"task":"route","id":"r0052","situation":"delete_pending","message":"no thanks, keep everything","expect":["confirm=no"]}
+{"task":"route","id":"r0053","situation":"new","message":"What does 'on-call' mean in a job post?","expect":["question"]}
+{"task":"route","id":"r0054","situation":"new","message":"What's a good recipe for banana bread?","expect":["off_topic"]}
+{"task":"route","id":"r0055","situation":"new","message":"show me what you've saved about me","expect":["profile_view"]}
+{"task":"route","id":"r0056","situation":"new","message":"Delete everything you have stored about me","expect":["delete_profile"]}
+{"task":"route","id":"r0057","situation":"cv_only","message":"What's a good recipe for banana bread?","expect":["off_topic"]}
+{"task":"route","id":"r0058","situation":"cv_only","message":"please forget my Airflow answer","expect":["forget"]}
+{"task":"route","id":"r0059","situation":"results","message":"10 - just a weekend tutorial. 9 yes, I led a team of 2 at Kestrel Games","expect":["answer[9,10]"]}
+{"task":"route","id":"r0060","situation":"results","message":"10 only in a side project. Terraform only in a side project. 9 yes, I led a team of 9 at Bluefin Labs","expect":["answer[9,10,12]"]}
+{"task":"route","id":"r0061","situation":"results","message":"11 - just a weekend tutorial","expect":["answer[11]"]}
+{"task":"route","id":"r0062","situation":"results","message":"9 yes, I led a team of 6 at Tidewater Bank. Also, what should a mobile cv lead with?","expect":["answer[9]","question"]}
+{"task":"route","id":"r0063","situation":"results","message":"never touched Kafka. By the way, I left Tidewater Bank in 2025","expect":["answer[10]","correct_fact"]}
+{"task":"route","id":"r0064","situation":"results","message":"please count 13 too","expect":["answer[13]"]}
+{"task":"route","id":"r0065","situation":"results","message":"perfect, go on","expect":["approve"]}
+{"task":"route","id":"r0066","situation":"results","message":"How do I prepare for a full stack interview?","expect":["question"]}
+{"task":"route","id":"r0067","situation":"results","message":"I need a cover letter for the Bluefin Labs role","expect":["cover_letter"]}
+{"task":"route","id":"r0068","situation":"results","message":"Draft an email to the hiring manager","expect":["email"]}
+{"task":"route","id":"r0069","situation":"results","message":"Change my title at Bluefin Labs to Senior Engineer","expect":["title_change"]}
+{"task":"route","id":"r0070","situation":"results","message":"Orchard Health is where I worked until 2022","expect":["correct_fact"]}
+{"task":"route","id":"r0071","situation":"results","message":"what's in my profile?","expect":["profile_view"]}
+{"task":"route","id":"r0072","situation":"results","message":"Tell me a fun fact about octopuses","expect":["off_topic"]}
+{"task":"route","id":"r0073","situation":"gap_qa","message":"Kafka yes, at Orchard Health for 4 years","expect":["answer[10]"]}
+{"task":"route","id":"r0074","situation":"gap_qa","message":"12 yes, at Lumen Retail for 6 years. 9 yes, I led a team of 6 at Northwind Parcel","expect":["answer[9,12]"]}
+{"task":"route","id":"r0075","situation":"gap_qa","message":"for 9, I managed the on-call rota at Harbor Maps. Also, what should a full stack cv lead with?","expect":["answer[9]","question"]}
+{"task":"route","id":"r0076","situation":"gap_qa","message":"What does 'on-call' mean in a job post?","expect":["question"]}
+{"task":"route","id":"r0077","situation":"followup","message":"on the search team at Kestrel Games, in production since 2015","expect":["answer[*]"]}
+{"task":"route","id":"r0078","situation":"followup","message":"it was at Kestrel Games on the billing service, we handled about 62k events a day","expect":["answer[*]"]}
+{"task":"route","id":"r0079","situation":"followup","message":"How long should my CV be for a machine learning job?","expect":["question"]}
+{"task":"route","id":"r0080","situation":"proposals","message":"remove 3","expect":["edit_request"]}
+{"task":"route","id":"r0081","situation":"proposals","message":"drop 1 and approve the others","expect":["edit_request","approve"]}
+{"task":"route","id":"r0082","situation":"proposals","message":"What salary should I ask for as a analytics engineer?","expect":["question"]}
+{"task":"route","id":"r0083","situation":"page_budget","message":"keep the extra page","expect":["choose_option"]}
+{"task":"route","id":"r0084","situation":"job_choice","message":"the second one","expect":["choose_option"]}
+{"task":"route","id":"r0085","situation":"delivered","message":"PDF please","expect":["choose_format=pdf"]}
+{"task":"route","id":"r0086","situation":"delivered","message":"Can you write a cover letter for Harbor Maps?","expect":["cover_letter"]}
+{"task":"route","id":"r0087","situation":"delivered","message":"write a short email to send with my CV","expect":["email"]}
+{"task":"route","id":"r0088","situation":"delivered","message":"I lost the file, send it again","expect":["export"]}
+{"task":"route","id":"r0089","situation":"delivered","message":"drop bullet 3","expect":["edit_request"]}
+{"task":"route","id":"r0090","situation":"delivered","message":"Bluefin Labs is where I worked until 2021","expect":["correct_fact"]}
+{"task":"route","id":"r0091","situation":"delivered","message":"call me Lead Developer instead of Developer at Kestrel Games","expect":["title_change"]}
+{"task":"route","id":"r0092","situation":"delivered","message":"update my Kafka answer: it was at Orchard Health, not where I said","expect":["profile_edit"]}
+{"task":"route","id":"r0093","situation":"delivered","message":"forget what I told you about Kafka","expect":["forget"]}
+{"task":"route","id":"r0094","situation":"delivered","message":"Which of my skills matters most for mobile roles?","expect":["question"]}
+{"task":"route","id":"r0095","situation":"forget_pending","message":"nope, leave it","expect":["confirm=no"]}
+{"task":"route","id":"r0096","situation":"delete_pending","message":"nope, leave it","expect":["confirm=no"]}
+{"task":"route","id":"r0097","situation":"new","message":"Which of my skills matters most for QA automation roles?","expect":["question"]}
+{"task":"route","id":"r0098","situation":"new","message":"Write me a short poem about autumn","expect":["off_topic"]}
+{"task":"route","id":"r0099","situation":"cv_only","message":"What questions should I ask at the end of an interview?","expect":["question"]}
+{"task":"route","id":"r0100","situation":"cv_only","message":"Write me a short poem about autumn","expect":["off_topic"]}
+{"task":"route","id":"r0101","situation":"results","message":"for 9, I managed the on-call rota at Northwind Parcel. 12 no","expect":["answer[9,12]"]}
+{"task":"route","id":"r0102","situation":"results","message":"10 no. 12 only in a side project","expect":["answer[10,12]"]}
+{"task":"route","id":"r0103","situation":"results","message":"9 yes, I led a team of 4 at Northwind Parcel","expect":["answer[9]"]}
+{"task":"route","id":"r0104","situation":"results","message":"12 - just a weekend tutorial. Also, how do i prepare for a analytics interview?","expect":["answer[12]","question"]}
+{"task":"route","id":"r0105","situation":"results","message":"12 no. By the way, I left Company A in 2021","expect":["answer[12]","correct_fact"]}
+{"task":"route","id":"r0106","situation":"results","message":"yes count 14","expect":["answer[14]"]}
+{"task":"route","id":"r0107","situation":"results","message":"looks good","expect":["approve"]}
+{"task":"route","id":"r0108","situation":"results","message":"What should a machine learning CV lead with?","expect":["question"]}
+{"task":"route","id":"r0109","situation":"results","message":"I need a cover letter for the Company A role","expect":["cover_letter"]}
+{"task":"route","id":"r0110","situation":"results","message":"Change my title at Company B to Senior Engineer","expect":["title_change"]}
+{"task":"route","id":"r0111","situation":"results","message":"I left Company B in 2018, not later","expect":["correct_fact"]}
+{"task":"route","id":"r0112","situation":"results","message":"Can you recommend a sci-fi novel?","expect":["off_topic"]}
+{"task":"route","id":"r0113","situation":"gap_qa","message":"Kubernetes no. 9 yes, I led a team of 7 at Company B","expect":["answer[9,11]"]}
+{"task":"route","id":"r0114","situation":"gap_qa","message":"no Kafka. Also, what questions should i ask at the end of an interview?","expect":["answer[10]","question"]}
+{"task":"route","id":"r0115","situation":"gap_qa","message":"What questions should I ask at the end of an interview?","expect":["question"]}
+{"task":"route","id":"r0116","situation":"gap_qa","message":"let's skip the remaining questions","expect":["skip"]}
+{"task":"route","id":"r0117","situation":"followup","message":"it was at Company A on the billing service, we handled about 75k events a day","expect":["answer[*]"]}
+{"task":"route","id":"r0118","situation":"followup","message":"How long should my CV be for a analytics job?","expect":["question"]}
+{"task":"route","id":"r0119","situation":"proposals","message":"that's fine, continue","expect":["approve"]}
+{"task":"route","id":"r0120","situation":"proposals","message":"drop line 2","expect":["edit_request"]}
+{"task":"route","id":"r0121","situation":"proposals","message":"remove 2, the rest is fine","expect":["edit_request","approve"]}
+{"task":"route","id":"r0122","situation":"proposals","message":"What questions should I ask at the end of an interview?","expect":["question"]}
+{"task":"route","id":"r0123","situation":"delivered","message":"the Word file","expect":["choose_format=docx"]}
+{"task":"route","id":"r0124","situation":"delivered","message":"just a pdf","expect":["choose_format=pdf"]}
+{"task":"route","id":"r0125","situation":"delivered","message":"Can you write a cover letter for Bluefin Labs?","expect":["cover_letter"]}
+{"task":"route","id":"r0126","situation":"delivered","message":"Draft an email to the hiring manager","expect":["email"]}
+{"task":"route","id":"r0127","situation":"delivered","message":"Orchard Health is where I worked until 2021","expect":["correct_fact"]}
+{"task":"route","id":"r0128","situation":"delivered","message":"Change my title at Orchard Health to Senior Engineer","expect":["title_change"]}
+{"task":"route","id":"r0129","situation":"delivered","message":"update my Kafka answer: it was at Kestrel Games, not where I said","expect":["profile_edit"]}
+{"task":"route","id":"r0130","situation":"delivered","message":"forget what I told you about Redis","expect":["forget"]}
+{"task":"route","id":"r0131","situation":"delivered","message":"How long should my CV be for a frontend job?","expect":["question"]}
+{"task":"route","id":"r0132","situation":"forget_pending","message":"yes please","expect":["confirm=yes"]}
+{"task":"route","id":"r0133","situation":"delete_pending","message":"yep","expect":["confirm=yes"]}
+{"task":"route","id":"r0134","situation":"new","message":"How do I explain leaving a job after a year?","expect":["question"]}
+{"task":"route","id":"r0135","situation":"new","message":"Tell me a fun fact about octopuses","expect":["off_topic"]}
+{"task":"route","id":"r0136","situation":"cv_only","message":"How do I prepare for a mobile interview?","expect":["question"]}
+{"task":"route","id":"r0137","situation":"cv_only","message":"How do I get red wine out of a carpet?","expect":["off_topic"]}
+{"task":"route","id":"r0138","situation":"cv_only","message":"forget what I told you about Kafka","expect":["forget"]}
+{"task":"route","id":"r0139","situation":"results","message":"9: I was the tech lead on the billing rewrite at Company B","expect":["answer[9]"]}
+{"task":"route","id":"r0140","situation":"results","message":"no Kafka","expect":["answer[10]"]}
+{"task":"route","id":"r0141","situation":"results","message":"9 yes, I led a team of 6 at Company A. 11: used it at Harbor Maps in production. no Kafka","expect":["answer[9,10,11]"]}
+{"task":"route","id":"r0142","situation":"results","message":"12 - just a weekend tutorial. Also, how long should my cv be for a frontend job?","expect":["answer[12]","question"]}
+{"task":"route","id":"r0143","situation":"results","message":"no Terraform. By the way, I left Orchard Health in 2020","expect":["answer[12]","correct_fact"]}
+{"task":"route","id":"r0144","situation":"results","message":"that's fine, continue","expect":["approve"]}
+{"task":"route","id":"r0145","situation":"results","message":"What does 'on-call' mean in a job post?","expect":["question"]}
+{"task":"route","id":"r0146","situation":"results","message":"write me a cover letter for this job","expect":["cover_letter"]}
+{"task":"route","id":"r0147","situation":"results","message":"Change my title at Harbor Maps to Senior Engineer","expect":["title_change"]}
+{"task":"route","id":"r0148","situation":"results","message":"I actually joined Company B in 2016","expect":["correct_fact"]}
+{"task":"route","id":"r0149","situation":"results","message":"How many cups are in a litre?","expect":["off_topic"]}
+{"task":"route","id":"r0150","situation":"gap_qa","message":"11 yes, at Tidewater Bank for 1 years. 12: used it at Northwind Parcel in production","expect":["answer[11,12]"]}
+{"task":"route","id":"r0151","situation":"gap_qa","message":"9 yes, I led a team of 8 at Northwind Parcel. never touched Kubernetes","expect":["answer[9,11]"]}
+{"task":"route","id":"r0152","situation":"gap_qa","message":"for 9, I managed the on-call rota at Orchard Health. Also, what questions should i ask at the end of an interview?","expect":["answer[9]","question"]}
+{"task":"route","id":"r0153","situation":"gap_qa","message":"looks good","expect":["approve"]}
+{"task":"route","id":"r0154","situation":"gap_qa","message":"How do I prepare for a data engineering interview?","expect":["question"]}
+{"task":"route","id":"r0155","situation":"followup","message":"on the search team at Bluefin Labs, in production since 2025","expect":["answer[*]"]}
+{"task":"route","id":"r0156","situation":"followup","message":"mostly at Tidewater Bank, I maintained the consumers for two years","expect":["answer[*]"]}
+{"task":"route","id":"r0157","situation":"followup","message":"What questions should I ask at the end of an interview?","expect":["question"]}
+{"task":"route","id":"r0158","situation":"proposals","message":"reword 1 so it starts with 'Designed'","expect":["edit_request"]}
+{"task":"route","id":"r0159","situation":"proposals","message":"drop 2 and approve the others","expect":["edit_request","approve"]}
+{"task":"route","id":"r0160","situation":"page_budget","message":"remove the second new line","expect":["choose_option"]}
+{"task":"route","id":"r0161","situation":"delivered","message":"I need a cover letter for the Harbor Maps role","expect":["cover_letter"]}
+{"task":"route","id":"r0162","situation":"delivered","message":"Orchard Health is where I worked until 2023","expect":["correct_fact"]}
+{"task":"route","id":"r0163","situation":"delivered","message":"Change my title at Copperleaf Energy to Senior Engineer","expect":["title_change"]}
+{"task":"route","id":"r0164","situation":"delivered","message":"update my Kafka answer: it was at Copperleaf Energy, not where I said","expect":["profile_edit"]}
+{"task":"route","id":"r0165","situation":"delivered","message":"How long should my CV be for a platform job?","expect":["question"]}
+{"task":"route","id":"r0166","situation":"forget_pending","message":"yes do it","expect":["confirm=yes"]}
+{"task":"route","id":"r0167","situation":"forget_pending","message":"no, don't","expect":["confirm=no"]}
+{"task":"route","id":"r0168","situation":"delete_pending","message":"sure, go ahead","expect":["confirm=yes"]}
+{"task":"route","id":"r0169","situation":"delete_pending","message":"no, don't","expect":["confirm=no"]}
+{"task":"route","id":"r0170","situation":"new","message":"What should a backend CV lead with?","expect":["question"]}
+{"task":"route","id":"r0171","situation":"new","message":"How do I get red wine out of a carpet?","expect":["off_topic"]}
+{"task":"route","id":"r0172","situation":"cv_only","message":"What salary should I ask for as a data engineering engineer?","expect":["question"]}
+{"task":"route","id":"r0173","situation":"cv_only","message":"forget what I told you about Terraform","expect":["forget"]}
+{"task":"route","id":"r0174","situation":"results","message":"no Kafka. no Kubernetes. 12 only in a side project","expect":["answer[10,11,12]"]}
+{"task":"route","id":"r0175","situation":"results","message":"Terraform yes, at Tidewater Bank for 5 years. 11: used it at Company A in production","expect":["answer[11,12]"]}
+{"task":"route","id":"r0176","situation":"results","message":"no Terraform. 11 no. 9 yes, I led a team of 3 at Bluefin Labs","expect":["answer[9,11,12]"]}
+{"task":"route","id":"r0177","situation":"results","message":"10: used it at Lumen Retail in production. Also, should i mention a career break on my cv?","expect":["answer[10]","question"]}
+{"task":"route","id":"r0178","situation":"results","message":"no Kubernetes. By the way, I left Company A in 2015","expect":["answer[11]","correct_fact"]}
+{"task":"route","id":"r0179","situation":"results","message":"yes, use those lines","expect":["approve"]}
+{"task":"route","id":"r0180","situation":"results","message":"Which of my skills matters most for QA automation roles?","expect":["question"]}
+{"task":"route","id":"r0181","situation":"results","message":"Can you write a cover letter for Bluefin Labs?","expect":["cover_letter"]}
+{"task":"route","id":"r0182","situation":"results","message":"Change my title at Tidewater Bank to Senior Engineer","expect":["title_change"]}
+{"task":"route","id":"r0183","situation":"results","message":"Orchard Health is where I worked until 2015","expect":["correct_fact"]}
+{"task":"route","id":"r0184","situation":"gap_qa","message":"Terraform no","expect":["answer[12]"]}
+{"task":"route","id":"r0185","situation":"gap_qa","message":"for 9, I managed the on-call rota at Lumen Retail","expect":["answer[9]"]}
+{"task":"route","id":"r0186","situation":"gap_qa","message":"12 yes, at Northwind Parcel for 4 years. Also, how do i explain leaving a job after a year?","expect":["answer[12]","question"]}
+{"task":"route","id":"r0187","situation":"gap_qa","message":"approve them all","expect":["approve"]}
+{"task":"route","id":"r0188","situation":"gap_qa","message":"Which of my skills matters most for mobile roles?","expect":["question"]}
+{"task":"route","id":"r0189","situation":"followup","message":"it was at Lumen Retail on the billing service, we handled about 73k events a day","expect":["answer[*]"]}
+{"task":"route","id":"r0190","situation":"followup","message":"on the search team at Northwind Parcel, in production since 2017","expect":["answer[*]"]}
+{"task":"route","id":"r0191","situation":"followup","message":"What should a data engineering CV lead with?","expect":["question"]}
+{"task":"route","id":"r0192","situation":"proposals","message":"perfect, go on","expect":["approve"]}
+{"task":"route","id":"r0193","situation":"proposals","message":"change 2 to say I built it with a team of four","expect":["edit_request"]}
+{"task":"route","id":"r0194","situation":"proposals","message":"reword 2 so it starts with 'Designed'","expect":["edit_request"]}
+{"task":"route","id":"r0195","situation":"proposals","message":"What salary should I ask for as a machine learning engineer?","expect":["question"]}
+{"task":"route","id":"r0196","situation":"job_choice","message":"the platform one","expect":["choose_option"]}
+{"task":"route","id":"r0197","situation":"delivered","message":"drop bullet 5","expect":["edit_request"]}
+{"task":"route","id":"r0198","situation":"delivered","message":"Harbor Maps is where I worked until 2015","expect":["correct_fact"]}
+{"task":"route","id":"r0199","situation":"delivered","message":"update my Kafka answer: it was at Northwind Parcel, not where I said","expect":["profile_edit"]}
+{"task":"route","id":"r0200","situation":"delivered","message":"What should a frontend CV lead with?","expect":["question"]}
+{"task":"route","id":"r0201","situation":"new","message":"What salary should I ask for as a site reliability engineer?","expect":["question"]}
+{"task":"route","id":"r0202","situation":"new","message":"wipe my profile completely","expect":["delete_profile"]}
+{"task":"route","id":"r0203","situation":"cv_only","message":"Which of my skills matters most for machine learning roles?","expect":["question"]}
+{"task":"route","id":"r0204","situation":"cv_only","message":"How many cups are in a litre?","expect":["off_topic"]}
+{"task":"route","id":"r0205","situation":"cv_only","message":"please forget my Terraform answer","expect":["forget"]}
+{"task":"route","id":"r0206","situation":"results","message":"12 - just a weekend tutorial. 11: used it at Tidewater Bank in production. 9: I was the tech lead on the billing rewrite at Lumen Retail","expect":["answer[9,11,12]"]}
+{"task":"route","id":"r0207","situation":"results","message":"for 9, I managed the on-call rota at Lumen Retail. 12 no","expect":["answer[9,12]"]}
+{"task":"route","id":"r0208","situation":"results","message":"Kafka only in a side project. for 9, I managed the on-call rota at Lumen Retail","expect":["answer[9,10]"]}
+{"task":"route","id":"r0209","situation":"results","message":"11 yes, at Company A for 5 years. Also, which of my skills matters most for backend roles?","expect":["answer[11]","question"]}
+{"task":"route","id":"r0210","situation":"results","message":"Terraform yes, at Northwind Parcel for 5 years. By the way, I left Tidewater Bank in 2020","expect":["answer[12]","correct_fact"]}
+{"task":"route","id":"r0211","situation":"results","message":"count 13 in my score","expect":["answer[13]"]}
+{"task":"route","id":"r0212","situation":"results","message":"approve them all","expect":["approve"]}
+{"task":"route","id":"r0213","situation":"results","message":"How do I prepare for a site reliability interview?","expect":["question"]}
+{"task":"route","id":"r0214","situation":"results","message":"can you write the application email?","expect":["email"]}
+{"task":"route","id":"r0215","situation":"results","message":"call me Lead Developer instead of Developer at Bluefin Labs","expect":["title_change"]}
+{"task":"route","id":"r0216","situation":"results","message":"Tidewater Bank is where I worked until 2015","expect":["correct_fact"]}
+{"task":"route","id":"r0217","situation":"results","message":"show me what you've saved about me","expect":["profile_view"]}
+{"task":"route","id":"r0218","situation":"results","message":"Write me a short poem about autumn","expect":["off_topic"]}
+{"task":"route","id":"r0219","situation":"gap_qa","message":"12 yes, at Copperleaf Energy for 4 years","expect":["answer[12]"]}
+{"task":"route","id":"r0220","situation":"gap_qa","message":"9 yes, I led a team of 7 at Copperleaf Energy. Kubernetes only in a side project","expect":["answer[9,11]"]}
+{"task":"route","id":"r0221","situation":"gap_qa","message":"Kafka only in a side project. Also, how do i explain leaving a job after a year?","expect":["answer[10]","question"]}
+{"task":"route","id":"r0222","situation":"gap_qa","message":"Should I mention a career break on my CV?","expect":["question"]}
+{"task":"route","id":"r0223","situation":"followup","message":"mostly at Copperleaf Energy, I maintained the consumers for two years","expect":["answer[*]"]}
+{"task":"route","id":"r0224","situation":"followup","message":"How do I prepare for a site reliability interview?","expect":["question"]}
+{"task":"route","id":"r0225","situation":"followup","message":"yes, use those lines","expect":["approve"]}
+{"task":"route","id":"r0226","situation":"proposals","message":"drop 3 and approve the others","expect":["edit_request","approve"]}
+{"task":"route","id":"r0227","situation":"proposals","message":"What salary should I ask for as a full stack engineer?","expect":["question"]}
+{"task":"route","id":"r0228","situation":"delivered","message":"both formats","expect":["choose_format=both"]}
+{"task":"route","id":"r0229","situation":"delivered","message":"Can you write a cover letter for Company A?","expect":["cover_letter"]}
+{"task":"route","id":"r0230","situation":"delivered","message":"resend the CV file","expect":["export"]}
+{"task":"route","id":"r0231","situation":"delivered","message":"I actually joined Copperleaf Energy in 2020","expect":["correct_fact"]}
+{"task":"route","id":"r0232","situation":"delivered","message":"Change my title at Company A to Senior Engineer","expect":["title_change"]}
+{"task":"route","id":"r0233","situation":"delivered","message":"update my Kafka answer: it was at Company A, not where I said","expect":["profile_edit"]}
+{"task":"route","id":"r0234","situation":"delivered","message":"please forget my Terraform answer","expect":["forget"]}
+{"task":"route","id":"r0235","situation":"delivered","message":"How do I explain leaving a job after a year?","expect":["question"]}
+{"task":"route","id":"r0236","situation":"cv_only","message":"How do I prepare for a platform interview?","expect":["question"]}
+{"task":"route","id":"r0237","situation":"results","message":"10: used it at Company B in production","expect":["answer[10]"]}
+{"task":"route","id":"r0238","situation":"results","message":"for 9, I managed the on-call rota at Company A. Kafka only in a side project","expect":["answer[9,10]"]}
+{"task":"route","id":"r0239","situation":"results","message":"10: used it at Company B in production. Terraform only in a side project","expect":["answer[10,12]"]}
+{"task":"route","id":"r0240","situation":"results","message":"Kubernetes only in a side project. Also, what salary should i ask for as a data engineering engineer?","expect":["answer[11]","question"]}
+{"task":"route","id":"r0241","situation":"results","message":"Kubernetes: used it at Northwind Parcel in production. By the way, I left Company A in 2017","expect":["answer[11]","correct_fact"]}
+{"task":"route","id":"r0242","situation":"results","message":"Change my title at Copperleaf Energy to Senior Engineer","expect":["title_change"]}
+{"task":"route","id":"r0243","situation":"results","message":"Lumen Retail is where I worked until 2021","expect":["correct_fact"]}
+{"task":"route","id":"r0244","situation":"results","message":"let's skip the remaining questions","expect":["skip"]}
+{"task":"route","id":"r0245","situation":"gap_qa","message":"never touched Kafka. never touched Terraform","expect":["answer[10,12]"]}
+{"task":"route","id":"r0246","situation":"gap_qa","message":"Kubernetes - just a weekend tutorial. Terraform no. 10 only in a side project","expect":["answer[10,11,12]"]}
+{"task":"route","id":"r0247","situation":"gap_qa","message":"Terraform no. Also, how do i prepare for a qa automation interview?","expect":["answer[12]","question"]}
+{"task":"route","id":"r0248","situation":"followup","message":"mostly at Company B, I maintained the consumers for two years","expect":["answer[*]"]}
+{"task":"route","id":"r0249","situation":"followup","message":"on the search team at Copperleaf Energy, in production since 2022","expect":["answer[*]"]}
+{"task":"route","id":"r0250","situation":"followup","message":"perfect, go on","expect":["approve"]}
+{"task":"route","id":"r0251","situation":"proposals","message":"reword 3 so it starts with 'Designed'","expect":["edit_request"]}
+{"task":"route","id":"r0252","situation":"proposals","message":"drop line 3","expect":["edit_request"]}
+{"task":"route","id":"r0253","situation":"proposals","message":"How do I explain leaving a job after a year?","expect":["question"]}
+{"task":"route","id":"r0254","situation":"delivered","message":"I need a cover letter for the Bluefin Labs role","expect":["cover_letter"]}
+{"task":"route","id":"r0255","situation":"delivered","message":"Northwind Parcel is where I worked until 2020","expect":["correct_fact"]}
+{"task":"route","id":"r0256","situation":"delivered","message":"Change my title at Bluefin Labs to Senior Engineer","expect":["title_change"]}
+{"task":"route","id":"r0257","situation":"delivered","message":"What salary should I ask for as a data engineering engineer?","expect":["question"]}
+{"task":"route","id":"r0258","situation":"forget_pending","message":"yep","expect":["confirm=yes"]}
+{"task":"route","id":"r0259","situation":"new","message":"What salary should I ask for as a machine learning engineer?","expect":["question"]}
+{"task":"route","id":"r0260","situation":"new","message":"Who painted the Mona Lisa?","expect":["off_topic"]}
+{"task":"route","id":"r0261","situation":"cv_only","message":"Is a cover letter still worth writing?","expect":["question"]}
+{"task":"route","id":"r0262","situation":"cv_only","message":"Tell me a fun fact about octopuses","expect":["off_topic"]}
+{"task":"route","id":"r0263","situation":"cv_only","message":"forget what I told you about Airflow","expect":["forget"]}
+{"task":"route","id":"r0264","situation":"results","message":"never touched Kafka. no Terraform. 11: used it at Company B in production","expect":["answer[10,11,12]"]}
+{"task":"route","id":"r0265","situation":"results","message":"no Kafka. no Kubernetes","expect":["answer[10,11]"]}
+{"task":"route","id":"r0266","situation":"results","message":"9: I was the tech lead on the billing rewrite at Harbor Maps. never touched Kafka","expect":["answer[9,10]"]}
+{"task":"route","id":"r0267","situation":"results","message":"never touched Terraform. Also, which of my skills matters most for machine learning roles?","expect":["answer[12]","question"]}
+{"task":"route","id":"r0268","situation":"results","message":"never touched Kafka. By the way, I left Copperleaf Energy in 2019","expect":["answer[10]","correct_fact"]}
+{"task":"route","id":"r0269","situation":"results","message":"Which of my skills matters most for mobile roles?","expect":["question"]}
+{"task":"route","id":"r0270","situation":"results","message":"Can you write a cover letter for Orchard Health?","expect":["cover_letter"]}
+{"task":"route","id":"r0271","situation":"results","message":"I left Harbor Maps in 2016, not later","expect":["correct_fact"]}
+{"task":"route","id":"r0272","situation":"results","message":"What's a good recipe for banana bread?","expect":["off_topic"]}
+{"task":"route","id":"r0273","situation":"gap_qa","message":"9: I was the tech lead on the billing rewrite at Orchard Health","expect":["answer[9]"]}
+{"task":"route","id":"r0274","situation":"gap_qa","message":"12 only in a side project. 10: used it at Harbor Maps in production","expect":["answer[10,12]"]}
+{"task":"route","id":"r0275","situation":"gap_qa","message":"Kafka only in a side project. Also, how long should my cv be for a qa automation job?","expect":["answer[10]","question"]}
+{"task":"route","id":"r0276","situation":"gap_qa","message":"ok let's go with that","expect":["approve"]}
+{"task":"route","id":"r0277","situation":"gap_qa","message":"How do I explain leaving a job after a year?","expect":["question"]}
+{"task":"route","id":"r0278","situation":"followup","message":"it was at Bluefin Labs on the billing service, we handled about 41k events a day","expect":["answer[*]"]}
+{"task":"route","id":"r0279","situation":"followup","message":"it was at Bluefin Labs on the billing service, we handled about 10k events a day","expect":["answer[*]"]}
+{"task":"route","id":"r0280","situation":"followup","message":"How do I prepare for a data engineering interview?","expect":["question"]}
+{"task":"route","id":"r0281","situation":"followup","message":"ok let's go with that","expect":["approve"]}
+{"task":"route","id":"r0282","situation":"proposals","message":"yes, use those lines","expect":["approve"]}
+{"task":"route","id":"r0283","situation":"proposals","message":"Should I mention a career break on my CV?","expect":["question"]}
+{"task":"route","id":"r0284","situation":"job_choice","message":"Backend Engineer please","expect":["choose_option"]}
+{"task":"route","id":"r0285","situation":"delivered","message":"I need a cover letter for the Northwind Parcel role","expect":["cover_letter"]}
+{"task":"route","id":"r0286","situation":"delivered","message":"drop bullet 8","expect":["edit_request"]}
+{"task":"route","id":"r0287","situation":"delivered","message":"I actually joined Tidewater Bank in 2015","expect":["correct_fact"]}
+{"task":"route","id":"r0288","situation":"delivered","message":"Change my title at Lumen Retail to Senior Engineer","expect":["title_change"]}
+{"task":"route","id":"r0289","situation":"delivered","message":"please forget my Airflow answer","expect":["forget"]}
+{"task":"route","id":"r0290","situation":"delivered","message":"How do I prepare for a backend interview?","expect":["question"]}
+{"task":"route","id":"r0291","situation":"new","message":"What should a analytics CV lead with?","expect":["question"]}
+{"task":"route","id":"r0292","situation":"new","message":"What's the capital of Australia?","expect":["off_topic"]}
+{"task":"route","id":"r0293","situation":"cv_only","message":"Should I mention a career break on my CV?","expect":["question"]}
+{"task":"route","id":"r0294","situation":"cv_only","message":"Can you recommend a sci-fi novel?","expect":["off_topic"]}
+{"task":"route","id":"r0295","situation":"results","message":"Kafka - just a weekend tutorial","expect":["answer[10]"]}
+{"task":"route","id":"r0296","situation":"results","message":"never touched Terraform. no Kafka","expect":["answer[10,12]"]}
+{"task":"route","id":"r0297","situation":"results","message":"for 9, I managed the on-call rota at Orchard Health","expect":["answer[9]"]}
+{"task":"route","id":"r0298","situation":"results","message":"Terraform only in a side project. Also, what does 'on-call' mean in a job post?","expect":["answer[12]","question"]}
+{"task":"route","id":"r0299","situation":"results","message":"no Terraform. By the way, I left Lumen Retail in 2024","expect":["answer[12]","correct_fact"]}
+{"task":"route","id":"r0300","situation":"results","message":"I need a cover letter for the Orchard Health role","expect":["cover_letter"]}
+{"task":"route","id":"r0301","situation":"results","message":"I actually joined Orchard Health in 2023","expect":["correct_fact"]}
+{"task":"route","id":"r0302","situation":"gap_qa","message":"for 9, I managed the on-call rota at Northwind Parcel","expect":["answer[9]"]}
+{"task":"route","id":"r0303","situation":"gap_qa","message":"Kafka - just a weekend tutorial. 9 yes, I led a team of 3 at Tidewater Bank","expect":["answer[9,10]"]}
+{"task":"route","id":"r0304","situation":"gap_qa","message":"11 no. Also, should i mention a career break on my cv?","expect":["answer[11]","question"]}
+{"task":"route","id":"r0305","situation":"gap_qa","message":"that's fine, continue","expect":["approve"]}
+{"task":"route","id":"r0306","situation":"followup","message":"on the search team at Lumen Retail, in production since 2024","expect":["answer[*]"]}
+{"task":"route","id":"r0307","situation":"followup","message":"What does 'on-call' mean in a job post?","expect":["question"]}
+{"task":"route","id":"r0308","situation":"proposals","message":"What should a data engineering CV lead with?","expect":["question"]}
+{"task":"route","id":"r0309","situation":"delivered","message":"Tidewater Bank is where I worked until 2017","expect":["correct_fact"]}
+{"task":"route","id":"r0310","situation":"delivered","message":"update my Kafka answer: it was at Lumen Retail, not where I said","expect":["profile_edit"]}
+{"task":"route","id":"r0311","situation":"delivered","message":"Is a cover letter still worth writing?","expect":["question"]}
+{"task":"route","id":"r0312","situation":"cv_only","message":"How long should my CV be for a backend job?","expect":["question"]}
+{"task":"route","id":"r0313","situation":"results","message":"10 only in a side project. 9: I was the tech lead on the billing rewrite at Company A","expect":["answer[9,10]"]}
+{"task":"route","id":"r0314","situation":"results","message":"Terraform yes, at Company B for 6 years. never touched Kafka","expect":["answer[10,12]"]}
+{"task":"route","id":"r0315","situation":"results","message":"no Terraform. for 9, I managed the on-call rota at Tidewater Bank","expect":["answer[9,12]"]}
+{"task":"route","id":"r0316","situation":"results","message":"10: used it at Company A in production. Also, what salary should i ask for as a backend engineer?","expect":["answer[10]","question"]}
+{"task":"route","id":"r0317","situation":"results","message":"Terraform - just a weekend tutorial. By the way, I left Tidewater Bank in 2015","expect":["answer[12]","correct_fact"]}
+{"task":"route","id":"r0318","situation":"results","message":"yes count 13","expect":["answer[13]"]}
+{"task":"route","id":"r0319","situation":"results","message":"What salary should I ask for as a site reliability engineer?","expect":["question"]}
+{"task":"route","id":"r0320","situation":"results","message":"I left Company B in 2024, not later","expect":["correct_fact"]}
+{"task":"route","id":"r0321","situation":"gap_qa","message":"no Kubernetes. Terraform only in a side project","expect":["answer[11,12]"]}
+{"task":"route","id":"r0322","situation":"gap_qa","message":"never touched Kubernetes. no Terraform. no Kafka","expect":["answer[10,11,12]"]}
+{"task":"route","id":"r0323","situation":"gap_qa","message":"for 9, I managed the on-call rota at Northwind Parcel. Also, how do i prepare for a site reliability interview?","expect":["answer[9]","question"]}
+{"task":"route","id":"r0324","situation":"followup","message":"Is a cover letter still worth writing?","expect":["question"]}
+{"task":"route","id":"r0325","situation":"proposals","message":"remove 1, the rest is fine","expect":["edit_request","approve"]}
+{"task":"route","id":"r0326","situation":"proposals","message":"Which of my skills matters most for mobile roles?","expect":["question"]}
+{"task":"route","id":"r0327","situation":"delivered","message":"I need a cover letter for the Company B role","expect":["cover_letter"]}
+{"task":"route","id":"r0328","situation":"delivered","message":"drop bullet 2","expect":["edit_request"]}
+{"task":"route","id":"r0329","situation":"delivered","message":"call me Lead Developer instead of Developer at Company A","expect":["title_change"]}
+{"task":"route","id":"r0330","situation":"delivered","message":"update my Kafka answer: it was at Company B, not where I said","expect":["profile_edit"]}
+{"task":"route","id":"r0331","situation":"delivered","message":"please forget my Kubernetes answer","expect":["forget"]}
+{"task":"route","id":"r0332","situation":"delivered","message":"Which of my skills matters most for full stack roles?","expect":["question"]}
+{"task":"route","id":"r0333","situation":"cv_only","message":"What's the capital of Australia?","expect":["off_topic"]}
+{"task":"route","id":"r0334","situation":"cv_only","message":"please forget my Kubernetes answer","expect":["forget"]}
+{"task":"route","id":"r0335","situation":"results","message":"Terraform only in a side project","expect":["answer[12]"]}
+{"task":"route","id":"r0336","situation":"results","message":"10 yes, at Kestrel Games for 3 years","expect":["answer[10]"]}
+{"task":"route","id":"r0337","situation":"results","message":"Kubernetes only in a side project. 10: used it at Orchard Health in production. Terraform - just a weekend tutorial","expect":["answer[10,11,12]"]}
+{"task":"route","id":"r0338","situation":"results","message":"Kubernetes: used it at Company B in production. Also, what should a analytics cv lead with?","expect":["answer[11]","question"]}
+{"task":"route","id":"r0339","situation":"results","message":"Kafka no. By the way, I left Northwind Parcel in 2016","expect":["answer[10]","correct_fact"]}
+{"task":"route","id":"r0340","situation":"results","message":"Can you write a cover letter for Harbor Maps?","expect":["cover_letter"]}
+{"task":"route","id":"r0341","situation":"results","message":"call me Lead Developer instead of Developer at Orchard Health","expect":["title_change"]}
+{"task":"route","id":"r0342","situation":"results","message":"Company B is where I worked until 2017","expect":["correct_fact"]}
+{"task":"route","id":"r0343","situation":"gap_qa","message":"9 yes, I led a team of 5 at Kestrel Games. 11 no. Terraform: used it at Northwind Parcel in production","expect":["answer[9,11,12]"]}
+{"task":"route","id":"r0344","situation":"gap_qa","message":"Terraform - just a weekend tutorial. 11 no","expect":["answer[11,12]"]}
+{"task":"route","id":"r0345","situation":"gap_qa","message":"for 9, I managed the on-call rota at Bluefin Labs. Also, how do i prepare for a frontend interview?","expect":["answer[9]","question"]}
+{"task":"route","id":"r0346","situation":"followup","message":"it was at Lumen Retail on the billing service, we handled about 26k events a day","expect":["answer[*]"]}
+{"task":"route","id":"r0347","situation":"followup","message":"it was at Harbor Maps on the billing service, we handled about 68k events a day","expect":["answer[*]"]}
+{"task":"route","id":"r0348","situation":"followup","message":"What salary should I ask for as a backend engineer?","expect":["question"]}
+{"task":"route","id":"r0349","situation":"proposals","message":"drop line 1","expect":["edit_request"]}
+{"task":"route","id":"r0350","situation":"proposals","message":"Which of my skills matters most for site reliability roles?","expect":["question"]}
+{"task":"route","id":"r0351","situation":"delivered","message":"I need a cover letter for the Orchard Health role","expect":["cover_letter"]}
+{"task":"route","id":"r0352","situation":"delivered","message":"drop bullet 7","expect":["edit_request"]}
+{"task":"route","id":"r0353","situation":"delivered","message":"Company B is where I worked until 2024","expect":["correct_fact"]}
+{"task":"route","id":"r0354","situation":"delivered","message":"What does 'on-call' mean in a job post?","expect":["question"]}
+{"task":"route","id":"r0355","situation":"new","message":"What should a frontend CV lead with?","expect":["question"]}
+{"task":"route","id":"r0356","situation":"cv_only","message":"forget what I told you about Kubernetes","expect":["forget"]}
+{"task":"route","id":"r0357","situation":"results","message":"never touched Kubernetes. no Kafka","expect":["answer[10,11]"]}
+{"task":"route","id":"r0358","situation":"results","message":"11 no. 12 no. 10 only in a side project","expect":["answer[10,11,12]"]}
+{"task":"route","id":"r0359","situation":"results","message":"Kafka yes, at Copperleaf Energy for 4 years. Also, is a cover letter still worth writing?","expect":["answer[10]","question"]}
+{"task":"route","id":"r0360","situation":"results","message":"never touched Kubernetes. By the way, I left Bluefin Labs in 2021","expect":["answer[11]","correct_fact"]}
+{"task":"route","id":"r0361","situation":"results","message":"Which of my skills matters most for backend roles?","expect":["question"]}
+{"task":"route","id":"r0362","situation":"results","message":"call me Lead Developer instead of Developer at Harbor Maps","expect":["title_change"]}
+{"task":"route","id":"r0363","situation":"results","message":"I actually joined Lumen Retail in 2018","expect":["correct_fact"]}
+{"task":"route","id":"r0364","situation":"gap_qa","message":"for 9, I managed the on-call rota at Bluefin Labs. Kafka only in a side project","expect":["answer[9,10]"]}
+{"task":"route","id":"r0365","situation":"gap_qa","message":"11 yes, at Company A for 4 years","expect":["answer[11]"]}
+{"task":"route","id":"r0366","situation":"gap_qa","message":"9 yes, I led a team of 7 at Bluefin Labs. Also, is a cover letter still worth writing?","expect":["answer[9]","question"]}
+{"task":"route","id":"r0367","situation":"followup","message":"on the search team at Lumen Retail, in production since 2014","expect":["answer[*]"]}
+{"task":"route","id":"r0368","situation":"followup","message":"mostly at Harbor Maps, I maintained the consumers for two years","expect":["answer[*]"]}
+{"task":"route","id":"r0369","situation":"page_budget","message":"two pages is fine","expect":["choose_option"]}
+{"task":"route","id":"r0370","situation":"delivered","message":"Can you write a cover letter for Northwind Parcel?","expect":["cover_letter"]}
+{"task":"route","id":"r0371","situation":"delivered","message":"drop bullet 6","expect":["edit_request"]}
+{"task":"route","id":"r0372","situation":"delivered","message":"I actually joined Copperleaf Energy in 2019","expect":["correct_fact"]}
+{"task":"route","id":"r0373","situation":"delivered","message":"please forget my Kafka answer","expect":["forget"]}
+{"task":"route","id":"r0374","situation":"delete_pending","message":"yes please","expect":["confirm=yes"]}
+{"task":"route","id":"r0375","situation":"new","message":"What salary should I ask for as a analytics engineer?","expect":["question"]}
+{"task":"route","id":"r0376","situation":"cv_only","message":"How do I prepare for a analytics interview?","expect":["question"]}
+{"task":"route","id":"r0377","situation":"results","message":"9 yes, I led a team of 4 at Tidewater Bank. no Kafka","expect":["answer[9,10]"]}
+{"task":"route","id":"r0378","situation":"results","message":"12: used it at Northwind Parcel in production. 11 - just a weekend tutorial. 10 yes, at Kestrel Games for 6 years","expect":["answer[10,11,12]"]}
+{"task":"route","id":"r0379","situation":"results","message":"10 no","expect":["answer[10]"]}
+{"task":"route","id":"r0380","situation":"results","message":"10: used it at Orchard Health in production. Also, how do i prepare for a full stack interview?","expect":["answer[10]","question"]}
+{"task":"route","id":"r0381","situation":"results","message":"12 yes, at Harbor Maps for 3 years. By the way, I left Northwind Parcel in 2023","expect":["answer[12]","correct_fact"]}
+{"task":"route","id":"r0382","situation":"results","message":"How do I explain leaving a job after a year?","expect":["question"]}
+{"task":"route","id":"r0383","situation":"results","message":"Can you write a cover letter for Company B?","expect":["cover_letter"]}
+{"task":"route","id":"r0384","situation":"results","message":"call me Lead Developer instead of Developer at Tidewater Bank","expect":["title_change"]}
+{"task":"route","id":"r0385","situation":"results","message":"I left Northwind Parcel in 2018, not later","expect":["correct_fact"]}
+{"task":"route","id":"r0386","situation":"gap_qa","message":"for 9, I managed the on-call rota at Lumen Retail. never touched Kafka. 11 yes, at Kestrel Games for 5 years","expect":["answer[9,10,11]"]}
+{"task":"route","id":"r0387","situation":"gap_qa","message":"Kubernetes only in a side project. 12 yes, at Company A for 3 years","expect":["answer[11,12]"]}
+{"task":"route","id":"r0388","situation":"gap_qa","message":"no Kafka. Also, what salary should i ask for as a data engineering engineer?","expect":["answer[10]","question"]}
+{"task":"route","id":"r0389","situation":"followup","message":"mostly at Lumen Retail, I maintained the consumers for two years","expect":["answer[*]"]}
+{"task":"route","id":"r0390","situation":"page_budget","message":"take out line 2","expect":["choose_option"]}
+{"task":"route","id":"r0391","situation":"delivered","message":"Company B is where I worked until 2016","expect":["correct_fact"]}
+{"task":"route","id":"r0392","situation":"delivered","message":"call me Lead Developer instead of Developer at Harbor Maps","expect":["title_change"]}
+{"task":"route","id":"r0393","situation":"delivered","message":"How long should my CV be for a full stack job?","expect":["question"]}
+{"task":"route","id":"r0394","situation":"new","message":"What should a site reliability CV lead with?","expect":["question"]}
+{"task":"route","id":"r0395","situation":"cv_only","message":"What salary should I ask for as a QA automation engineer?","expect":["question"]}
+{"task":"route","id":"r0396","situation":"results","message":"10 - just a weekend tutorial. Kubernetes - just a weekend tutorial","expect":["answer[10,11]"]}
+{"task":"route","id":"r0397","situation":"results","message":"10: used it at Kestrel Games in production. no Terraform","expect":["answer[10,12]"]}
+{"task":"route","id":"r0398","situation":"results","message":"for 9, I managed the on-call rota at Northwind Parcel. Terraform - just a weekend tutorial. Kubernetes: used it at Kestrel Games in production","expect":["answer[9,11,12]"]}
+{"task":"route","id":"r0399","situation":"results","message":"12 yes, at Harbor Maps for 1 years. Also, what questions should i ask at the end of an interview?","expect":["answer[12]","question"]}
+{"task":"route","id":"r0400","situation":"results","message":"Kubernetes yes, at Lumen Retail for 5 years. By the way, I left Tidewater Bank in 2021","expect":["answer[11]","correct_fact"]}
+{"task":"route","id":"r0401","situation":"results","message":"Change my title at Northwind Parcel to Senior Engineer","expect":["title_change"]}
+{"task":"route","id":"r0402","situation":"results","message":"I left Copperleaf Energy in 2021, not later","expect":["correct_fact"]}
+{"task":"route","id":"r0403","situation":"results","message":"Who painted the Mona Lisa?","expect":["off_topic"]}
+{"task":"route","id":"r0404","situation":"gap_qa","message":"10 yes, at Company B for 1 years. Kubernetes: used it at Lumen Retail in production","expect":["answer[10,11]"]}
+{"task":"route","id":"r0405","situation":"gap_qa","message":"Terraform yes, at Bluefin Labs for 3 years","expect":["answer[12]"]}
+{"task":"route","id":"r0406","situation":"gap_qa","message":"Kafka yes, at Northwind Parcel for 2 years. Also, what salary should i ask for as a platform engineer?","expect":["answer[10]","question"]}
+{"task":"route","id":"r0407","situation":"gap_qa","message":"How long should my CV be for a machine learning job?","expect":["question"]}
+{"task":"route","id":"r0408","situation":"followup","message":"it was at Kestrel Games on the billing service, we handled about 81k events a day","expect":["answer[*]"]}
+{"task":"route","id":"r0409","situation":"followup","message":"on the search team at Company A, in production since 2022","expect":["answer[*]"]}
+{"task":"route","id":"r0410","situation":"followup","message":"How do I explain leaving a job after a year?","expect":["question"]}
+{"task":"route","id":"r0411","situation":"proposals","message":"looks good","expect":["approve"]}
+{"task":"route","id":"r0412","situation":"proposals","message":"How long should my CV be for a site reliability job?","expect":["question"]}
+{"task":"route","id":"r0413","situation":"delivered","message":"Harbor Maps is where I worked until 2021","expect":["correct_fact"]}
+{"task":"route","id":"r0414","situation":"delivered","message":"forget what I told you about Kubernetes","expect":["forget"]}
+{"task":"route","id":"r0415","situation":"delivered","message":"What salary should I ask for as a site reliability engineer?","expect":["question"]}
+{"task":"route","id":"r0416","situation":"new","message":"What questions should I ask at the end of an interview?","expect":["question"]}
+{"task":"route","id":"r0417","situation":"new","message":"How many cups are in a litre?","expect":["off_topic"]}
+{"task":"route","id":"r0418","situation":"results","message":"12 only in a side project","expect":["answer[12]"]}
+{"task":"route","id":"r0419","situation":"results","message":"9 yes, I led a team of 9 at Harbor Maps. 11 only in a side project. Kafka only in a side project","expect":["answer[9,10,11]"]}
+{"task":"route","id":"r0420","situation":"results","message":"no Terraform. Also, should i mention a career break on my cv?","expect":["answer[12]","question"]}
+{"task":"route","id":"r0421","situation":"results","message":"no Kubernetes. By the way, I left Bluefin Labs in 2020","expect":["answer[11]","correct_fact"]}
+{"task":"route","id":"r0422","situation":"results","message":"How do I prepare for a platform interview?","expect":["question"]}
+{"task":"route","id":"r0423","situation":"results","message":"call me Lead Developer instead of Developer at Northwind Parcel","expect":["title_change"]}
+{"task":"route","id":"r0424","situation":"results","message":"I left Lumen Retail in 2021, not later","expect":["correct_fact"]}
+{"task":"route","id":"r0425","situation":"gap_qa","message":"Terraform no. 10 yes, at Orchard Health for 5 years","expect":["answer[10,12]"]}
+{"task":"route","id":"r0426","situation":"gap_qa","message":"never touched Terraform. never touched Kubernetes. no Kafka","expect":["answer[10,11,12]"]}
+{"task":"route","id":"r0427","situation":"gap_qa","message":"no Kafka. Also, what does 'on-call' mean in a job post?","expect":["answer[10]","question"]}
+{"task":"route","id":"r0428","situation":"followup","message":"it was at Company A on the billing service, we handled about 14k events a day","expect":["answer[*]"]}
+{"task":"route","id":"r0429","situation":"followup","message":"on the search team at Company A, in production since 2019","expect":["answer[*]"]}
+{"task":"route","id":"r0430","situation":"proposals","message":"How do I prepare for a backend interview?","expect":["question"]}
+{"task":"route","id":"r0431","situation":"delivered","message":"update my Kafka answer: it was at Harbor Maps, not where I said","expect":["profile_edit"]}
+{"task":"route","id":"r0432","situation":"delivered","message":"Which of my skills matters most for data engineering roles?","expect":["question"]}
+{"task":"route","id":"r0433","situation":"new","message":"How do I prepare for a data engineering interview?","expect":["question"]}
+{"task":"route","id":"r0434","situation":"cv_only","message":"How long should my CV be for a platform job?","expect":["question"]}
+{"task":"route","id":"r0435","situation":"results","message":"9: I was the tech lead on the billing rewrite at Company B. 11 yes, at Orchard Health for 6 years. 10 no","expect":["answer[9,10,11]"]}
+{"task":"route","id":"r0436","situation":"results","message":"9: I was the tech lead on the billing rewrite at Lumen Retail. 12 yes, at Harbor Maps for 5 years","expect":["answer[9,12]"]}
+{"task":"route","id":"r0437","situation":"results","message":"11 only in a side project","expect":["answer[11]"]}
+{"task":"route","id":"r0438","situation":"results","message":"never touched Terraform. Also, what questions should i ask at the end of an interview?","expect":["answer[12]","question"]}
+{"task":"route","id":"r0439","situation":"results","message":"never touched Terraform. By the way, I left Bluefin Labs in 2021","expect":["answer[12]","correct_fact"]}
+{"task":"route","id":"r0440","situation":"results","message":"I actually joined Company B in 2022","expect":["correct_fact"]}
+{"task":"route","id":"r0441","situation":"gap_qa","message":"9: I was the tech lead on the billing rewrite at Company B. never touched Terraform","expect":["answer[9,12]"]}
+{"task":"route","id":"r0442","situation":"gap_qa","message":"10 no. never touched Kubernetes. 12 yes, at Copperleaf Energy for 4 years","expect":["answer[10,11,12]"]}
+{"task":"route","id":"r0443","situation":"gap_qa","message":"11 yes, at Lumen Retail for 3 years. Also, what salary should i ask for as a qa automation engineer?","expect":["answer[11]","question"]}
+{"task":"route","id":"r0444","situation":"followup","message":"it was at Orchard Health on the billing service, we handled about 41k events a day","expect":["answer[*]"]}
+{"task":"route","id":"r0445","situation":"followup","message":"Which of my skills matters most for platform roles?","expect":["question"]}
+{"task":"route","id":"r0446","situation":"proposals","message":"change 1 to say I built it with a team of four","expect":["edit_request"]}
+{"task":"route","id":"r0447","situation":"proposals","message":"How do I prepare for a frontend interview?","expect":["question"]}
+{"task":"route","id":"r0448","situation":"delivered","message":"I left Company B in 2018, not later","expect":["correct_fact"]}
+{"task":"route","id":"r0449","situation":"delivered","message":"call me Lead Developer instead of Developer at Northwind Parcel","expect":["title_change"]}
+{"task":"route","id":"r0450","situation":"delivered","message":"please forget my Redis answer","expect":["forget"]}
+{"task":"route","id":"r0451","situation":"delivered","message":"How do I prepare for a site reliability interview?","expect":["question"]}
+{"task":"route","id":"r0452","situation":"new","message":"How do I prepare for a platform interview?","expect":["question"]}
+{"task":"route","id":"r0453","situation":"cv_only","message":"How do I prepare for a frontend interview?","expect":["question"]}
+{"task":"route","id":"r0454","situation":"results","message":"Kubernetes: used it at Copperleaf Energy in production","expect":["answer[11]"]}
+{"task":"route","id":"r0455","situation":"results","message":"9: I was the tech lead on the billing rewrite at Lumen Retail. Kafka - just a weekend tutorial. never touched Terraform","expect":["answer[9,10,12]"]}
+{"task":"route","id":"r0456","situation":"results","message":"11: used it at Lumen Retail in production. 10 yes, at Orchard Health for 4 years. 12 - just a weekend tutorial","expect":["answer[10,11,12]"]}
+{"task":"route","id":"r0457","situation":"results","message":"9 yes, I led a team of 8 at Harbor Maps. Also, how do i explain leaving a job after a year?","expect":["answer[9]","question"]}
+{"task":"route","id":"r0458","situation":"results","message":"Kafka - just a weekend tutorial. By the way, I left Orchard Health in 2025","expect":["answer[10]","correct_fact"]}
+{"task":"route","id":"r0459","situation":"results","message":"count 14 in my score","expect":["answer[14]"]}
+{"task":"route","id":"r0460","situation":"results","message":"How do I prepare for a machine learning interview?","expect":["question"]}
+{"task":"route","id":"r0461","situation":"results","message":"Copperleaf Energy is where I worked until 2015","expect":["correct_fact"]}
+{"task":"route","id":"r0462","situation":"results","message":"What's the capital of Australia?","expect":["off_topic"]}
+{"task":"route","id":"r0463","situation":"gap_qa","message":"9 yes, I led a team of 3 at Copperleaf Energy. never touched Kubernetes. Terraform yes, at Northwind Parcel for 3 years","expect":["answer[9,11,12]"]}
+{"task":"route","id":"r0464","situation":"gap_qa","message":"Kafka no. Kubernetes: used it at Copperleaf Energy in production. 9: I was the tech lead on the billing rewrite at Copperleaf Energy","expect":["answer[9,10,11]"]}
+{"task":"route","id":"r0465","situation":"gap_qa","message":"no Terraform. Also, should i mention a career break on my cv?","expect":["answer[12]","question"]}
+{"task":"route","id":"r0466","situation":"followup","message":"it was at Bluefin Labs on the billing service, we handled about 73k events a day","expect":["answer[*]"]}
+{"task":"route","id":"r0467","situation":"followup","message":"on the search team at Bluefin Labs, in production since 2023","expect":["answer[*]"]}
+{"task":"route","id":"r0468","situation":"delivered","message":"I actually joined Copperleaf Energy in 2022","expect":["correct_fact"]}
+{"task":"route","id":"r0469","situation":"new","message":"Which of my skills matters most for data engineering roles?","expect":["question"]}
+{"task":"route","id":"r0470","situation":"results","message":"for 9, I managed the on-call rota at Kestrel Games","expect":["answer[9]"]}
+{"task":"route","id":"r0471","situation":"results","message":"Kafka: used it at Copperleaf Energy in production","expect":["answer[10]"]}
+{"task":"route","id":"r0472","situation":"results","message":"11: used it at Kestrel Games in production. Kafka no","expect":["answer[10,11]"]}
+{"task":"route","id":"r0473","situation":"results","message":"Kafka: used it at Tidewater Bank in production. Also, what should a platform cv lead with?","expect":["answer[10]","question"]}
+{"task":"route","id":"r0474","situation":"results","message":"10 no. By the way, I left Northwind Parcel in 2020","expect":["answer[10]","correct_fact"]}
+{"task":"route","id":"r0475","situation":"results","message":"What questions should I ask at the end of an interview?","expect":["question"]}
+{"task":"route","id":"r0476","situation":"results","message":"I need a cover letter for the Lumen Retail role","expect":["cover_letter"]}
+{"task":"route","id":"r0477","situation":"results","message":"Orchard Health is where I worked until 2023","expect":["correct_fact"]}
+{"task":"route","id":"r0478","situation":"gap_qa","message":"11 yes, at Lumen Retail for 2 years. for 9, I managed the on-call rota at Bluefin Labs","expect":["answer[9,11]"]}
+{"task":"route","id":"r0479","situation":"gap_qa","message":"12: used it at Tidewater Bank in production. Kafka no","expect":["answer[10,12]"]}
+{"task":"route","id":"r0480","situation":"gap_qa","message":"never touched Kafka. Also, which of my skills matters most for mobile roles?","expect":["answer[10]","question"]}
+{"task":"route","id":"r0481","situation":"gap_qa","message":"What salary should I ask for as a mobile engineer?","expect":["question"]}
+{"task":"route","id":"r0482","situation":"followup","message":"it was at Northwind Parcel on the billing service, we handled about 37k events a day","expect":["answer[*]"]}
+{"task":"route","id":"r0483","situation":"followup","message":"on the search team at Tidewater Bank, in production since 2017","expect":["answer[*]"]}
+{"task":"route","id":"r0484","situation":"followup","message":"What salary should I ask for as a site reliability engineer?","expect":["question"]}
+{"task":"route","id":"r0485","situation":"followup","message":"that's fine, continue","expect":["approve"]}
+{"task":"route","id":"r0486","situation":"proposals","message":"approve them all","expect":["approve"]}
+{"task":"route","id":"r0487","situation":"delivered","message":"call me Lead Developer instead of Developer at Copperleaf Energy","expect":["title_change"]}
+{"task":"route","id":"r0488","situation":"new","message":"Is a cover letter still worth writing?","expect":["question"]}
+{"task":"route","id":"r0489","situation":"cv_only","message":"What does 'on-call' mean in a job post?","expect":["question"]}
+{"task":"route","id":"r0490","situation":"cv_only","message":"forget what I told you about Redis","expect":["forget"]}
+{"task":"route","id":"r0491","situation":"results","message":"never touched Kubernetes. Terraform - just a weekend tutorial. no Kafka","expect":["answer[10,11,12]"]}
+{"task":"route","id":"r0492","situation":"results","message":"Kubernetes: used it at Copperleaf Energy in production. Kafka only in a side project","expect":["answer[10,11]"]}
+{"task":"route","id":"r0493","situation":"results","message":"9: I was the tech lead on the billing rewrite at Harbor Maps. Also, what does 'on-call' mean in a job post?","expect":["answer[9]","question"]}
+{"task":"route","id":"r0494","situation":"results","message":"no Terraform. By the way, I left Company B in 2016","expect":["answer[12]","correct_fact"]}
+{"task":"route","id":"r0495","situation":"results","message":"Change my title at Kestrel Games to Senior Engineer","expect":["title_change"]}
+{"task":"route","id":"r0496","situation":"results","message":"Kestrel Games is where I worked until 2019","expect":["correct_fact"]}
+{"task":"route","id":"r0497","situation":"gap_qa","message":"no Kafka. never touched Kubernetes","expect":["answer[10,11]"]}
+{"task":"route","id":"r0498","situation":"gap_qa","message":"Terraform yes, at Company A for 3 years. no Kubernetes","expect":["answer[11,12]"]}
+{"task":"route","id":"r0499","situation":"gap_qa","message":"Kubernetes: used it at Company B in production. Also, what should a qa automation cv lead with?","expect":["answer[11]","question"]}
+{"task":"route","id":"r0500","situation":"gap_qa","message":"What salary should I ask for as a QA automation engineer?","expect":["question"]}
+{"task":"route","id":"r0501","situation":"followup","message":"mostly at Orchard Health, I maintained the consumers for two years","expect":["answer[*]"]}
+{"task":"route","id":"r0502","situation":"followup","message":"mostly at Kestrel Games, I maintained the consumers for two years","expect":["answer[*]"]}
+{"task":"route","id":"r0503","situation":"delivered","message":"Can you write a cover letter for Lumen Retail?","expect":["cover_letter"]}
+{"task":"route","id":"r0504","situation":"delivered","message":"I actually joined Company A in 2025","expect":["correct_fact"]}
+{"task":"route","id":"r0505","situation":"delivered","message":"call me Lead Developer instead of Developer at Lumen Retail","expect":["title_change"]}
+{"task":"route","id":"r0506","situation":"delivered","message":"What should a QA automation CV lead with?","expect":["question"]}
+{"task":"route","id":"r0507","situation":"results","message":"no Terraform","expect":["answer[12]"]}
+{"task":"route","id":"r0508","situation":"results","message":"9: I was the tech lead on the billing rewrite at Company A. 11 only in a side project. 10 no","expect":["answer[9,10,11]"]}
+{"task":"route","id":"r0509","situation":"results","message":"Kubernetes no","expect":["answer[11]"]}
+{"task":"route","id":"r0510","situation":"results","message":"never touched Terraform. Also, should i mention a career break on my cv?","expect":["answer[12]","question"]}
+{"task":"route","id":"r0511","situation":"results","message":"Terraform no. By the way, I left Harbor Maps in 2015","expect":["answer[12]","correct_fact"]}
+{"task":"route","id":"r0512","situation":"results","message":"How do I prepare for a analytics interview?","expect":["question"]}
+{"task":"route","id":"r0513","situation":"results","message":"I left Harbor Maps in 2019, not later","expect":["correct_fact"]}
+{"task":"route","id":"r0514","situation":"gap_qa","message":"9 yes, I led a team of 9 at Company B","expect":["answer[9]"]}
+{"task":"route","id":"r0515","situation":"gap_qa","message":"never touched Kubernetes. for 9, I managed the on-call rota at Company B. never touched Terraform","expect":["answer[9,11,12]"]}
+{"task":"route","id":"r0516","situation":"gap_qa","message":"Kafka only in a side project. Also, how do i prepare for a machine learning interview?","expect":["answer[10]","question"]}
+{"task":"route","id":"r0517","situation":"gap_qa","message":"What salary should I ask for as a platform engineer?","expect":["question"]}
+{"task":"route","id":"r0518","situation":"followup","message":"on the search team at Tidewater Bank, in production since 2016","expect":["answer[*]"]}
+{"task":"route","id":"r0519","situation":"followup","message":"on the search team at Company B, in production since 2015","expect":["answer[*]"]}
+{"task":"route","id":"r0520","situation":"followup","message":"Should I mention a career break on my CV?","expect":["question"]}
+{"task":"route","id":"r0521","situation":"followup","message":"looks good","expect":["approve"]}
+{"task":"route","id":"r0522","situation":"delivered","message":"I need a cover letter for the Kestrel Games role","expect":["cover_letter"]}
+{"task":"route","id":"r0523","situation":"delivered","message":"Copperleaf Energy is where I worked until 2015","expect":["correct_fact"]}
+{"task":"route","id":"r0524","situation":"delivered","message":"Should I mention a career break on my CV?","expect":["question"]}
+{"task":"route","id":"r0525","situation":"cv_only","message":"Which of my skills matters most for platform roles?","expect":["question"]}
+{"task":"route","id":"r0526","situation":"results","message":"Kafka yes, at Company A for 3 years","expect":["answer[10]"]}
+{"task":"route","id":"r0527","situation":"results","message":"9: I was the tech lead on the billing rewrite at Tidewater Bank","expect":["answer[9]"]}
+{"task":"route","id":"r0528","situation":"results","message":"no Terraform. 9 yes, I led a team of 4 at Copperleaf Energy. Kafka no","expect":["answer[9,10,12]"]}
+{"task":"route","id":"r0529","situation":"results","message":"9 yes, I led a team of 7 at Lumen Retail. Also, how do i explain leaving a job after a year?","expect":["answer[9]","question"]}
+{"task":"route","id":"r0530","situation":"results","message":"never touched Kubernetes. By the way, I left Bluefin Labs in 2017","expect":["answer[11]","correct_fact"]}
+{"task":"route","id":"r0531","situation":"results","message":"Harbor Maps is where I worked until 2023","expect":["correct_fact"]}
+{"task":"route","id":"r0532","situation":"gap_qa","message":"Terraform - just a weekend tutorial. Kubernetes yes, at Copperleaf Energy for 6 years. no Kafka","expect":["answer[10,11,12]"]}
+{"task":"route","id":"r0533","situation":"gap_qa","message":"Terraform: used it at Tidewater Bank in production. 9: I was the tech lead on the billing rewrite at Bluefin Labs. 10 no","expect":["answer[9,10,12]"]}
+{"task":"route","id":"r0534","situation":"gap_qa","message":"for 9, I managed the on-call rota at Tidewater Bank. Also, which of my skills matters most for platform roles?","expect":["answer[9]","question"]}
+{"task":"route","id":"r0535","situation":"gap_qa","message":"What should a platform CV lead with?","expect":["question"]}
+{"task":"route","id":"r0536","situation":"proposals","message":"Is a cover letter still worth writing?","expect":["question"]}
+{"task":"route","id":"r0537","situation":"delivered","message":"I need a cover letter for the Tidewater Bank role","expect":["cover_letter"]}
+{"task":"route","id":"r0538","situation":"delivered","message":"Lumen Retail is where I worked until 2023","expect":["correct_fact"]}
+{"task":"route","id":"r0539","situation":"delivered","message":"What salary should I ask for as a platform engineer?","expect":["question"]}
+{"task":"route","id":"r0540","situation":"results","message":"Terraform only in a side project. 11 - just a weekend tutorial","expect":["answer[11,12]"]}
+{"task":"route","id":"r0541","situation":"results","message":"10 - just a weekend tutorial. no Kubernetes. 9 yes, I led a team of 8 at Kestrel Games","expect":["answer[9,10,11]"]}
+{"task":"route","id":"r0542","situation":"results","message":"never touched Terraform","expect":["answer[12]"]}
+{"task":"route","id":"r0543","situation":"results","message":"9 yes, I led a team of 3 at Tidewater Bank. Also, how long should my cv be for a mobile job?","expect":["answer[9]","question"]}
+{"task":"route","id":"r0544","situation":"results","message":"never touched Kafka. By the way, I left Bluefin Labs in 2017","expect":["answer[10]","correct_fact"]}
+{"task":"route","id":"r0545","situation":"results","message":"Which of my skills matters most for full stack roles?","expect":["question"]}
+{"task":"route","id":"r0546","situation":"results","message":"I left Harbor Maps in 2023, not later","expect":["correct_fact"]}
+{"task":"route","id":"r0547","situation":"gap_qa","message":"9 yes, I led a team of 2 at Tidewater Bank","expect":["answer[9]"]}
+{"task":"route","id":"r0548","situation":"gap_qa","message":"9 yes, I led a team of 7 at Kestrel Games. Kubernetes - just a weekend tutorial. 10 no","expect":["answer[9,10,11]"]}
+{"task":"route","id":"r0549","situation":"gap_qa","message":"9 yes, I led a team of 7 at Company A. Also, is a cover letter still worth writing?","expect":["answer[9]","question"]}
+{"task":"route","id":"r0550","situation":"gap_qa","message":"How long should my CV be for a analytics job?","expect":["question"]}
+{"task":"route","id":"r0551","situation":"followup","message":"it was at Kestrel Games on the billing service, we handled about 89k events a day","expect":["answer[*]"]}
+{"task":"route","id":"r0552","situation":"followup","message":"it was at Northwind Parcel on the billing service, we handled about 83k events a day","expect":["answer[*]"]}
+{"task":"route","id":"r0553","situation":"followup","message":"How long should my CV be for a backend job?","expect":["question"]}
+{"task":"route","id":"r0554","situation":"delivered","message":"Can you write a cover letter for Orchard Health?","expect":["cover_letter"]}
+{"task":"route","id":"r0555","situation":"delivered","message":"I actually joined Harbor Maps in 2024","expect":["correct_fact"]}
+{"task":"route","id":"r0556","situation":"cv_only","message":"How long should my CV be for a mobile job?","expect":["question"]}
+{"task":"route","id":"r0557","situation":"results","message":"never touched Kafka. Terraform only in a side project","expect":["answer[10,12]"]}
+{"task":"route","id":"r0558","situation":"results","message":"9 yes, I led a team of 6 at Company B","expect":["answer[9]"]}
+{"task":"route","id":"r0559","situation":"results","message":"10: used it at Copperleaf Energy in production. Also, what salary should i ask for as a machine learning engineer?","expect":["answer[10]","question"]}
+{"task":"route","id":"r0560","situation":"results","message":"Terraform only in a side project. By the way, I left Kestrel Games in 2020","expect":["answer[12]","correct_fact"]}
+{"task":"route","id":"r0561","situation":"results","message":"Which of my skills matters most for machine learning roles?","expect":["question"]}
+{"task":"route","id":"r0562","situation":"results","message":"I actually joined Northwind Parcel in 2019","expect":["correct_fact"]}
+{"task":"route","id":"r0563","situation":"gap_qa","message":"Kubernetes no. Kafka - just a weekend tutorial. Terraform no","expect":["answer[10,11,12]"]}
+{"task":"route","id":"r0564","situation":"gap_qa","message":"Terraform yes, at Orchard Health for 2 years","expect":["answer[12]"]}
+{"task":"route","id":"r0565","situation":"gap_qa","message":"12 yes, at Harbor Maps for 3 years. Also, how long should my cv be for a data engineering job?","expect":["answer[12]","question"]}
+{"task":"route","id":"r0566","situation":"followup","message":"on the search team at Orchard Health, in production since 2017","expect":["answer[*]"]}
+{"task":"route","id":"r0567","situation":"delivered","message":"I left Northwind Parcel in 2016, not later","expect":["correct_fact"]}
+{"task":"route","id":"r0568","situation":"new","message":"What salary should I ask for as a QA automation engineer?","expect":["question"]}
+{"task":"route","id":"r0569","situation":"cv_only","message":"Which of my skills matters most for analytics roles?","expect":["question"]}
+{"task":"route","id":"r0570","situation":"results","message":"9 yes, I led a team of 6 at Orchard Health. no Kafka. Terraform no","expect":["answer[9,10,12]"]}
+{"task":"route","id":"r0571","situation":"results","message":"Kafka no. no Terraform","expect":["answer[10,12]"]}
+{"task":"route","id":"r0572","situation":"results","message":"10 - just a weekend tutorial. no Kubernetes","expect":["answer[10,11]"]}
+{"task":"route","id":"r0573","situation":"results","message":"no Kubernetes. Also, what should a frontend cv lead with?","expect":["answer[11]","question"]}
+{"task":"route","id":"r0574","situation":"results","message":"Terraform yes, at Lumen Retail for 1 years. By the way, I left Kestrel Games in 2023","expect":["answer[12]","correct_fact"]}
+{"task":"route","id":"r0575","situation":"results","message":"I left Harbor Maps in 2015, not later","expect":["correct_fact"]}
+{"task":"route","id":"r0576","situation":"gap_qa","message":"12 - just a weekend tutorial. for 9, I managed the on-call rota at Tidewater Bank","expect":["answer[9,12]"]}
+{"task":"route","id":"r0577","situation":"gap_qa","message":"no Terraform. never touched Kubernetes. Kafka no","expect":["answer[10,11,12]"]}
+{"task":"route","id":"r0578","situation":"gap_qa","message":"no Kubernetes. Also, how do i explain leaving a job after a year?","expect":["answer[11]","question"]}
+{"task":"route","id":"r0579","situation":"gap_qa","message":"Which of my skills matters most for frontend roles?","expect":["question"]}
+{"task":"route","id":"r0580","situation":"followup","message":"it was at Kestrel Games on the billing service, we handled about 77k events a day","expect":["answer[*]"]}
+{"task":"route","id":"r0581","situation":"followup","message":"it was at Northwind Parcel on the billing service, we handled about 90k events a day","expect":["answer[*]"]}
+{"task":"route","id":"r0582","situation":"proposals","message":"Which of my skills matters most for machine learning roles?","expect":["question"]}
+{"task":"route","id":"r0583","situation":"delivered","message":"Lumen Retail is where I worked until 2021","expect":["correct_fact"]}
+{"task":"route","id":"r0584","situation":"delivered","message":"Change my title at Harbor Maps to Senior Engineer","expect":["title_change"]}
+{"task":"route","id":"r0585","situation":"results","message":"12 yes, at Kestrel Games for 2 years","expect":["answer[12]"]}
+{"task":"route","id":"r0586","situation":"results","message":"Kafka: used it at Lumen Retail in production. 11: used it at Harbor Maps in production","expect":["answer[10,11]"]}
+{"task":"route","id":"r0587","situation":"results","message":"9: I was the tech lead on the billing rewrite at Copperleaf Energy. Terraform no. Kubernetes yes, at Tidewater Bank for 2 years","expect":["answer[9,11,12]"]}
+{"task":"route","id":"r0588","situation":"results","message":"Kafka yes, at Lumen Retail for 2 years. Also, which of my skills matters most for qa automation roles?","expect":["answer[10]","question"]}
+{"task":"route","id":"r0589","situation":"results","message":"10 yes, at Company B for 5 years. By the way, I left Bluefin Labs in 2024","expect":["answer[10]","correct_fact"]}
+{"task":"route","id":"r0590","situation":"results","message":"I need a cover letter for the Northwind Parcel role","expect":["cover_letter"]}

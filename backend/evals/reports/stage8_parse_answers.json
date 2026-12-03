@@ -1,0 +1,37 @@
+{
+ "prompt": "parse_answers",
+ "metric": "answer_mapping_v2",
+ "current_runs": [
+  0.8125,
+  0.8125,
+  0.8125
+ ],
+ "candidate_runs": [
+  0.8125,
+  0.8125,
+  0.8125
+ ],
+ "current_mean": 0.8125,
+ "candidate_mean": 0.8125,
+ "fixed_tokens": {
+  "current": 942,
+  "candidate": 942
+ },
+ "median_seconds_per_case": {
+  "current": 8.313777705000007,
+  "candidate": 8.634925211562518
+ },
+ "checks": {
+  "locked": [],
+  "leaks": [],
+  "budget": []
+ },
+ "decision": {
+  "adopt": false,
+  "reasons": [
+   "mean gain +0.000 is below +0.05"
+  ]
+ },
+ "candidate_sha256": "f79b371479cac37306ed362338449e815cb119ff94939bf43ddb3b8667c83f6f",
+ "adopted": false
+}

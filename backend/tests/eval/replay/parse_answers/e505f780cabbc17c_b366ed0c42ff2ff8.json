@@ -1,0 +1,35 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 9,
+    "kind": "work",
+    "level": "led",
+    "scale": "three engineers",
+    "status": "yes",
+    "text": "I led a team of three engineers at Company B (that's 9)",
+    "what": "led a team of three engineers",
+    "when": "",
+    "where": "Company B"
+   },
+   {
+    "item": 10,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "Never used Kafka.",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "b366ed0c42ff2ff85f7fa42c0a0ad37d9fe0ec709e10032dd7610fe5507ebde7"
+}

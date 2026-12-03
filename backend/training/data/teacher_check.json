@@ -1,0 +1,20 @@
+{
+ "teacher": "gemma4:e4b",
+ "tasks": {
+  "route": {
+   "teacher": 0.9333333333333333,
+   "base": 0.4,
+   "use": true
+  },
+  "parse_answers": {
+   "teacher": 0.9375,
+   "base": 0.25,
+   "use": true
+  },
+  "extract_jd": {
+   "teacher": 0.98,
+   "base": 0.34,
+   "use": true
+  }
+ }
+}
