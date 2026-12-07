@@ -259,7 +259,8 @@ def test_s10_t14_stdout_only_mcp(tmp_path) -> None:
                 break
             if line.strip():
                 replies.append(json.loads(line))  # every stdout line is a JSON-RPC message
-        proc.stdin.close()
+        # communicate() closes stdin itself; closing it first makes some Python 3.12 builds
+        # raise "I/O operation on closed file" when communicate() flushes it.
         rest, stderr = proc.communicate(timeout=30)
     finally:
         killer.cancel()
