@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "correct_fact",
+    "items": [],
+    "option": "",
+    "text": "my start date at Company B should be 2019"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "06abf4d6aef394bb5f67b16148b0412bd4965cdd6014775af7585f752b044e6a"
+}

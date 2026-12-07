@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "new_jd",
+    "items": [],
+    "option": "",
+    "text": "can you tailor my resume for a job?"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "16acb7bcbb628779115b998770bbc10706d447e33c22cbbd7bed8e0d9faa5fed"
+}

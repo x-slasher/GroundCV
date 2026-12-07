@@ -4,7 +4,7 @@
    "unsupported_line_recall": 1.0,
    "false_reject_rate": 0.0,
    "grounding_llm_calls": 40.0,
-   "median_seconds_per_line": 0.0025854470000012952
+   "median_seconds_per_line": 0.0026414710000608466
   },
   "by_type": {
    "added_number": 1.0,
@@ -20,7 +20,7 @@
    "unsupported_line_recall": 1.0,
    "false_reject_rate": 0.0,
    "grounding_llm_calls": 0.0,
-   "median_seconds_per_line": 0.002034600499996486
+   "median_seconds_per_line": 0.002004095500069525
   },
   "by_type": {
    "added_number": 1.0,

@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "approve",
+    "items": [],
+    "option": "",
+    "text": "yes"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "ea0ba91aa4638f0bd286a0ee56395200bb933e470dfe6075ac42258a28142b52"
+}

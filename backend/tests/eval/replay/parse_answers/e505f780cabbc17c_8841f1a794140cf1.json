@@ -1,0 +1,24 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 8,
+    "kind": "work",
+    "level": "led",
+    "scale": "",
+    "status": "yes",
+    "text": "8 yes, I planned the content calendar for the whole team and led 2 writers",
+    "what": "planned the content calendar for the whole team and led 2 writers",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "8841f1a794140cf1e9e5e5ca1777a27d1f239d014a2273e3830fe5b3f6056eec"
+}

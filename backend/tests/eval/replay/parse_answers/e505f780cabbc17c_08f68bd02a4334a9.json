@@ -1,0 +1,37 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 9,
+    "kind": "certification",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "count 9, I studied statistics",
+    "what": "studied statistics",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 8,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "Looker no",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   9
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "08f68bd02a4334a940261831ac63595386120023d15fe0e07c4fe527eb340b39"
+}

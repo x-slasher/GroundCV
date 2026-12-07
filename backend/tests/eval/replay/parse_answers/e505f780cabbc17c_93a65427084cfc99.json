@@ -1,0 +1,24 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 9,
+    "kind": "work",
+    "level": "led",
+    "scale": "3",
+    "status": "yes",
+    "text": "9 yes, I led a team of 3 at Company B",
+    "what": "led a team of 3",
+    "when": "",
+    "where": "Company B"
+   }
+  ],
+  "count": [],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "93a65427084cfc99d9634686f4514b499a5884e4f40906ebdbed557d699f8c6c"
+}

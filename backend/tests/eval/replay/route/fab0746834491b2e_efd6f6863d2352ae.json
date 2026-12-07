@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "answer",
+    "items": [
+     12
+    ],
+    "option": "",
+    "text": "I have used terraform a bit at company b"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "efd6f6863d2352aef082fb9697c86afffda11ea51a8b0d8c99f90eeabb7d307f"
+}

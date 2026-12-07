@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [],
+  "count": [
+   10
+  ],
+  "count_all": false,
+  "unmapped": [
+   "I have 4 years"
+  ]
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "ad978135de165c5a5068b794c5d47c9d9225be12e7a43bb39295f34a6168aa0e"
+}

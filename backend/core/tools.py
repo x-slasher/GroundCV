@@ -17,14 +17,15 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, ClassVar
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from core import tracing
 from core.additions import approve, propose
-from core.analyze import analyze, ingest_notes, load_configured_reranker
+from core.aio import both
+from core.analyze import analyze, ingest_notes, load_configured_reranker, read_jd
 from core.budget import fits
 from core.config import Settings
-from core.extract import extract_facts
+from core.extract import extract_facts, extraction_key
 from core.gaps import (
     GapItem,
     apply_answers,
@@ -35,8 +36,8 @@ from core.gaps import (
     next_followup,
     parse_answers,
 )
-from core.ingest.pipeline import ingest
-from core.jd import company_name
+from core.ingest.pipeline import IngestResult, ingest
+from core.jd import JDCheck, company_name
 from core.keys import skill_key
 from core.llm import LLMClient, build_messages
 from core.match import MatchConfig
@@ -153,6 +154,33 @@ def _bank(ctx: ToolContext) -> FactBank:
     return bank
 
 
+CV_EXTRACT_SETTING = "cv_extract"  # Stage 11: the last extraction result and its key
+
+
+def _cv_key(ctx: ToolContext, path: Path, ingested: IngestResult) -> str:
+    return extraction_key(
+        path.read_bytes(), ingested.region_map, ctx.settings, ctx.today or date.today()
+    )
+
+
+async def _read_cv(
+    ctx: ToolContext, key: str, ingested: IngestResult
+) -> tuple[FactBank, str, bool]:
+    """Facts from an uploaded CV: (bank, key, reused). An upload whose extraction key matches
+    the stored one reuses the stored result and makes no model call (Stage 11)."""
+    stored = ctx.profile.get_setting(CV_EXTRACT_SETTING)
+    if isinstance(stored, dict) and stored.get("key") == key:
+        try:
+            bank = FactBank.model_validate(stored.get("bank"))
+        except ValidationError:
+            log.warning("stored cv extraction unreadable, extracting again")
+        else:
+            log.info("cv extraction reused facts=%d", len(bank.facts))
+            return bank, key, True
+    bank = await extract_facts(ingested.region_map, ctx.llm, ctx.settings, ctx.today)
+    return bank, key, False
+
+
 def rescore(ctx: ToolContext, state: SessionState) -> None:
     """Matches from answers (R34), score and view, after each batch of answers."""
     state.matches = apply_answers(
@@ -223,15 +251,27 @@ class AnalyzeTool(Tool):
         from core.analyze import check_message
 
         conflicts: list[str] = []
+        ctx.cache.store = ctx.profile
+        ctx.cache.model = ctx.settings.embed_model
+        jd_read: tuple[JDCheck, list[Requirement]] | None = None
         if data.cv_path:
             with tempfile.TemporaryDirectory(prefix="groundcv-cv-") as tmp:
                 result = ingest(Path(data.cv_path), Path(tmp), ctx.settings)
-                bank = await extract_facts(result.region_map, ctx.llm, ctx.settings, ctx.today)
+                # Stage 11: reading the CV and reading the JD run at the same time. Nothing is
+                # saved until both have finished, so a stop or a failure saves nothing.
+                (bank, key, reused), jd_read = await both(
+                    _read_cv(ctx, _cv_key(ctx, Path(data.cv_path), result), result),
+                    read_jd(data.jd_text, ctx.llm, ctx.settings, ctx.cache),
+                )
                 ctx.profile.save_base_cv(
                     result.baseline, result.region_map.regions, result.region_map.tables
                 )
                 ctx.profile.set_setting("cv_notes", ingest_notes(result))  # R10, R40
                 ctx.profile.set_setting("cv_name", Path(data.cv_path).name)  # output names
+            if not reused:
+                ctx.profile.set_setting(
+                    CV_EXTRACT_SETTING, {"key": key, "bank": bank.model_dump(mode="json")}
+                )
             conflicts = [reason for _, reason in ctx.profile.replace_fact_bank(bank)]
         bank = _bank(ctx)
         clear_job = getattr(ctx.sessions, "clear_job", None)
@@ -239,8 +279,13 @@ class AnalyzeTool(Tool):
             clear_job(state.session_id)  # a new JD removes the previous job's files (PLAN 3.4)
         state.new_job()
         state.count_other = ctx.profile.count_other()
-        ctx.cache.store = ctx.profile
-        ctx.cache.model = ctx.settings.embed_model
+        if jd_read is not None and jd_read[0].status != "ok":
+            return AnalyzeOutput(
+                ok=False,
+                message=check_message(jd_read[0]),
+                status=jd_read[0].status,
+                titles=jd_read[0].titles,
+            )
         analysis = await analyze(
             Path("."),
             data.jd_text,
@@ -250,6 +295,7 @@ class AnalyzeTool(Tool):
             count_other=state.count_other,
             cache=ctx.cache,
             bank=bank,
+            requirements=jd_read[1] if jd_read is not None else None,
             today=ctx.today,
         )
         if not analysis.ok or analysis.view is None:

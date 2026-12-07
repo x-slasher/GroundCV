@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "profile_view",
+    "items": [],
+    "option": "",
+    "text": "what exactly did you change in my CV?"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "c7c77935ee83661fa8d4322065f34a62d2f1a09c5f188df72c6d297994735e6e"
+}

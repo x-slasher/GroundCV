@@ -1,0 +1,24 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 11,
+    "kind": "work",
+    "level": "production",
+    "scale": "",
+    "status": "yes",
+    "text": "I ran kubernetes in production at company b for two years",
+    "what": "",
+    "when": "two years",
+    "where": "company b"
+   }
+  ],
+  "count": [],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "4496b47ce3daf37a679fbc6cf6e107b1a4f9111f67f76d1f9f057056f9f667c0"
+}

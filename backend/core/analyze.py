@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
+from core.aio import both
 from core.config import Settings, get_settings
 from core.extract import extract_facts
 from core.ingest.pipeline import IngestResult, ingest
@@ -66,6 +67,24 @@ def ingest_notes(result: IngestResult | None) -> list[str]:
     return notes
 
 
+async def read_jd(
+    jd_text: str,
+    llm: LLMClient,
+    settings: Settings | None = None,
+    cache: EmbeddingCache | None = None,
+) -> tuple[JDCheck, list[Requirement]]:
+    """The JD check, then (only if it passes) the parsed requirements. A JD that fails the
+    check is never parsed. Used by the analyze tool to run beside CV extraction (Stage 11)."""
+    settings = settings or get_settings()
+    jd = sanitise(jd_text)
+    if is_url_only(jd):
+        return JDCheck("url_only"), []
+    result = await check(jd, llm, settings)
+    if result.status != "ok":
+        return result, []
+    return result, await parse(jd, llm, settings, cache)
+
+
 def load_configured_reranker(settings: Settings) -> Reranker | None:
     """The configured reranker, or None when it is switched off or not installed."""
     if not settings.reranker:
@@ -117,16 +136,27 @@ async def analyze(
         if work_dir is None:
             raise ValueError("A work folder is needed to read the CV.")
         ingested = ingest(cv, work_dir, settings)
-    if bank is None:
+
+    async def facts() -> FactBank:
+        if bank is not None:
+            return bank
         assert ingested is not None
         t = time.monotonic()
-        bank = await extract_facts(ingested.region_map, llm, settings, today)
+        found = await extract_facts(ingested.region_map, llm, settings, today)
         timings["extract_s"] = time.monotonic() - t
+        return found
 
-    t = time.monotonic()
-    if requirements is None:
-        requirements = await parse(jd, llm, settings, cache)
-    timings["parse_s"] = time.monotonic() - t
+    async def parsed() -> list[Requirement]:
+        if requirements is not None:
+            return requirements
+        t = time.monotonic()
+        found = await parse(jd, llm, settings, cache)
+        timings["parse_s"] = time.monotonic() - t
+        return found
+
+    # Stage 11: CV extraction and JD parsing do not depend on each other
+    bank, requirements = await both(facts(), parsed())
+    timings.setdefault("parse_s", 0.0)
 
     if config is None:
         config = MatchConfig.from_settings(settings, load_configured_reranker(settings))

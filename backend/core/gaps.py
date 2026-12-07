@@ -172,19 +172,40 @@ async def parse_answers(
             batch.skipped.append(parsed.item)
             continue
         requirement = item.requirement
+        level = level_for(parsed.level, parsed.text, message)
         batch.answers.append(
             Answer(
                 key=requirement.key or requirement_key(requirement),
                 requirement_text=requirement.text,
                 item_number=parsed.item,
-                status=parsed.status,
+                status=status_for(parsed.status, level, parsed.text, message),
                 kind=parsed.kind,
                 where=parsed.where.strip(),
                 what=parsed.what.strip(),
                 scale=parsed.scale.strip(),
                 when=parsed.when.strip(),
-                level=parsed.level or level_from_words(parsed.text, message) or None,
+                level=level,
                 text=parsed.text.strip(),
+            )
+        )
+    for item in open_items:  # a bare "6 no" or "GraphQL no" the model left out
+        if item.number in seen:
+            continue
+        clause = bare_negative(item, message, open_items)
+        if not clause:
+            continue
+        log.info("bare negative answer added in code item=%d", item.number)
+        seen.add(item.number)
+        batch.unmapped = [u for u in batch.unmapped if u.strip().lower() != clause.lower()]
+        requirement = item.requirement
+        batch.answers.append(
+            Answer(
+                key=requirement.key or requirement_key(requirement),
+                requirement_text=requirement.text,
+                item_number=item.number,
+                status="no",
+                kind="skill",
+                text=clause,
             )
         )
     batch.count_ids = [others[n].requirement_id for n in reply.count if n in others]
@@ -223,14 +244,106 @@ def level_from_words(part: str, message: str) -> str:
     """A level the user stated in their own words for this item, when the model left it
     empty (live: "9 i led 4 devs" came back with no level, so the wrong follow-up was asked).
     Only the item's part as it appears in the message counts, never the model's rewording;
-    "leadership" alone is not enough, since it may just repeat the item's name."""
-    part = _own_words(part, message)
-    if not part:
+    "leadership" alone is not enough, since it may just repeat the item's name. Learning words
+    mean familiar; local use or plain use verbs ("wrote", "set up") mean used (Stage 11).
+    A name after "at", "for" or "from" ("at Orchid Learning") is not a learning word."""
+    part = _NAME_AFTER.sub(" ", _own_words(part, message))
+    if not part.strip():
         return ""
     if _LED_WORDS.search(part):
         return "led"
     if _PRODUCTION_WORDS.search(part):
         return "production"
+    if _LEARNING_WORDS.search(part):
+        return "familiar"
+    if _LOCAL_WORDS.search(part) or _USED_WORDS.search(part):
+        return "used"
+    return ""
+
+
+def level_for(model_level: str, part: str, message: str) -> str | None:
+    """The model's level, or the user's words when it gave none. Use only on the user's own
+    machine ("only locally on my laptop", "minikube at home") is `used`, as the prompt defines
+    it, even when the model says familiar; learning words keep familiar (Stage 11 baseline:
+    the model read local use as familiar). So is a use verb with no learning or light-use
+    words ("I set up our e2e tests"; fresh cases, 2026-12-07)."""
+    words = level_from_words(part, message)
+    if not model_level:
+        return words or None
+    own = _own_words(part, message)
+    if (
+        model_level == "familiar"
+        and words == "used"
+        and (_LOCAL_WORDS.search(own) or not _LIGHT_WORDS.search(own))
+    ):
+        return "used"
+    return model_level
+
+
+def status_for(model_status: str, level: str | None, part: str, message: str) -> str:
+    """A "no" that comes with a level, from words that hold no negation ("kubernetes: only
+    minikube at home"), is the model misreading "only": the user has used it."""
+    own = _own_words(part, message)
+    if model_status == "no" and level and own and not _NEGATION.search(own):
+        return "yes"
+    return model_status
+
+
+_LEARNING_WORDS = re.compile(
+    r"\b(learning|learnt|learned|tried|trying|tutorials?|courses?|basics?|basic|read about|"
+    r"played with)\b",
+    re.I,
+)
+# Light use keeps familiar even with a use verb ("used it once").
+_LIGHT_WORDS = re.compile(
+    r"\b(once|a bit|a little|briefly|a few times|small|toy|hello world|side quest)\b", re.I
+)
+# Company or school names after at/for/from ("at Orchid Learning", "for Acme Courses").
+_NAME_AFTER = re.compile(r"\b(?:at|for|from)\s+[A-Z][\w&'.-]*(?:\s+[A-Z][\w&'.-]*)*")
+_LOCAL_WORDS = re.compile(
+    r"\b(locally|on my (?:own )?(?:laptop|machine|pc|computer)|at home|home ?lab)\b", re.I
+)
+_USED_WORDS = re.compile(
+    r"\b(used|using|wrote|written|built|set up|configured|deployed|maintained)\b", re.I
+)
+_NEGATION = re.compile(
+    r"\b(no|nope|nah|none|never|not|don'?t|doesn'?t|haven'?t|hasn'?t|didn'?t|n/a)\b", re.I
+)
+# Words that may sit next to an item and a negation in a bare "no" ("no experience with it").
+_NEGATIVE_FILLER = frozenset(
+    {"i", "i've", "ive", "have", "has", "had", "any", "experience", "with", "in", "it", "at"}
+    | {"all", "really", "yet", "sorry", "that", "this", "one", "item", "for"}
+)
+_CLAUSE_END = re.compile(r"[.!?;]+(?=\s|$)|[,\n]+")
+_TOKEN = re.compile(r"[\w'/+#.-]+")
+
+
+def _tokens(text: str) -> list[str]:
+    return [t.strip(".").lower() for t in _TOKEN.findall(text) if t.strip(".")]
+
+
+def bare_negative(item: GapItem, message: str, open_items: Sequence[GapItem]) -> str:
+    """The clause of the message that says a plain no to this item and nothing else ("6 no",
+    "GraphQL no", "no terraform"), or "". The clause must name this item and no other open
+    item; every other word must be a negation or filler. Anything longer is left to the
+    model (Stage 11 baseline: the model dropped short "no" answers in a list)."""
+    names = set(_tokens(item.requirement.text)) | set(_tokens(skill_key(item.requirement.text)))
+    for clause in _CLAUSE_END.split(sanitise(message)):
+        clause = clause.strip()
+        if not clause or not _NEGATION.search(clause):
+            continue
+        if [i.number for i in open_items if mentioned(i, clause)] != [item.number]:
+            continue
+        rest = [
+            t
+            for t in _tokens(clause)
+            if t not in names
+            and t != str(item.number)
+            and t not in _NEGATIVE_FILLER
+            and not _NEGATION.fullmatch(t)
+        ]
+        if not rest:
+            return clause
     return ""
 
 

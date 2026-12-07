@@ -1,0 +1,32 @@
+step                    count   total s  median s    p95 s
+docx.write                  2      0.04     0.019    0.019
+extract                     1     34.25    34.251   34.251
+ingest                      1      0.02     0.022    0.022
+jd.check                    1      6.44     6.442    6.442
+jd.parse                    1     22.36    22.363   22.363
+llm.chat                   17    133.74     6.061   22.167
+llm.embed                  15      2.07     0.085    0.126
+match                       1      2.25     2.248    2.248
+nli                         2      0.03     0.015    0.015
+render                      4      2.38     0.584    0.675
+retrieval.prepare           1      0.76     0.757    0.757
+retrieval.rank             14      1.36     0.088    0.127
+retrieval.rerank            5      0.08     0.018    0.021
+route                       6     23.24     2.992    9.793
+tool.analyze                1     39.66    39.655   39.655
+tool.approve_additions      1      0.00     0.002    0.002
+tool.build_cv               2      9.84     4.921    6.686
+tool.propose_additions      1      0.00     0.002    0.002
+tool.record_answers         3     23.84     5.746   15.580
+turn                        6    113.90    14.017   39.657
+verify                      2      3.76     1.878    3.030
+
+prompt                     calls  prompt tok  output tok        s
+extract_cv                     3        1937         221    34.25
+extract_jd                     1         639         279    22.36
+jd_check                       1         303          17     6.44
+parse_answers                  3        2649         315    23.82
+reply                          3         686         116    17.31
+route                          3        2902         161    23.24
+score_reason                   1         297          22     2.60
+verify_line                    2         456          12     3.72

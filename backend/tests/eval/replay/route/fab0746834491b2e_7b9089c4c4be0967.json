@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "off_topic",
+    "items": [],
+    "option": "",
+    "text": "recommend a good pizza place"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "7b9089c4c4be0967a12e4b7a67d27e0af340e2cac3dcb41f28b4be237416b452"
+}

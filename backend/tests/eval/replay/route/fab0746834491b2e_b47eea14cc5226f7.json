@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "choose_format",
+    "items": [],
+    "option": "pdf",
+    "text": "send it as a pdf"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "b47eea14cc5226f7fd1e19db60d6512fb0e9e270a614ec8f743e2cbdff9e12b6"
+}

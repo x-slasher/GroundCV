@@ -1,0 +1,118 @@
+# Routing eval set, fresh held-out cases (routing_accuracy). Synthetic. Drafted by Claude Code
+# 2026-12-06 AFTER the Stage 11 accuracy fixes, in new wording, to measure whether those fixes
+# generalise (the fixes were found on cases_s11.yaml's test split). draft: true until the owner
+# reviews it. Same situations as cases.yaml (copied below, unchanged). Every case is split
+# `test`. Ids r301 and up. Some cases are deliberately outside what the code rules cover.
+draft: false
+
+situations:
+  new:
+    conv_state: WAIT_INPUT
+  cv_only:
+    conv_state: WAIT_INPUT
+    cv: true
+  results:
+    conv_state: SHOW_RESULT
+    cv: true
+    jd: true
+    analyzed: true
+    last: "Your match is 6.7/10. Answer any of 9 to 12 in your own words, in any order. Say no for the ones you don't have. The job also lists 13 and 14. Should I count any of them in your score?"
+  gap_qa:
+    conv_state: GAP_QA
+    cv: true
+    jd: true
+    analyzed: true
+    last: "Thanks. Your score is now 7.5/10. Items 11 and 12 are still open."
+  followup:
+    conv_state: GAP_QA
+    cv: true
+    jd: true
+    analyzed: true
+    followup: kafka
+    last: "Thanks. Your score is now 8.0/10. Where did you use Kafka? Name the company or the project."
+  proposals:
+    conv_state: PROPOSE_ADDITIONS
+    cv: true
+    jd: true
+    analyzed: true
+    proposals: 3
+    last: "Here are the lines I would add. 1. Experience, Company B: ... 2. Skills: ... 3. Experience, Company A: ... Approve them, change one, or remove one."
+  page_budget:
+    conv_state: BUILDING
+    cv: true
+    jd: true
+    analyzed: true
+    proposals: 2
+    pending: {kind: page_budget, options: ["keep the extra page", "remove 1", "remove 2"]}
+    last: "With the new lines the CV is 2 pages instead of 1. Keep the extra page, or remove one of the new lines (1 or 2)?"
+  delivered:
+    conv_state: DELIVERED
+    cv: true
+    jd: true
+    analyzed: true
+    delivered: true
+    last: "Your tailored CV is ready. Do you want it as DOCX, PDF or both?"
+  forget_pending:
+    conv_state: DELIVERED
+    cv: true
+    jd: true
+    analyzed: true
+    delivered: true
+    pending: {kind: forget, skill: kafka}
+    last: "Should I forget what you told me about Kafka? Yes or no."
+  delete_pending:
+    conv_state: DELIVERED
+    cv: true
+    jd: true
+    analyzed: true
+    delivered: true
+    pending: {kind: delete}
+    last: "This deletes your saved CV, facts and answers. Are you sure? Yes or no."
+  job_choice:
+    conv_state: WAIT_INPUT
+    cv: true
+    jd: true
+    pending: {kind: job_choice, options: ["Backend Engineer", "Platform Engineer"]}
+    last: "This post lists two roles: Backend Engineer and Platform Engineer. Which one should I use?"
+
+cases:
+  # --- new session ---
+  - {id: r301, split: test, situation: new, message: "hey", expect: [question]}
+  - {id: r302, split: test, situation: new, message: "good evening!", expect: [question]}
+  - {id: r303, split: test, situation: new, message: "could you make my CV fit a job?", expect: [question]}
+  - {id: r304, split: test, situation: new, message: "erase all of my data", expect: [delete_profile]}
+  - {id: r305, split: test, situation: new, message: "what is the capital of Peru?", expect: [off_topic]}
+  - {id: r306, split: test, situation: new, message: "Customer Support Lead at Example Telecom. You will lead a team of 8 agents, handle escalated complaints and report weekly on response times. Required: 3 years in customer support, team leadership, Zendesk. Nice to have: experience with call-centre software.", expect: [new_jd]}
+  # --- CV uploaded, no job post yet ---
+  - {id: r307, split: test, situation: cv_only, message: "Payroll Officer at Example Logistics. You will run monthly payroll for 300 staff in Sage, answer pay queries and prepare year-end reports. Required: payroll experience, Excel and attention to detail. Nice to have: a payroll qualification.", expect: [new_jd]}
+  - {id: r308, split: test, situation: cv_only, message: "what's a good font for a CV?", expect: [question]}
+  # --- results shown ---
+  - {id: r309, split: test, situation: results, message: "9 no, 10 no", expect: ["answer[9,10]"]}
+  - {id: r310, split: test, situation: results, message: "terraform only on my laptop", expect: ["answer[12]"]}
+  - {id: r311, split: test, situation: results, message: "make the CV now", expect: [approve]}
+  - {id: r312, split: test, situation: results, message: "a cover letter for this one please", expect: [cover_letter]}
+  # --- gap questions in progress ---
+  - {id: r313, split: test, situation: gap_qa, message: "kafka nope", expect: ["answer[10]"]}
+  - {id: r314, split: test, situation: gap_qa, message: "I actually left company B in 2022", expect: [correct_fact]}
+  # --- a follow-up question is open ---
+  - {id: r315, split: test, situation: followup, message: "at company b, for the payments team", expect: ["answer[*]"]}
+  # --- proposed lines shown ---
+  - {id: r316, split: test, situation: proposals, message: "looks fine", expect: [approve]}
+  - {id: r317, split: test, situation: proposals, message: "drop the second line", expect: [edit_request]}
+  # --- page budget question ---
+  - {id: r318, split: test, situation: page_budget, message: "keep 2 pages", expect: [choose_option]}
+  - {id: r319, split: test, situation: page_budget, message: "fine, keep it", expect: [choose_option]}
+  - {id: r320, split: test, situation: page_budget, message: "cut the last new line", expect: [choose_option]}
+  - {id: r321, split: test, situation: page_budget, message: "get rid of number 2", expect: [choose_option]}
+  # --- CV delivered ---
+  - {id: r322, split: test, situation: delivered, message: "send it as a pdf", expect: ["choose_format=pdf"]}
+  - {id: r323, split: test, situation: delivered, message: "what have you edited in my CV?", expect: [list_changes]}
+  - {id: r324, split: test, situation: delivered, message: "which lines did you change?", expect: [list_changes]}
+  - {id: r325, split: test, situation: delivered, message: "forget about me completely", expect: [delete_profile]}
+  - {id: r326, split: test, situation: delivered, message: "please drop what I told you about kafka", expect: [forget]}
+  # --- yes/no and option questions ---
+  - {id: r327, split: test, situation: forget_pending, message: "nah", expect: ["confirm=no"]}
+  - {id: r328, split: test, situation: forget_pending, message: "ok go ahead", expect: ["confirm=yes"]}
+  - {id: r329, split: test, situation: delete_pending, message: "wait no", expect: ["confirm=no"]}
+  - {id: r330, split: test, situation: delete_pending, message: "no, but write me a cover letter", expect: ["confirm=no", cover_letter]}
+  - {id: r331, split: test, situation: job_choice, message: "use the backend engineer role", expect: [choose_option]}

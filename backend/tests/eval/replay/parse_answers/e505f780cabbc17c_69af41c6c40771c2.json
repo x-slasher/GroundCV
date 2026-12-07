@@ -1,0 +1,35 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 10,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "never used terraform, never used kafka",
+    "what": "",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 12,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "never used terraform, never used kafka",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "69af41c6c40771c2ae4a14e945cd86d6f7ff64cca9924be04174324a59e18d08"
+}

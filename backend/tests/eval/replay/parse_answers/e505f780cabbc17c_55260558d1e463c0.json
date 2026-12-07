@@ -1,0 +1,35 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 5,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "5 yes I check GA every week for our website reports",
+    "what": "I check GA every week for our website reports",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 7,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "7 no",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "55260558d1e463c0460b9bedde789b09fd4552b66b26341ecb33ca4b14b51290"
+}

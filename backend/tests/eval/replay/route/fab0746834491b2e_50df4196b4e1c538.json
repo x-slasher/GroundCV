@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "forget",
+    "items": [],
+    "option": "",
+    "text": "what I said about terraform"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "50df4196b4e1c538cda5d981aaea4c629b1fde03d7ec03d19b7bd99581416927"
+}

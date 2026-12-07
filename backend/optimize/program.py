@@ -23,7 +23,7 @@ from pydantic import BaseModel
 
 from core.config import Settings
 from core.llm import DEFAULT_MAX_OUTPUT_TOKENS, LLMClient, LLMError, OllamaClient, Schema
-from evals.prompt_evals import load_answers, load_routing, run_answers, run_routing
+from evals.prompt_evals import full_answers, full_routing, run_answers, run_routing
 from optimize.data import INPUT_FIELDS, OptExample, PromptName
 from optimize.lm import CallBudget
 from optimize.render import render_candidate
@@ -90,11 +90,11 @@ class CandidateRunner:
         self.budget = budget
         self.llm_factory = llm_factory
         if prompt == "route":
-            data = load_routing()
+            data = full_routing()
             self.routing_cases = {c.id: c for c in data.cases}
             self.situations = data.situations
         else:
-            answers = load_answers()
+            answers = full_answers()
             self.answer_cases = {c.id: c for c in answers.cases}
             self.item_sets = answers.item_sets
 

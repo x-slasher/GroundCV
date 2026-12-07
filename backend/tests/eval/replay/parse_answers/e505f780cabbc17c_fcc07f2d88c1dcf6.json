@@ -1,0 +1,24 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 11,
+    "kind": "skill",
+    "level": "familiar",
+    "scale": "",
+    "status": "no",
+    "text": "kubernetes: only minikube at home",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "fcc07f2d88c1dcf689989d53cbcb0b0dfd767adc3dd6cece8e39bea6a4240c91"
+}

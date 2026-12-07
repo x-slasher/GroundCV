@@ -1,0 +1,81 @@
+{
+ "metrics": {
+  "routing_accuracy": 1.0,
+  "answer_mapping_v2": 1.0
+ },
+ "runs": {
+  "routing_accuracy": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "answer_mapping_v2": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "groups": {
+  "routing_accuracy": {
+   "old": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "s11": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "s11b": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "answer_mapping_v2": {
+   "old": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "s11": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "s11b": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "errors": {
+  "routing_accuracy": 0,
+  "answer_mapping_v2": 0
+ },
+ "failed_cases": {
+  "routing_accuracy": {},
+  "answer_mapping_v2": {}
+ },
+ "cases": {
+  "routing_accuracy": {
+   "all": 125,
+   "old": 30,
+   "s11": 64,
+   "s11b": 31
+  },
+  "answer_mapping_v2": {
+   "all": 81,
+   "old": 16,
+   "s11": 43,
+   "s11b": 22
+  }
+ },
+ "seconds": {
+  "routing_accuracy": 589.9,
+  "answer_mapping_v2": 1361.2
+ },
+ "run1_source": "rerecord.py live recording (2026-12-07 04:55), replayed"
+}

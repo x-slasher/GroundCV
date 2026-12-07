@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "answer",
+    "items": [
+     10
+    ],
+    "option": "",
+    "text": "kafka nope"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "f11716cb00ea0e53b5b4049c0acdef0cfa7f99f63a1e167cde67b48142742ff5"
+}

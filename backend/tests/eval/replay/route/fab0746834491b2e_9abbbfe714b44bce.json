@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "approve",
+    "items": [],
+    "option": "",
+    "text": "build the CV with what you have"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "9abbbfe714b44bce091f00af8c938819bce6b5a94ebcc040128a4b437d1e19e4"
+}

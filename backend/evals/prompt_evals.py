@@ -357,12 +357,47 @@ async def run_answers(
     return out
 
 
+def extra_paths(main: Path) -> list[Path]:
+    """Added case files next to `main` (cases_s11.yaml, ...), in name order."""
+    return sorted(main.parent.glob("cases_s*.yaml"))
+
+
+def full_routing(main: Path = ROUTING_PATH) -> RoutingSet:
+    """cases.yaml plus every reviewed added file (`draft: false`). A file still in draft is
+    left out, so unreviewed labels never reach a metric. Situations must match."""
+    data = load_routing(main)
+    for path in extra_paths(main):
+        extra = load_routing(path)
+        if extra.draft:
+            continue
+        if extra.situations != data.situations:
+            raise ValueError(f"{path.name}: situations differ from {main.name}")
+        data.cases += extra.cases
+    return data
+
+
+def full_answers(main: Path = ANSWERS_PATH) -> AnswerSet:
+    """cases.yaml plus every reviewed added file (`draft: false`); item sets are merged and a
+    name used in both files must mean the same items."""
+    data = load_answers(main)
+    for path in extra_paths(main):
+        extra = load_answers(path)
+        if extra.draft:
+            continue
+        for name, item_set in extra.item_sets.items():
+            if data.item_sets.setdefault(name, item_set) != item_set:
+                raise ValueError(f"{path.name}: item set {name!r} differs from {main.name}")
+        data.cases += extra.cases
+    return data
+
+
 async def run_set(
     llm: LLMClient, which: Literal["route", "parse_answers"], splits: Collection[str]
 ) -> EvalResult:
-    """Run one eval set (by the prompt it measures) on the given splits."""
+    """Run one eval set (by the prompt it measures) on the given splits. Reviewed added case
+    files (Stage 11) count: they hold test cases only, so train and dev are unchanged."""
     if which == "route":
-        data = load_routing()
+        data = full_routing()
         return await run_routing(llm, select(data.cases, splits), data.situations)
-    answers = load_answers()
+    answers = full_answers()
     return await run_answers(llm, select(answers.cases, splits), answers.item_sets)

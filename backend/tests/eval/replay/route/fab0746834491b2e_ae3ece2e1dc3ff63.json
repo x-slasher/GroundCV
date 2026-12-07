@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "stop",
+    "items": [],
+    "option": "",
+    "text": "stop please"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "ae3ece2e1dc3ff63e299f35e067f974cf0be60faad100b1afdf5f6a096330131"
+}

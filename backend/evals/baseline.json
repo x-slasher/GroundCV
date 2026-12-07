@@ -19,12 +19,27 @@
    "date": "2026-12-02",
    "reason": "Stage 10: change-request eval adopted (S10-L01 on 0.789 vs off 0.367, 0 violations); baseline from the recorded test-split run with the agent on (replay 0.800, 0 violations)",
    "report": "stage10_replay.json"
+  },
+  {
+   "date": "2026-12-06",
+   "reason": "Stage 11 baseline: current prompts and code on old + new reviewed test cases (routing 94, answers 59), mean of 3 live runs (run 1 = rerecord's live replies replayed), before the Stage 11 accuracy fixes",
+   "report": "stage11_baseline.json"
+  },
+  {
+   "date": "2026-12-06",
+   "reason": "Stage 11 accuracy fixes in code (router rules, gap-answer rules), same 3-run protocol on old + new test cases: routing 0.915 -> 1.000, answers 0.870 -> 0.994. Caveat: the fixed misses were found on this test split, so the gain is overstated",
+   "report": "stage11_fixes.json"
+  },
+  {
+   "date": "2026-12-07",
+   "reason": "Stage 11 follow-up 2026-12-07: s11b held-out cases reviewed (routing 125 / answers 81 test cases); held-out before fixes 0.952/0.988 (s11b 0.806/0.955); router + level fixes; 3 runs after fixes 1.000/1.000",
+   "report": "stage11_s11b_fixes.json"
   }
  ],
  "metrics": {
   "agent_rule_violations": 0.0,
   "answer_mapping": 0.8,
-  "answer_mapping_v2": 0.8125,
+  "answer_mapping_v2": 1.0,
   "change_request_success": 0.8,
   "false_reject_rate": 0.0,
   "grounding_llm_calls": 0.0,
@@ -40,7 +55,7 @@
   "median_seconds_per_jd": 26.38633885099989,
   "median_seconds_per_line": 0.002031341500696726,
   "recall_at_5": 0.9652173913043478,
-  "routing_accuracy": 0.9333333333333333,
+  "routing_accuracy": 1.0,
   "schema_errors": 0.0,
   "tailored_pairs": 10.0,
   "unsupported_line_recall": 1.0

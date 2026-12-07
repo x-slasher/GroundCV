@@ -1,0 +1,35 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 8,
+    "kind": "work",
+    "level": "used",
+    "scale": "",
+    "status": "yes",
+    "text": "8 used it at work with Apollo client",
+    "what": "with Apollo client",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 6,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "skip",
+    "text": "6 skip",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "30ee2be21a7d87a671f2259fe2cf75c6ac8145a3186b3f65d750cc2b9880afdd"
+}

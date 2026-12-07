@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "correct_fact",
+    "items": [],
+    "option": "",
+    "text": "I actually left company B in 2022"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "60ed0b7e0c50bafd2915dae354cbf1e519ad3335c03503f4e3d46dfc0cea80aa"
+}

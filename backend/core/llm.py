@@ -246,6 +246,8 @@ class OllamaClient:
             self.settings.llm_timeout_s, connect=self.settings.llm_connect_timeout_s
         )
         self._client = httpx.AsyncClient(base_url=self.host, timeout=timeout, transport=transport)
+        # Stage 11: at most `llm_parallel` chat requests in flight; the rest wait here
+        self._slots = asyncio.Semaphore(self.settings.llm_parallel)
         self.last_stats = CallStats()
 
     async def aclose(self) -> None:
@@ -328,7 +330,15 @@ class OllamaClient:
         }
         if format is not None:
             payload["format"] = format
-        return await self._post("/api/chat", payload)
+        if self.settings.keep_alive:
+            payload["keep_alive"] = self.settings.keep_alive
+        try:
+            async with self._slots:
+                return await self._post("/api/chat", payload)
+        except asyncio.CancelledError as exc:
+            if isinstance(exc, Cancelled):
+                raise
+            raise Cancelled("The running step was stopped.") from None
 
     def model_for(self, prompt_name: str) -> str:
         """The model that serves `prompt_name` (code decides, rule 9)."""

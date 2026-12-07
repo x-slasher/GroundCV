@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "correct_fact",
+    "items": [],
+    "option": "",
+    "text": "my end date at company B is wrong, it was June 2023"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "fe2e960a99cb0ce37bc17332667d3c240bbf5c6e82a8a4d57766654bbc964d7e"
+}

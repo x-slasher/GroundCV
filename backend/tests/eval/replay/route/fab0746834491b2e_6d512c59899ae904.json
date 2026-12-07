@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "off_topic",
+    "items": [],
+    "option": "",
+    "text": "what is the capital of Peru?"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "6d512c59899ae9047324cbcb72268910fb8ac8ff79e8e82e62871d02ee7ded51"
+}

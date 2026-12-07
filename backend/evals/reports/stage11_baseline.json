@@ -1,0 +1,316 @@
+{
+ "metrics": {
+  "routing_accuracy": 0.9148936170212766,
+  "answer_mapping_v2": 0.8700564971751412
+ },
+ "runs": {
+  "routing_accuracy": [
+   0.9148936170212766,
+   0.9148936170212766,
+   0.9148936170212766
+  ],
+  "answer_mapping_v2": [
+   0.864406779661017,
+   0.8813559322033898,
+   0.864406779661017
+  ]
+ },
+ "old_only": {
+  "routing_accuracy": [
+   0.9333333333333333,
+   0.9333333333333333,
+   0.9333333333333333
+  ],
+  "answer_mapping_v2": [
+   0.75,
+   0.8125,
+   0.8125
+  ]
+ },
+ "new_only": {
+  "routing_accuracy": [
+   0.90625,
+   0.90625,
+   0.90625
+  ],
+  "answer_mapping_v2": [
+   0.9069767441860465,
+   0.9069767441860465,
+   0.8837209302325582
+  ]
+ },
+ "errors": {
+  "routing_accuracy": 0,
+  "answer_mapping_v2": 0
+ },
+ "failed_cases": {
+  "routing_accuracy": {
+   "r096": [
+    [
+     "edit_request"
+    ],
+    [
+     "edit_request"
+    ],
+    [
+     "edit_request"
+    ]
+   ],
+   "r120": [
+    [
+     "skip"
+    ],
+    [
+     "skip"
+    ],
+    [
+     "skip"
+    ]
+   ],
+   "r201": [
+    [
+     "off_topic"
+    ],
+    [
+     "off_topic"
+    ],
+    [
+     "off_topic"
+    ]
+   ],
+   "r202": [
+    [
+     "new_jd"
+    ],
+    [
+     "new_jd"
+    ],
+    [
+     "new_jd"
+    ]
+   ],
+   "r206": [
+    [
+     "forget"
+    ],
+    [
+     "forget"
+    ],
+    [
+     "forget"
+    ]
+   ],
+   "r250": [
+    [
+     "approve"
+    ],
+    [
+     "approve"
+    ],
+    [
+     "approve"
+    ]
+   ],
+   "r251": [
+    [
+     "edit_request"
+    ],
+    [
+     "edit_request"
+    ],
+    [
+     "edit_request"
+    ]
+   ],
+   "r256": [
+    [
+     "profile_view"
+    ],
+    [
+     "profile_view"
+    ],
+    [
+     "profile_view"
+    ]
+   ]
+  },
+  "answer_mapping_v2": {
+   "a02": [
+    {
+     "items": {
+      "12": "no"
+     },
+     "count": []
+    }
+   ],
+   "a113": [
+    {
+     "items": {
+      "11": "no:familiar"
+     },
+     "count": []
+    },
+    {
+     "items": {
+      "11": "no:familiar"
+     },
+     "count": []
+    },
+    {
+     "items": {
+      "11": "no:familiar"
+     },
+     "count": []
+    }
+   ],
+   "a19": [
+    {
+     "items": {
+      "10": "no",
+      "12": "yes"
+     },
+     "count": []
+    },
+    {
+     "items": {
+      "10": "no",
+      "12": "yes"
+     },
+     "count": []
+    },
+    {
+     "items": {
+      "10": "no",
+      "12": "yes"
+     },
+     "count": []
+    }
+   ],
+   "a27": [
+    {
+     "items": {},
+     "count": [
+      13
+     ]
+    },
+    {
+     "items": {},
+     "count": [
+      13
+     ]
+    },
+    {
+     "items": {},
+     "count": [
+      13
+     ]
+    }
+   ],
+   "d101": [
+    {
+     "items": {
+      "5": "yes"
+     },
+     "count": []
+    },
+    {
+     "items": {
+      "5": "yes"
+     },
+     "count": []
+    },
+    {
+     "items": {
+      "5": "yes"
+     },
+     "count": []
+    }
+   ],
+   "d106": [
+    {
+     "items": {},
+     "count": [
+      9
+     ]
+    }
+   ],
+   "d13": [
+    {
+     "items": {
+      "7": "yes:familiar"
+     },
+     "count": []
+    },
+    {
+     "items": {
+      "7": "yes:familiar"
+     },
+     "count": []
+    },
+    {
+     "items": {
+      "7": "yes:familiar"
+     },
+     "count": []
+    }
+   ],
+   "f101": [
+    {
+     "items": {
+      "5": "yes"
+     },
+     "count": []
+    },
+    {
+     "items": {
+      "5": "yes"
+     },
+     "count": []
+    },
+    {
+     "items": {
+      "5": "yes"
+     },
+     "count": []
+    }
+   ],
+   "f103": [
+    {
+     "items": {
+      "7": "yes:familiar"
+     },
+     "count": []
+    },
+    {
+     "items": {
+      "7": "yes:familiar"
+     },
+     "count": []
+    },
+    {
+     "items": {
+      "7": "yes:familiar"
+     },
+     "count": []
+    }
+   ]
+  }
+ },
+ "cases": {
+  "routing_accuracy": {
+   "all": 94,
+   "old": 30,
+   "new": 64
+  },
+  "answer_mapping_v2": {
+   "all": 59,
+   "old": 16,
+   "new": 43
+  }
+ },
+ "seconds": {
+  "routing_accuracy": 493.7,
+  "answer_mapping_v2": 870.7
+ },
+ "run1_source": "rerecord.py live recording, replayed"
+}

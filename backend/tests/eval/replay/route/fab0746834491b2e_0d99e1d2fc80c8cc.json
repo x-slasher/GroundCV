@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "new_jd",
+    "items": [],
+    "option": "",
+    "text": "QA Engineer at Example Travel. Needs Selenium, Python, API testing and CI. Two years of testing experience."
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "0d99e1d2fc80c8cc1b9196142ab1870585463539e5e48f74a29d418887b5a601"
+}

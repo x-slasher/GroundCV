@@ -1,0 +1,27 @@
+{
+ "host": "http://127.0.0.1:11434",
+ "model": "gemma4:e4b",
+ "runs": 3,
+ "probe_single_s": 1.2044786399983423,
+ "probe_pair_s": 2.3471231519997673,
+ "server_parallel": false,
+ "seconds": {
+  "1": [
+   39.34,
+   39.35,
+   39.49
+  ],
+  "2": [
+   39.78,
+   39.57,
+   39.7
+  ]
+ },
+ "median": {
+  "1": 39.35,
+  "2": 39.7
+ },
+ "gain": -0.008894536213468918,
+ "decision": 1,
+ "reason": "median 39.35 s with 1, 39.7 s with 2: -1% (rule: at least 15% faster to keep 2); probe: one request 1.2 s, two together 2.3 s"
+}

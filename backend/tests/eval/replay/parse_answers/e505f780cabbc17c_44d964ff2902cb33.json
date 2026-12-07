@@ -1,0 +1,24 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 11,
+    "kind": "work",
+    "level": "production",
+    "scale": "",
+    "status": "yes",
+    "text": "11 - we used kubernetes in production at company b, I wrote the helm charts",
+    "what": "I wrote the helm charts",
+    "when": "",
+    "where": "company b"
+   }
+  ],
+  "count": [],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "44d964ff2902cb3357929c1e2e92c12bb652171d3a04fc61866c37147963fadb"
+}

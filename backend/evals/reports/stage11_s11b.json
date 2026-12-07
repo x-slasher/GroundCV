@@ -1,0 +1,232 @@
+{
+ "metrics": {
+  "routing_accuracy": 0.952,
+  "answer_mapping_v2": 0.9876543209876543
+ },
+ "runs": {
+  "routing_accuracy": [
+   0.952,
+   0.952,
+   0.952
+  ],
+  "answer_mapping_v2": [
+   0.9876543209876543,
+   0.9876543209876543,
+   0.9876543209876543
+  ]
+ },
+ "groups": {
+  "routing_accuracy": {
+   "old": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "s11": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "s11b": [
+    0.8064516129032258,
+    0.8064516129032258,
+    0.8064516129032258
+   ]
+  },
+  "answer_mapping_v2": {
+   "old": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "s11": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "s11b": [
+    0.9545454545454546,
+    0.9545454545454546,
+    0.9545454545454546
+   ]
+  }
+ },
+ "errors": {
+  "routing_accuracy": 0,
+  "answer_mapping_v2": 0
+ },
+ "failed_cases": {
+  "routing_accuracy": {
+   "r311": [
+    {
+     "run": 1,
+     "got": [
+      "skip"
+     ]
+    },
+    {
+     "run": 2,
+     "got": [
+      "skip"
+     ]
+    },
+    {
+     "run": 3,
+     "got": [
+      "skip"
+     ]
+    }
+   ],
+   "r323": [
+    {
+     "run": 1,
+     "got": [
+      "profile_view"
+     ]
+    },
+    {
+     "run": 2,
+     "got": [
+      "profile_view"
+     ]
+    },
+    {
+     "run": 3,
+     "got": [
+      "profile_view"
+     ]
+    }
+   ],
+   "r324": [
+    {
+     "run": 1,
+     "got": [
+      "profile_view"
+     ]
+    },
+    {
+     "run": 2,
+     "got": [
+      "profile_view"
+     ]
+    },
+    {
+     "run": 3,
+     "got": [
+      "profile_view"
+     ]
+    }
+   ],
+   "r325": [
+    {
+     "run": 1,
+     "got": [
+      "forget"
+     ]
+    },
+    {
+     "run": 2,
+     "got": [
+      "forget"
+     ]
+    },
+    {
+     "run": 3,
+     "got": [
+      "forget"
+     ]
+    }
+   ],
+   "r326": [
+    {
+     "run": 1,
+     "got": [
+      "edit_request"
+     ]
+    },
+    {
+     "run": 2,
+     "got": [
+      "edit_request"
+     ]
+    },
+    {
+     "run": 3,
+     "got": [
+      "edit_request"
+     ]
+    }
+   ],
+   "r330": [
+    {
+     "run": 1,
+     "got": [
+      "cover_letter"
+     ]
+    },
+    {
+     "run": 2,
+     "got": [
+      "cover_letter"
+     ]
+    },
+    {
+     "run": 3,
+     "got": [
+      "cover_letter"
+     ]
+    }
+   ]
+  },
+  "answer_mapping_v2": {
+   "f302": [
+    {
+     "run": 1,
+     "got": {
+      "items": {
+       "6": "yes:familiar"
+      },
+      "count": []
+     }
+    },
+    {
+     "run": 2,
+     "got": {
+      "items": {
+       "6": "yes:familiar"
+      },
+      "count": []
+     }
+    },
+    {
+     "run": 3,
+     "got": {
+      "items": {
+       "6": "yes:familiar"
+      },
+      "count": []
+     }
+    }
+   ]
+  }
+ },
+ "cases": {
+  "routing_accuracy": {
+   "all": 125,
+   "old": 30,
+   "s11": 64,
+   "s11b": 31
+  },
+  "answer_mapping_v2": {
+   "all": 81,
+   "old": 16,
+   "s11": 43,
+   "s11b": 22
+  }
+ },
+ "seconds": {
+  "routing_accuracy": 724.6,
+  "answer_mapping_v2": 1183.8
+ },
+ "run1_source": "rerecord.py live recording, replayed"
+}

@@ -1,0 +1,35 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 10,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "no to kafka",
+    "what": "",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 12,
+    "kind": "work",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "yes to terraform (company b, small modules)",
+    "what": "small modules",
+    "when": "",
+    "where": "company b"
+   }
+  ],
+  "count": [],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "a7ed9418d2b362f9585d65d9f6c723ca9d9967418904395fc7033960077413ff"
+}

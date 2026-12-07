@@ -43,6 +43,13 @@ Environment="OLLAMA_FLASH_ATTENTION=1"
 Environment="OLLAMA_KV_CACHE_TYPE=q8_0"
 ```
 
+Optional GroundCV settings (environment variables):
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `GROUNDCV_LLM_PARALLEL` | `1` | Chat requests GroundCV sends at once. Reading the CV and the job post, and the matching batches, can then run together. This helps only if Ollama runs with `OLLAMA_NUM_PARALLEL=2` and the machine has spare compute (a GPU or many cores); on a 6-core CPU it was only 4% faster, so the default is 1 |
+| `GROUNDCV_KEEP_ALIVE` | `30m` | How long Ollama keeps the model loaded after a request (sent with each chat request; empty leaves Ollama's own setting). Saves the load time on your next message |
+
 `OLLAMA_HOST` must point to this machine (127.0.0.1); GroundCV refuses any other address.
 
 ## ONNX models

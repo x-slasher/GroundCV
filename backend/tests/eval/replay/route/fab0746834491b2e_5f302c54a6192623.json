@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "correct_fact",
+    "items": [],
+    "option": "",
+    "text": "I joined company A in march 2018 not 2019"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "5f302c54a61926236ff2db27b6a51d04a1c034b9850791ede03ab9e532ef8a15"
+}

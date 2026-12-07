@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "forget",
+    "items": [],
+    "option": "",
+    "text": "everything about me"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "9870bfc4f06bc8cb6abc4aca1c3215c3fa618ce441a7a52d1c9386b396fee7e2"
+}

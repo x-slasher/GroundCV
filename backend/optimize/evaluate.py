@@ -28,7 +28,7 @@ from core.budget import estimate_tokens
 from core.config import Settings, get_settings
 from core.llm import PROMPTS_DIR, LLMClient, load_prompt
 from evals.metrics import REPORTS_DIR, ROOT
-from evals.prompt_evals import EvalResult, load_answers, load_routing, run_set, select
+from evals.prompt_evals import EvalResult, full_answers, full_routing, run_set, select
 from optimize.data import answer_variables, route_variables
 from optimize.render import (
     budget_problems,
@@ -79,16 +79,16 @@ def decide(
 def largest_variables(prompt: str) -> dict[str, str]:
     """The biggest variable set any eval case produces for this prompt (all splits)."""
     if prompt == "route":
-        data = load_routing()
+        data = full_routing()
         sets = [route_variables(c, data.situations) for c in data.cases]
     else:
-        answers = load_answers()
+        answers = full_answers()
         sets = [answer_variables(c, answers.item_sets) for c in answers.cases]
     return max(sets, key=lambda v: sum(len(x) for x in v.values()))
 
 
 def split_messages(prompt: str, split: str) -> list[str]:
-    data = load_routing() if prompt == "route" else load_answers()
+    data = full_routing() if prompt == "route" else full_answers()
     return [c.message for c in select(data.cases, [split])]
 
 

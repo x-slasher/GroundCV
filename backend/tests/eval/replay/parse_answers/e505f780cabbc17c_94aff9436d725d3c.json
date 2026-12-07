@@ -1,0 +1,24 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 7,
+    "kind": "project",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "Next.js only for a side project on my laptop",
+    "what": "",
+    "when": "",
+    "where": "my laptop"
+   }
+  ],
+  "count": [],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "94aff9436d725d3ce758083f25e95fd9a55f54f08adbf58379337d5dee3262bc"
+}

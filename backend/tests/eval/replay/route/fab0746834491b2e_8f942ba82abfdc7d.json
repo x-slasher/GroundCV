@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "question",
+    "items": [],
+    "option": "",
+    "text": "what's missing for me to get a 9?"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "8f942ba82abfdc7d2b0995f1f658dcbb80717a2dcab560d833aabac3b91b7416"
+}

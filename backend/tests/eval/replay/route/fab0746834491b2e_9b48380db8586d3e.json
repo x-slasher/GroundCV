@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "delete_profile",
+    "items": [],
+    "option": "",
+    "text": "erase all of my data"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "9b48380db8586d3ef5068a04c30a08683d9465bd826e90b6ddbdfa3c87699b1a"
+}

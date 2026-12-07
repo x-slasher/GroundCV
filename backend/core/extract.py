@@ -13,6 +13,7 @@ structured field (title, company, dates, degree...) only if it appears in the CV
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import re
 from collections.abc import Sequence
@@ -37,6 +38,9 @@ from core.years import parse_month
 log = logging.getLogger(__name__)
 
 EXTRACT_OUTPUT_TOKENS = 1024
+# Stage 11: bump when a code change alters what extraction returns, so stored results from
+# an older version are not reused (see `extraction_key`).
+EXTRACT_VERSION = 1
 SKILL_ITEM_MAX_WORDS = 5
 SKILL_ITEM_MAX_CHARS = 40
 _SKILL_SEPARATORS = re.compile(r"\s*[,;|•·▪]\s*")
@@ -373,6 +377,29 @@ def _usable(r: Region) -> bool:
     if r.part != MAIN_PART and not r.part.rsplit("/", 1)[-1].startswith("header"):
         return False
     return not (r.is_heading and section_for(r.text))
+
+
+def extraction_key(cv_bytes: bytes, region_map: RegionMap, settings: Settings, today: date) -> str:
+    """What decides an extraction result (Stage 11): the uploaded file's bytes, the regions
+    ingest found in it (facts point at their addresses, so an ingest change must never reuse
+    old facts), the chat model, the `extract_cv` prompt, this module's version, the budget
+    settings (they decide the parts) and the month ("Present" dates, R22). Same key: the
+    stored result is reused."""
+    regions = hashlib.sha256()
+    for item in [*region_map.regions, *region_map.tables]:
+        regions.update(item.model_dump_json().encode("utf-8"))
+        regions.update(b"\n")
+    parts = [
+        hashlib.sha256(cv_bytes).hexdigest(),
+        regions.hexdigest(),
+        settings.model,
+        hashlib.sha256(load_prompt("extract_cv").encode("utf-8")).hexdigest(),
+        str(EXTRACT_VERSION),
+        str(settings.num_ctx),
+        str(settings.chars_per_token),
+        today.strftime("%Y-%m"),
+    ]
+    return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()
 
 
 @tracing.traced("extract")

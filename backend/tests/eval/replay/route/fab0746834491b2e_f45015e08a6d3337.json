@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "approve",
+    "items": [],
+    "option": "",
+    "text": "keep 2 pages"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "f45015e08a6d3337a63d940b5a1321b0ea599efebdd7b03789374909af06811d"
+}

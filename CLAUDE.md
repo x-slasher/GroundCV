@@ -86,6 +86,7 @@ groundcv/
       logging.py         logging setup with content redaction
       naming.py          output file names
       llm.py             Ollama client: chat with JSON schema, embeddings, retries
+      aio.py             run independent model calls at the same time (Stage 11)
       schemas.py         Pydantic models: Fact, FactBank, Requirement, Match, ScoreResult,
                          Answer, ProposedAddition, EditOp, Region
       prompts/           one .md file per prompt

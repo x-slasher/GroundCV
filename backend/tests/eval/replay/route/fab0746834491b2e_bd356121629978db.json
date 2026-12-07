@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "question",
+    "items": [],
+    "option": "",
+    "text": "what's the difference between a CV and a cover letter?"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "bd356121629978dbdb2977d6b862eb23de56b3bff160f04aede47d36ddc69e7a"
+}

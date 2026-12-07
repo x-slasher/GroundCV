@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "choose_option",
+    "items": [],
+    "option": "Backend Engineer",
+    "text": "use the backend engineer role"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "bfbb1812c1a3f8ff4f851cca413bfb69e0b097c1db8241118a6d336cc4112d49"
+}

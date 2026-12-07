@@ -1,0 +1,24 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 7,
+    "kind": "certification",
+    "level": "familiar",
+    "scale": "",
+    "status": "yes",
+    "text": "spark I only played with in a notebook course",
+    "what": "in a notebook course",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "d02241c7d006103ae0bf5048acf2388ad8e3d92fae68c689b862f0c1dd3bbe9b"
+}

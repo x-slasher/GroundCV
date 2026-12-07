@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "answer",
+    "items": [
+     12
+    ],
+    "option": "",
+    "text": "12 yes, used it at company b to set up our test servers"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "a114581b4a99de853c5b6ad510e9d1c7c97c0189b67a4f5b2ed8045ee91af688"
+}

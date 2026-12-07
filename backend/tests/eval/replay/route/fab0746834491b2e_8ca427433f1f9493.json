@@ -1,0 +1,19 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "skip",
+    "items": [
+     11,
+     12
+    ],
+    "option": "",
+    "text": "both"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "8ca427433f1f949345c9f80a7a3cc7b7a64b5f680fd3bab87ef1917d3462d1b9"
+}

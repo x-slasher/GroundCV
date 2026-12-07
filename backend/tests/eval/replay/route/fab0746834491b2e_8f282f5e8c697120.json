@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "question",
+    "items": [
+     3
+    ],
+    "option": "",
+    "text": "what does line 3 mean?"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "8f282f5e8c6971200c837fd5c44e815a310f54569c4576844c0715226c5e0a77"
+}

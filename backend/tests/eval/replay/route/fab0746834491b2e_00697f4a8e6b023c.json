@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "approve",
+    "items": [],
+    "option": "",
+    "text": "two pages is fine"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "00697f4a8e6b023cbd8483fcf636ebc4ec57a26f4f18fcd02ecf6751189e66b4"
+}

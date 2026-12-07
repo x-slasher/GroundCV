@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "new_jd",
+    "items": [],
+    "option": "",
+    "text": "could you make my CV fit a job?"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "df7a68b7206e8bb66a17daa06e08b506de0e6d048100c3ff41bae35cf9296bdd"
+}

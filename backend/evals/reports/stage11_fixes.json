@@ -1,0 +1,76 @@
+{
+ "metrics": {
+  "routing_accuracy": 1.0,
+  "answer_mapping_v2": 0.9943502824858758
+ },
+ "runs": {
+  "routing_accuracy": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "answer_mapping_v2": [
+   0.9830508474576272,
+   1.0,
+   1.0
+  ]
+ },
+ "old_only": {
+  "routing_accuracy": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "answer_mapping_v2": [
+   0.9375,
+   1.0,
+   1.0
+  ]
+ },
+ "new_only": {
+  "routing_accuracy": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "answer_mapping_v2": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "errors": {
+  "routing_accuracy": 0,
+  "answer_mapping_v2": 0
+ },
+ "failed_cases": {
+  "routing_accuracy": {},
+  "answer_mapping_v2": {
+   "a02": [
+    {
+     "items": {
+      "12": "no"
+     },
+     "count": []
+    }
+   ]
+  }
+ },
+ "cases": {
+  "routing_accuracy": {
+   "all": 94,
+   "old": 30,
+   "new": 64
+  },
+  "answer_mapping_v2": {
+   "all": 59,
+   "old": 16,
+   "new": 43
+  }
+ },
+ "seconds": {
+  "routing_accuracy": 572.2,
+  "answer_mapping_v2": 882.6
+ },
+ "run1_source": "rerecord.py live recording, replayed"
+}

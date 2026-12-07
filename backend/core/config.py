@@ -37,6 +37,13 @@ class Settings(BaseSettings):
     llm_timeout_s: float = 300.0
     llm_connect_timeout_s: float = 5.0
     chars_per_token: float = 3.85  # R63: set from tests/stage0/token_refs.json
+    # Stage 11: chat requests one client keeps in flight at once (1 = one after another).
+    # Ollama runs two at once only with OLLAMA_NUM_PARALLEL=2; otherwise it queues them.
+    # Default 1 by the S11-L02 rule: 2 was only 4% faster on the reference CPU, below the 15%
+    # bar (evals/reports/stage11_parallel.json).
+    llm_parallel: int = Field(default=1, ge=1)
+    # Stage 11: Ollama `keep_alive` sent with every chat request; empty sends none
+    keep_alive: str = "30m"
 
     # Matching, editing and verification thresholds
     tau_low: float = 0.35  # fixed in v1 (R65)

@@ -1,0 +1,73 @@
+# Gap-answer eval set, fresh held-out cases (answer_mapping_v2). Synthetic. Drafted by Claude
+# Code 2026-12-06 AFTER the Stage 11 accuracy fixes, in new wording, to measure whether those
+# fixes generalise (they were found on cases_s11.yaml's test split). draft: true until the owner
+# reviews it. Same format and item sets as cases_s11.yaml (copied below). Every case is split
+# `test`. Ids a301, f301, d301, m301 and up.
+# expect: item number -> "status" or "status:level". Without a colon the level is not checked.
+draft: false
+
+item_sets:
+  reference:  # jd_reference (R25), numbered as in R57
+    items:
+      - {number: 9, text: Team leadership, category: soft, status: partial, evidence: "Mentored two junior developers through their first year."}
+      - {number: 10, text: Kafka}
+      - {number: 11, text: Kubernetes in production}
+      - {number: 12, text: Terraform, type: nice}
+    others:
+      - {number: 13, text: BSc in Computer Science, category: education}
+      - {number: 14, text: 5+ years of backend development, category: experience_years}
+  frontend:  # tests/eval/jds/frontend_react.txt
+    items:
+      - {number: 5, text: CSS}
+      - {number: 6, text: End-to-end testing with Playwright or Cypress}
+      - {number: 7, text: Next.js, type: nice}
+      - {number: 8, text: GraphQL, type: nice}
+      - {number: 9, text: Design systems, type: nice, status: partial, evidence: "Built shared button and form components."}
+    others:
+      - {number: 10, text: 3+ years of frontend development, category: experience_years}
+  data:  # tests/eval/jds/data_engineer.txt
+    items:
+      - {number: 4, text: Apache Airflow}
+      - {number: 5, text: dbt}
+      - {number: 6, text: BigQuery or Snowflake, status: partial, evidence: "Loaded data into Postgres for reporting."}
+      - {number: 7, text: Spark, type: nice}
+      - {number: 8, text: Looker, type: nice}
+    others:
+      - {number: 9, text: A degree in a quantitative field such as mathematics or statistics, category: education}
+  marketing:  # synthetic non-tech set (Stage 11)
+    items:
+      - {number: 4, text: Email campaigns in HubSpot}
+      - {number: 5, text: Google Analytics}
+      - {number: 6, text: Paid social advertising}
+      - {number: 7, text: SEO, type: nice}
+      - {number: 8, text: Content strategy, type: nice, category: soft, status: partial, evidence: "Wrote the monthly customer newsletter."}
+    others:
+      - {number: 9, text: 2+ years of marketing experience, category: experience_years}
+
+cases:
+  # --- reference ---
+  - {id: a301, split: test, items: reference, message: "10 nope, 12 nope", expect: {10: "no", 12: "no"}}
+  - {id: a302, split: test, items: reference, message: "Terraform: no. Kafka: yes, at Company A for audit events", expect: {12: "no", 10: "yes"}}
+  - {id: a303, split: test, items: reference, message: "k8s only on my home lab", expect: {11: "yes:used"}}
+  - {id: a304, split: test, items: reference, message: "I ran kubernetes in production at company b for two years", expect: {11: "yes:production"}}
+  - {id: a305, split: test, items: reference, message: "terraform just from an online course", expect: {12: "yes:familiar"}}
+  - {id: a306, split: test, items: reference, message: "no kafka experience at all", expect: {10: "no"}}
+  - {id: a307, split: test, items: reference, message: "9 yes, I led a team of 3 at Company B", expect: {9: "yes:led"}}
+  - {id: a308, split: test, items: reference, message: "count the degree. 12 no", expect: {12: "no"}, count: [13]}
+  # --- frontend ---
+  - {id: f301, split: test, items: frontend, message: "6 nope, 8 nope", expect: {6: "no", 8: "no"}}
+  - {id: f302, split: test, items: frontend, message: "Playwright yes, I set up our e2e tests at Orchid Learning", expect: {6: "yes:used"}}
+  - {id: f303, split: test, items: frontend, message: "Next.js only for a side project on my laptop", expect: {7: "yes:used"}}
+  - {id: f304, split: test, items: frontend, message: "css yes, every day at work. graphql no", expect: {5: "yes", 8: "no"}}
+  # --- data ---
+  - {id: d301, split: test, items: data, message: "airflow no. looker no.", expect: {4: "no", 8: "no"}}
+  - {id: d302, split: test, items: data, message: "spark: only small experiments on my machine", expect: {7: "yes:used"}}
+  - {id: d303, split: test, items: data, message: "dbt in production at Coral Payments, I own the models", expect: {5: "yes:production"}}
+  - {id: d304, split: test, items: data, message: "I'm still learning Airflow", expect: {4: "yes:familiar"}}
+  # --- marketing ---
+  - {id: m301, split: test, items: marketing, message: "4 yes, I run the weekly HubSpot emails at Example Foods. 7 no", expect: {4: "yes", 7: "no"}}
+  - {id: m302, split: test, items: marketing, message: "paid social: no", expect: {6: "no"}}
+  - {id: m303, split: test, items: marketing, message: "Google Analytics yes, I built our traffic reports at work", expect: {5: "yes:used"}}
+  - {id: m304, split: test, items: marketing, message: "SEO I've only read about", expect: {7: "yes:familiar"}}
+  - {id: m305, split: test, items: marketing, message: "skip 6, 7 no", expect: {6: "skip", 7: "no"}}
+  - {id: m306, split: test, items: marketing, message: "count 9, I have 3 years", expect: {}, count: [9]}

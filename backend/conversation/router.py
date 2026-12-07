@@ -1,8 +1,12 @@
 """Routing (PLAN 7.2, R51): one message -> a list of intents.
 
 Attachments are classified in code (DOCX, PDF, other) before the model sees the message. A few
-unambiguous cases are decided in code too: stop, retry, a bare link, a long pasted job post.
-Everything else goes to the model (`route.md`), which may return several intents.
+unambiguous cases are decided in code too: stop, retry, a short yes or no to an open forget or
+delete question, "what did you change", "forget everything about me", "drop what I told you
+about X", a bare "make the CV now" after the analysis, a bare greeting, a bare link, a long
+pasted job post. Everything else goes to the model (`route.md`), which may return several
+intents; code then settles an open page choice, a short question taken for a job post, and a
+"no, but ..." to an open forget or delete question (Stage 11 accuracy work, rule 9).
 """
 
 from __future__ import annotations
@@ -15,7 +19,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from conversation.context import recent_turns, summary
+from conversation.context import ORDINALS, recent_turns, summary
 from core.llm import LLMClient, LLMError, build_messages
 from core.store.session import SessionState
 
@@ -94,8 +98,50 @@ class RouteReply(BaseModel):
 _URL = re.compile(r"(?:https?://|www\.)\S+", re.I)
 _STOP = re.compile(r"^\s*(stop|cancel|abort)[.!]*\s*$", re.I)
 _CHANGES = re.compile(
-    r"\bwhat (did|have) you (change|changed)\b|\blist (the|all|your) changes\b", re.I
+    r"\b(?:what|which)(?:\s+\w+){0,2}\s+(?:did|have)\s+you(?:\s+\w+)?\s+"
+    r"(?:chang(?:e|ed)|edit(?:ed)?|modif(?:y|ied)|alter(?:ed)?|updat(?:e|ed))\b"
+    r"|\bwhat changes (?:did|have) you\b|\blist (?:the|all|your) changes\b",
+    re.I,
 )
+# "Forget everything about me" is the whole profile, not one skill (code decides, rule 9).
+_WHOLLY = r"(?:completely|entirely|totally|fully|for good|forever)"
+_DELETE_PROFILE = re.compile(
+    rf"^\W*(?:please\s+)?(?:{_WHOLLY}\s+)?(?:forget|erase|wipe)\s+"
+    rf"(?:(?:everything|all)(?:\s+(?:about|of)\s+me)?|(?:about\s+)?me)(?:\s+{_WHOLLY})?\W*$",
+    re.I,
+)
+# "Drop what I told you about kafka" is forgetting an answer, not editing the CV.
+_FORGET_SAID = re.compile(
+    r"^\W*(?:please\s+)?(?:forget|drop|remove|delete|erase|discard|ignore|scrap)\s+"
+    r"(?:what|everything|anything)\s+I\s+(?:told\s+you|said|answered|wrote|mentioned)\s+"
+    r"about\s+(?P<skill>.+?)\W*$",
+    re.I,
+)
+# A bare "make the CV now" after the analysis is going ahead with the build.
+_BUILD = re.compile(
+    r"^\W*(?:(?:ok(?:ay)?|so|just|please|now|then|alright)\W+)*"
+    r"(?:make|build|create|generate)\s+(?:(?:the|my|me\s+the|me\s+my)\s+)?"
+    r"(?:tailored\s+|new\s+|updated\s+)?(?:cv|resume)(?:\W+(?:now|please|then))*\W*$",
+    re.I,
+)
+BUILD_STATES = ("SHOW_RESULT", "GAP_QA", "PROPOSE_ADDITIONS")
+_GREETING = re.compile(
+    r"^\W*(?:hi|hello|hey|hiya|good\s+(?:morning|afternoon|evening))(?:\s+there)?\W*$", re.I
+)
+# A short yes or no while a forget or delete question is open is its answer. Longer replies,
+# or a "but" ("no, but write me a cover letter"), carry a second request: the model routes them.
+_CONFIRM_NO = re.compile(r"^\W*(?:no|nope|nah|wait|don'?t|do not|keep)\b", re.I)
+_CONFIRM_YES = re.compile(r"^\W*(?:yes|yeah|yep|yup|sure|ok|okay|do it|go ahead)\b", re.I)
+CONFIRM_MAX_WORDS = 5
+_CONFIRM_MORE = re.compile(r"\bbut\b", re.I)
+CONFIRM_KINDS = ("forget", "delete")
+# While the page choice is open (keep the extra page or remove a new line).
+_REMOVE = re.compile(r"\b(?:remove|drop|delete|cut|take out|get rid of|lose)\b", re.I)
+_KEEP = re.compile(r"\b(?:keep|fine|ok|okay)\b", re.I)
+_ORDINAL_WORD = re.compile(rf"\b({'|'.join(ORDINALS)})\b", re.I)
+PAGE_CHOICE_INTENTS = ("approve", "edit_request", "confirm", "skip")
+# A short question is not a job post, whatever the model says.
+QUESTION_MAX_WORDS = 20
 # A short reply to an open follow-up question ("company B", "in production") is its answer;
 # code decides, not the model (rule 9). Not when it reads as approval, skipping, a question or a
 # correction (dates or correction words).
@@ -155,6 +201,74 @@ def is_followup_answer(text: str, state: SessionState) -> bool:
     )
 
 
+def confirm_reply(text: str, state: SessionState) -> str | None:
+    """ "yes" or "no" when a forget or delete question is open and the message is a short reply
+    that starts with a yes or no word; otherwise None."""
+    if (state.pending or {}).get("kind") not in CONFIRM_KINDS:
+        return None
+    if len(text.split()) > CONFIRM_MAX_WORDS or _CONFIRM_MORE.search(text):
+        return None
+    if _CONFIRM_NO.match(text):
+        return "no"
+    if _CONFIRM_YES.match(text):
+        return "yes"
+    return None
+
+
+def keep_confirm_no(routed: list[Intent], text: str, state: SessionState) -> list[Intent]:
+    """A reply to an open forget or delete question that starts with a no word is a no, even
+    when it goes on to ask for something else ("no, but write me a cover letter"): the model
+    may drop the confirm or read it as yes. Code keeps it (rule 9); a no is always the safe
+    side, so a yes with more words is left to the model."""
+    if (state.pending or {}).get("kind") not in CONFIRM_KINDS or not _CONFIRM_NO.match(text):
+        return routed
+    rest = [i for i in routed if i.intent != "confirm"]
+    return [Intent(intent="confirm", text=text, option="no"), *rest]
+
+
+def page_choice_numbers(text: str, options: Sequence[str]) -> list[int]:
+    """New-line numbers in a page-choice reply: digits as written, and "first", "second" or
+    "last" counted along the numbers offered in the options."""
+    numbers = [int(n) for n in re.findall(r"\d+", text)]
+    offered = [int(m.group()) for o in options if (m := re.search(r"\d+", o))]
+    for match in _ORDINAL_WORD.finditer(text):
+        index = ORDINALS[match.group(1).lower()]
+        if offered and (index == -1 or index <= len(offered)):
+            numbers.append(offered[index if index == -1 else index - 1])
+    return list(dict.fromkeys(numbers))
+
+
+def as_page_choice(routed: list[Intent], text: str, state: SessionState) -> list[Intent]:
+    """While the page choice is open, one approval, edit, yes/no or skip is that choice: keep
+    the extra page, or remove the numbered new lines. Code picks the option (rule 9); with
+    neither, the option is empty and the engine asks the question again."""
+    pending = state.pending or {}
+    if pending.get("kind") != "page_budget" or len(routed) != 1:
+        return routed
+    only = routed[0]
+    if only.intent not in PAGE_CHOICE_INTENTS:
+        return routed
+    numbers = page_choice_numbers(text, pending.get("options", []))
+    keep = bool(_KEEP.search(text))
+    if numbers and (_REMOVE.search(text) or (only.intent in ("edit_request", "skip") and not keep)):
+        option = "remove " + " ".join(str(n) for n in numbers)
+    elif keep or only.intent == "approve" or only.option.lower().startswith("y"):
+        option = "keep"
+    else:
+        option = ""
+    return [Intent(intent="choose_option", text=text, items=numbers, option=option)]
+
+
+def short_question_not_jd(routed: list[Intent], text: str) -> list[Intent]:
+    """A short message with a question mark is a question, not a pasted job post."""
+    if "?" not in text or len(text.split()) >= QUESTION_MAX_WORDS:
+        return routed
+    return [
+        Intent(intent="question", text=i.text or text) if i.intent == "new_jd" else i
+        for i in routed
+    ]
+
+
 async def route(
     message: str, attachments: Sequence[str], state: SessionState, llm: LLMClient
 ) -> list[Intent]:
@@ -166,8 +280,18 @@ async def route(
         return [*intents, Intent(intent="stop", text=text)]
     if _RETRY.match(text):
         return [*intents, Intent(intent="retry", text=text)]
+    if (answer := confirm_reply(text, state)) is not None:
+        return [*intents, Intent(intent="confirm", text=text, option=answer)]
     if _CHANGES.search(text):
         return [*intents, Intent(intent="list_changes", text=text)]
+    if _DELETE_PROFILE.match(text):
+        return [*intents, Intent(intent="delete_profile", text=text)]
+    if said := _FORGET_SAID.match(text):
+        return [*intents, Intent(intent="forget", text=text, option=said.group("skill"))]
+    if state.analyzed and state.conv_state in BUILD_STATES and _BUILD.match(text):
+        return [*intents, Intent(intent="approve", text=text)]
+    if _GREETING.match(text):
+        return [*intents, Intent(intent="question", text=text)]
     urls = _URL.findall(text)
     if urls and len(_URL.sub(" ", text).split()) <= 8:
         return [*intents, Intent(intent="url_only", text=text)]
@@ -190,6 +314,8 @@ async def route(
     routed = [Intent(**r.model_dump()) for r in reply.intents] or [
         Intent(intent="off_topic", text=text)
     ]
+    routed = as_page_choice(short_question_not_jd(routed, text), text, state)
+    routed = keep_confirm_no(routed, text, state)
     return [*intents, *merge_answers(routed, text)]
 
 

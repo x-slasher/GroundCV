@@ -23,6 +23,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from core import tracing
+from core.aio import together
 from core.budget import estimate_messages, estimate_tokens
 from core.config import Settings, get_settings
 from core.keys import skill_key
@@ -247,8 +248,9 @@ async def judge(
 ) -> tuple[dict[str, Match], int]:
     """Ask the model about each (requirement, candidate ids). Returns matches and call count."""
     results: dict[str, Match] = {}
-    calls = 0
-    for batch in _batches(items, bank, settings, batch_max):
+    batches = _batches(items, bank, settings, batch_max)
+
+    async def ask(batch: list[tuple[Requirement, list[str]]]) -> JudgeReply:
         requirements, candidates = _render_batch(batch, bank)
         messages = build_messages(
             "match_judge", {"requirements": requirements, "cv_text": candidates}
@@ -256,8 +258,13 @@ async def judge(
         reply = await llm.chat(
             "match_judge", messages, JudgeReply, 0.1, max_output_tokens=JUDGE_OUTPUT_TOKENS
         )
-        calls += 1
         assert isinstance(reply, JudgeReply)
+        return reply
+
+    # Stage 11: the batches are independent; replies are applied in batch order
+    replies = await together([ask(batch) for batch in batches])
+    calls = len(batches)
+    for batch, reply in zip(batches, replies, strict=True):
         by_id = {item.requirement_id.strip(): item for item in reply.results}
         for requirement, shown in batch:
             results[requirement.id] = validate_judgement(requirement, shown, by_id, bank)

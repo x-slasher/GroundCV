@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "answer",
+    "items": [
+     11
+    ],
+    "option": "",
+    "text": "11 nah"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "35cf219211e31db6ecb56736e94e513e72fdd3f7287ab699ff924eb35b847370"
+}

@@ -6,11 +6,15 @@
    "pages": 1,
    "base_pages": 1,
    "ops": {
+    "summary": 1,
     "skill": 1,
     "answer": 1,
-    "reorder": 15
+    "reorder": 15,
+    "drop": 1
    },
-   "notes": []
+   "notes": [
+    "I removed 1 less relevant bullet(s) to keep your page count."
+   ]
   },
   {
    "pair": "data_analyst/cv_layout_table",
@@ -18,7 +22,6 @@
    "pages": 1,
    "base_pages": 1,
    "ops": {
-    "skill": 1,
     "answer": 1,
     "reorder": 9
    },
@@ -130,6 +133,15 @@
  "review": [
   [
    "backend_python/cv_single_column",
+   "Backend engineer with Python experience, including work on logistics and billing systems. Experience includes building REST APIs with FastAPI and PostgreSQL, and migrating services to Kubernetes.",
+   [
+    "Python",
+    "Built REST APIs with FastAPI and PostgreSQL serving 2.3 million requests a day.",
+    "Migrated the billing service to Kubernetes, cutting deploy time by 60%."
+   ]
+  ],
+  [
+   "backend_python/cv_single_column",
    "Used Kafka for internal tools for the team at Northwind Logistics.",
    [
     "internal tools for the team",
@@ -150,21 +162,11 @@
   ],
   [
    "data_analyst/cv_layout_table",
-   "Used Tableau to create internal tools for the team at Meadow Health.",
+   "Used Tableau or Power BI for internal tools for the team at Meadow Health.",
    [
     "internal tools for the team",
     "Meadow Health",
-    "Tableau",
-    "Software Engineer, Meadow Health, Jan 2020 to Present"
-   ]
-  ],
-  [
-   "data_analyst/cv_layout_table",
-   "Tableau",
-   [
-    "internal tools for the team",
-    "Meadow Health",
-    "Tableau",
+    "Tableau or Power BI",
     "Software Engineer, Meadow Health, Jan 2020 to Present"
    ]
   ],
@@ -190,7 +192,7 @@
   ],
   [
    "devops_platform/cv_textbox_sidebar",
-   "Used Jenkins for internal tools for the team at Lantern Systems.",
+   "Used CI/CD with Jenkins for internal tools for the team.",
    [
     "internal tools for the team",
     "Lantern Systems",
@@ -200,8 +202,9 @@
   ],
   [
    "eng_manager/cv_word_template_sdt",
-   "Frontend Developer focused on building accessible and fast web applications using React and TypeScript. Experience includes rebuilding course players and improving Lighthouse accessibility scores.",
+   "Frontend Developer focused on building fast web applications, utilizing React and TypeScript. Experience includes rebuilding course players and improving accessibility scores.",
    [
+    "Frontend Developer, Orchid Learning, Mar 2021 to Present",
     "Rebuilt the course player in React and TypeScript.",
     "Raised the Lighthouse accessibility score from 62 to 98.",
     "React",
@@ -220,7 +223,7 @@
   ],
   [
    "frontend_react/cv_single_column",
-   "Used React to build internal tools for the team at Northwind Logistics.",
+   "Used React for internal tools for the team.",
    [
     "internal tools for the team",
     "Northwind Logistics",
@@ -240,7 +243,7 @@
   ],
   [
    "fullstack_django/cv_layout_table",
-   "Used JavaScript to build internal tools for the team.",
+   "Used JavaScript for internal tools for the team at Meadow Health.",
    [
     "internal tools for the team",
     "Meadow Health",
@@ -280,7 +283,7 @@
   ],
   [
    "mobile_app/cv_textbox_sidebar",
-   "Used Swift for internal tools for the team.",
+   "Used Swift to build internal tools for the team at Lantern Systems.",
    [
     "internal tools for the team",
     "Lantern Systems",
@@ -300,7 +303,7 @@
   ],
   [
    "sre/cv_word_template_sdt",
-   "Frontend Developer focused on building web applications using React and TypeScript, with experience improving accessibility scores and optimizing bundle size.",
+   "Frontend Developer experienced in React and TypeScript, focused on building web applications. Experience includes rebuilding course players, improving accessibility scores, and optimizing bundle size.",
    [
     "Frontend Developer, Orchid Learning, Mar 2021 to Present",
     "Rebuilt the course player in React and TypeScript.",

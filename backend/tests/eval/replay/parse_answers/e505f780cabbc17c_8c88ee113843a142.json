@@ -1,0 +1,26 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 8,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "content strategy: no",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [],
+  "count_all": false,
+  "unmapped": [
+   "the newsletter was all I did"
+  ]
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "8c88ee113843a142f3ddb027e68281ab23e8322de0ee82e1a264629e7e4542f1"
+}
