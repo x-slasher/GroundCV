@@ -21,6 +21,7 @@ from typing import Any
 
 from core.config import Settings, get_settings
 from core.schemas import Answer, Fact, FactBank, Region, TableInfo
+from core.store.private import private_dir, private_file
 
 log = logging.getLogger(__name__)
 
@@ -54,8 +55,8 @@ class Profile:
     def __init__(self, settings: Settings | None = None, home: Path | None = None) -> None:
         self.settings = settings or get_settings()
         self.home = (home or self.settings.home_dir).expanduser()
-        self.home.mkdir(parents=True, exist_ok=True)
-        self.db_path = self.home / "profile.db"
+        private_dir(self.home)
+        self.db_path = private_file(self.home / "profile.db")
         self.files = self.home / "profile"
         # Used from one event loop, sometimes via worker threads; access is sequential.
         self.conn = sqlite3.connect(self.db_path, check_same_thread=False)

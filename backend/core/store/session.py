@@ -23,6 +23,7 @@ from core.schemas import (
     ResultsView,
     ScoreResult,
 )
+from core.store.private import private_dir
 
 
 class CorrectionRecord(BaseModel):
@@ -78,11 +79,11 @@ class SessionState(BaseModel):
         return self.view is not None
 
     def new_job(self) -> None:
-        """A new JD replaces everything about the previous job (PLAN 3.4)."""
+        """A new JD replaces everything about the previous job (PLAN 3.4), the conversation
+        included: its turns hold the old job post and answers word for word."""
         keep = {
             "session_id": self.session_id,
             "cv_path": self.cv_path,
-            "turns": self.turns,
             "format": self.format,
         }
         fresh = SessionState(**keep)
@@ -123,7 +124,7 @@ class FileSessionStore:
 
     def __init__(self, root: Path) -> None:
         self.root = Path(root)
-        self.root.mkdir(parents=True, exist_ok=True)
+        private_dir(self.root)
 
     def folder(self, session_id: str = "default") -> Path:
         if not session_id.replace("-", "").replace("_", "").isalnum():

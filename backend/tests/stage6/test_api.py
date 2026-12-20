@@ -16,10 +16,12 @@ from core.config import Settings
 from core.match import MatchConfig
 from tests.stage5.helpers import make_engine
 
+LOCAL = "http://127.0.0.1:8080"  # the server answers only to its own address (SEC-1)
+
 
 def _client(tmp_path):
     app = create_app(Settings())
-    client = TestClient(app)
+    client = TestClient(app, base_url=LOCAL)
     client.__enter__()
     state = app.state.groundcv
     scripted = make_engine(tmp_path)  # a FakeLLM wired like the Stage 5 tests
@@ -143,7 +145,7 @@ def test_s6_t11_clients_share_one_session(cv_fixtures, tmp_path) -> None:
     """S6-T11 (R41): two web clients, or the CLI and a web client, get the same active session
     and see the same conversation."""
     client, state = _client(tmp_path)
-    second = TestClient(client.app)
+    second = TestClient(client.app, base_url=LOCAL)
     a = client.post("/api/sessions").json()["session_id"]
     b = second.post("/api/sessions").json()["session_id"]
     assert a == b == "default"

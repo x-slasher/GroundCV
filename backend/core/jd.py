@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import re
 import unicodedata
+from bisect import bisect_left
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Literal
@@ -32,14 +33,15 @@ PARSE_OUTPUT_TOKENS = 1536
 CHECK_OUTPUT_TOKENS = 192
 _KEEP = {"\n", "\t"}
 _INVISIBLE_RANGES = ((0xFE00, 0xFE0F), (0xE0100, 0xE01EF))  # variation selectors
-_HIDDEN_ELEMENT = re.compile(
-    r"<(\w+)[^<>]*(?:display\s*:\s*none|visibility\s*:\s*hidden|\shidden(?:[\s=>]))[^<>]*>"
-    r".*?</\1\s*>",
-    re.I | re.S,
+# Text from a web page can be built to make a pattern slow, so the patterns below never go back
+# over text they have read ("++" and "*+" keep what they matched).
+_OPEN_TAG = re.compile(r"<(\w++)([^<>]*+)>")
+_CLOSE_TAG = re.compile(r"</(\w++)\s*+>")
+_HIDDEN_ATTR = re.compile(
+    r"display\s*+:\s*+none|visibility\s*+:\s*+hidden|\shidden(?=[\s=]|$)", re.I
 )
-_COMMENT = re.compile(r"<!--.*?-->", re.S)
 _TAG = re.compile(r"</?[a-zA-Z][a-zA-Z0-9-]*(?:\s[^<>]*)?/?>")
-_URL = re.compile(r"(?:https?://|www\.)\S+|\b[\w-]+(?:\.[\w-]+)+/\S*", re.I)
+_URL = re.compile(r"(?:https?://|www\.)\S+|(?<![\w-])(?<![\w-]\.)[\w-]++(?:\.[\w-]++)++/\S*", re.I)
 
 
 # ---------------------------------------------------------------------------
@@ -60,12 +62,39 @@ def strip_invisible(text: str) -> str:
     return "".join(ch for ch in text if _visible(ch))
 
 
+def _strip_comments(text: str) -> str:
+    """Remove `<!-- ... -->`. An unclosed comment stays as text."""
+    out, pos = [], 0
+    while (start := text.find("<!--", pos)) >= 0 and (end := text.find("-->", start + 4)) >= 0:
+        out += [text[pos:start], " "]
+        pos = end + 3
+    return "".join(out) + text[pos:]
+
+
+def _strip_hidden(text: str) -> str:
+    """Remove elements hidden by a style or the `hidden` attribute, up to the next closing tag
+    of the same name. An element that is never closed stays."""
+    closing: dict[str, list[tuple[int, int]]] = {}
+    for tag in _CLOSE_TAG.finditer(text):
+        closing.setdefault(tag.group(1).lower(), []).append(tag.span())
+    out, pos = [], 0
+    for tag in _OPEN_TAG.finditer(text):
+        ends = closing.get(tag.group(1).lower())
+        if tag.start() < pos or not ends or not _HIDDEN_ATTR.search(tag.group(2)):
+            continue
+        index = bisect_left(ends, (tag.end(), 0))
+        if index < len(ends):
+            out += [text[pos : tag.start()], " "]
+            pos = ends[index][1]
+    return "".join(out) + text[pos:]
+
+
 def sanitise(text: str) -> str:
     """Remove invisible characters and hidden markup, then collapse whitespace."""
     text = unicodedata.normalize("NFKC", text.replace("\r\n", "\n").replace("\r", "\n"))
     text = strip_invisible(text)
-    text = _HIDDEN_ELEMENT.sub(" ", text)
-    text = _COMMENT.sub(" ", text)
+    text = _strip_hidden(text)
+    text = _strip_comments(text)
     text = _TAG.sub(" ", text)
     lines = [re.sub(r"[ \t]+", " ", line).strip() for line in text.split("\n")]
     text = "\n".join(lines)

@@ -444,6 +444,10 @@ flowchart LR
 contain CV or job text. The developer timing trace (`--trace`) is off by default and also
 records step names, counts and timings only.
 
+Other web pages open in the same browser can send requests to 127.0.0.1, so `api/guard.py`
+answers only when the `Host` header is a local name and the `Origin`, if sent, is the app's own
+address. `core/store/private.py` makes the app folder readable by its owner only.
+
 ## Staying inside the context window
 
 The default `num_ctx` is 4096 tokens, which is small. `core/budget.py` estimates tokens

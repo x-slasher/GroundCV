@@ -21,9 +21,9 @@ from pydantic import BaseModel, Field, ValidationError
 
 from core import tracing
 from core.additions import approve, propose
-from core.aio import both
+from core.aio import both, in_thread
 from core.analyze import analyze, ingest_notes, load_configured_reranker, read_jd
-from core.budget import fits
+from core.budget import ContextTooLarge, estimate_tokens, fits
 from core.config import Settings
 from core.extract import extract_facts, extraction_key
 from core.gaps import (
@@ -250,13 +250,15 @@ class AnalyzeTool(Tool):
     async def run(self, ctx: ToolContext, state: SessionState, data: AnalyzeInput) -> AnalyzeOutput:
         from core.analyze import check_message
 
+        if len(data.jd_text) > ctx.settings.max_message_chars:
+            raise ContextTooLarge(estimate_tokens(data.jd_text), ctx.settings.num_ctx)
         conflicts: list[str] = []
         ctx.cache.store = ctx.profile
         ctx.cache.model = ctx.settings.embed_model
         jd_read: tuple[JDCheck, list[Requirement]] | None = None
         if data.cv_path:
             with tempfile.TemporaryDirectory(prefix="groundcv-cv-") as tmp:
-                result = ingest(Path(data.cv_path), Path(tmp), ctx.settings)
+                result = await in_thread(ingest, Path(data.cv_path), Path(tmp), ctx.settings)
                 # Stage 11: reading the CV and reading the JD run at the same time. Nothing is
                 # saved until both have finished, so a stop or a failure saves nothing.
                 (bank, key, reused), jd_read = await both(

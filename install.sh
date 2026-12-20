@@ -171,6 +171,7 @@ fi
 
 step "App folder and service"
 run mkdir -p "$HOME_DIR"
+run chmod 700 "$HOME_DIR"  # your CV and answers: readable by you only
 SERVICE_DIR="$HOME/.config/systemd/user"
 SERVICE="$SERVICE_DIR/groundcv.service"
 LAUNCHER="$HOME/.local/bin/groundcv-app"

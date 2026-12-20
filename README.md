@@ -151,7 +151,8 @@ There is no telemetry.
 | Logs | Your terminal or service log | IDs, counts and timings only; never CV or job text |
 | Developer timing traces (only with `--trace` or `GROUNDCV_TRACE=1`; off by default) | `~/.groundcv/sessions/<id>/trace.jsonl` | Step names, counts and timings only; deleted with the job |
 
-Your uploaded file is never modified. GroundCV works on a copy.
+Your uploaded file is never modified. GroundCV works on a copy. The `~/.groundcv` folder can be
+opened only by your user account, and the app refuses requests that come from any other web page.
 
 To delete your data, say "delete my profile" in the chat, or remove the folder with
 `rm -rf ~/.groundcv`. `./uninstall.sh` removes the app and asks before deleting your profile.

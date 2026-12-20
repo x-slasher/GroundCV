@@ -9,6 +9,8 @@
 - GET /api/health -> Ollama reachable, models present, LibreOffice present
 - / -> the built web app (frontend/dist)
 
+Requests from any other web page are refused (api/guard.py).
+
 Session files live in the session folder and are deleted with the session (hard rule 6).
 """
 
@@ -31,6 +33,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
+from api.guard import LocalOnly
 from conversation.engine import Engine
 from core.app_context import AppContext, build_app_context
 from core.config import Settings, get_settings
@@ -172,8 +175,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         telemetry=NO_TELEMETRY,
     )
 
+    app.add_middleware(LocalOnly)
+
     def st(request: Request) -> State:
         return request.app.state.groundcv
+
+    def active(session_id: str) -> str:
+        """The one session there is (R41); any other name is refused and creates nothing."""
+        if session_id != ACTIVE_SESSION:
+            raise HTTPException(status_code=404, detail="Unknown session.")
+        return session_id
 
     @app.post("/api/sessions")
     async def open_session(request: Request) -> dict[str, str]:
@@ -182,11 +193,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/api/sessions/{session_id}/stop")
     async def stop(session_id: str, request: Request) -> dict[str, bool]:
-        return {"stopped": st(request).engine.stop(session_id)}
+        return {"stopped": st(request).engine.stop(active(session_id))}
 
     @app.post("/api/sessions/{session_id}/files")
     async def upload(session_id: str, request: Request) -> dict[str, str]:
         state = st(request)
+        active(session_id)
         limit = state.settings.max_upload_mb * 1024 * 1024
         declared = request.headers.get("content-length")
         if declared and declared.isdigit() and int(declared) > limit + CHUNK:
@@ -216,6 +228,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/api/sessions/{session_id}/messages")
     async def message(session_id: str, body: MessageIn, request: Request) -> EventSourceResponse:
         state = st(request)
+        active(session_id)
         attachments = [str(state.lookup(session_id, body.file_id))] if body.file_id else []
 
         async def events() -> AsyncIterator[dict[str, str]]:
@@ -233,7 +246,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/api/files/{file_id}")
     async def download(file_id: str, session: str, request: Request) -> FileResponse:
-        path = st(request).lookup(session, file_id)
+        path = st(request).lookup(active(session), file_id)
         return FileResponse(path, filename=path.name)
 
     @app.get("/api/health")

@@ -58,6 +58,8 @@ class Settings(BaseSettings):
     session_ttl_hours: int = 24
     max_upload_mb: int = 10
     max_unzipped_mb: int = 50
+    # One message or job post. A long job post is about 10,000 characters.
+    max_message_chars: int = 50_000
     soffice_timeout_s: int = 60
 
     # Web server (Stage 6): this machine only (hard rule 5)

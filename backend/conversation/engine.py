@@ -187,6 +187,10 @@ class Engine:
         self, session_id: str, message: str, attachments: list[str], emit: Emit
     ) -> None:
         state = self._load(session_id)
+        if len(message) > self.ctx.settings.max_message_chars:  # not stored, not read
+            self._reply(emit, state, TOO_LONG_REPLY)
+            self._save(state)
+            return
         add_turn(state, "user", message)
         try:
             with tracing.span("route") as span:
@@ -282,6 +286,7 @@ class Engine:
         state.interrupted = {"step": "analyze", "jd": jd}
         self._move(state, State.ANALYZING)
         emit(Event(type="progress", text="Reading your CV and the job post..."))
+        current = [t for t in state.turns if t["role"] == "user"][-1:]
         try:
             out = await self._tool(state, "analyze", {"jd_text": jd, "cv_path": state.new_cv})
         except PreconditionFailed as exc:
@@ -292,6 +297,8 @@ class Engine:
                 self._reply(emit, state, rules.NEED_CV_REPLY)
                 return
             raise
+        # The new job removed the earlier turns; the message that brought it stays.
+        state.turns = state.turns or current
         if not out.ok:
             self._move(state, State.WAIT_INPUT)
             state.interrupted = None

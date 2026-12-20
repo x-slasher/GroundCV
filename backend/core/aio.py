@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Sequence
+import contextlib
+from collections.abc import Awaitable, Callable, Sequence
 from typing import Any
 
 
@@ -40,3 +41,22 @@ async def both[A, B](first: Awaitable[A], second: Awaitable[B]) -> tuple[A, B]:
     """`together` for two awaitables of different types."""
     a, b = await together([first, second])
     return a, b
+
+
+async def in_thread[**P, R](func: Callable[P, R], *args: P.args, **kwargs: P.kwargs) -> R:
+    """Run blocking work in a worker thread, so the server keeps answering meanwhile.
+
+    A thread cannot be interrupted. When the caller is cancelled (the Stop button), this waits
+    for the thread to end before passing the cancellation on, so the thread never writes into
+    a temporary folder that the caller has already removed.
+    """
+    work = asyncio.ensure_future(asyncio.to_thread(func, *args, **kwargs))
+    try:
+        return await asyncio.shield(work)
+    except asyncio.CancelledError:
+        while not work.done():
+            with contextlib.suppress(asyncio.CancelledError):
+                await asyncio.wait([work])
+        if not work.cancelled():
+            work.exception()  # seen here: the result of a stopped step is dropped
+        raise

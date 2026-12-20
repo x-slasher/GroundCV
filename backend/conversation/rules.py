@@ -40,14 +40,20 @@ TRACKED_NO = (
     "OK, I won't accept the tracked changes, so I'll leave your file as it is. The score and "
     "gaps still apply, and I can write a cover letter or an email."
 )
-_TRACKED_REFUSE = re.compile(
-    r"\b(don'?t|do not|no)\b.*\b(accept|keep)\b.*\btracked changes\b", re.I
-)
+_REFUSAL = re.compile(r"\b(don'?t|do not|no)\b", re.I)
+_ACCEPT = re.compile(r"\b(accept|keep)\b", re.I)
+_TRACKED = re.compile(r"\btracked changes\b", re.I)
 _TITLE = re.compile(r"\b(job )?title\b", re.I)
 
 
 def refuses_tracked_changes(text: str) -> bool:
-    return bool(_TRACKED_REFUSE.search(text))
+    """True for "don't accept the tracked changes": the three parts in this order on one line.
+    Checked part by part, so the time stays proportional to the length of a long message."""
+    for line in text.split("\n"):
+        refusal, tracked = _REFUSAL.search(line), list(_TRACKED.finditer(line))
+        if refusal and tracked and _ACCEPT.search(line, refusal.end(), tracked[-1].start()):
+            return True
+    return False
 
 
 def is_title_change(text: str) -> bool:
