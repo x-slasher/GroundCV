@@ -1,8 +1,9 @@
 """Fit score (PLAN 5.1): S = 10 * sum(w_i * c_i) / sum(w_i).
 
 w = 2 for must, 1 for nice; c = 1 matched, 0.5 partial, 0 missing. Skill and soft
-requirements always count. Other requirements (years, degree, location, language) count only
-when the user said so, per item (R53). Rounded to one decimal, half up (R47).
+requirements always count, except personal qualities, which a CV cannot show and which never
+count (Stage 13, core/qualities.py). Other requirements (years, degree, location, language)
+count only when the user said so, per item (R53). Rounded to one decimal, half up (R47).
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pydantic import BaseModel
 
 from core.llm import LLMClient, LLMError, build_messages
+from core.qualities import is_quality
 from core.schemas import Match, Requirement, ScoreResult
 
 log = logging.getLogger(__name__)
@@ -39,11 +41,11 @@ def is_counted(
     count_other: Mapping[str, bool] | None = None,
     count_ids: Collection[str] | None = None,
 ) -> bool:
-    """Skill and soft items always count. Other items count when their id is in `count_ids`
-    or their category is switched on in `count_other` (keys: years, degree, location,
-    language, or `all`)."""
+    """Skill and soft items always count; personal qualities never do. Other items count when
+    their id is in `count_ids` or their category is switched on in `count_other` (keys: years,
+    degree, location, language, or `all`)."""
     if not is_other(requirement):
-        return True
+        return not is_quality(requirement)
     if count_ids is not None and requirement.id in count_ids:
         return True
     settings = count_other or {}

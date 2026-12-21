@@ -6,6 +6,9 @@
 - POST /api/sessions/{id}/files (multipart) -> file id; the size limit is enforced while the
   body streams in, before it is stored
 - GET /api/files/{file_id}?session=id -> download, only from that session's own files
+- GET /api/my-data -> everything stored about the user (Stage 12)
+- POST /api/my-data/forget {key}, POST /api/my-data/delete {confirm} -> forget one answer or
+  delete everything, through the same tools and lock as the chat
 - GET /api/health -> Ollama reachable, models present, LibreOffice present
 - / -> the built web app (frontend/dist)
 
@@ -27,18 +30,19 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sse_starlette.sse import EventSourceResponse
 
 from api.guard import LocalOnly
-from conversation.engine import Engine
+from conversation.engine import BUSY_REPLY, Engine
 from core.app_context import AppContext, build_app_context
 from core.config import Settings, get_settings
 from core.logging import setup_logging
 from core.models.loader import is_installed, load_registry
+from core.my_data import MyData, my_data
 from core.store.cleanup import cleanup_loop
 from core.store.profile import Profile
 from core.store.session import FileSessionStore
@@ -55,6 +59,14 @@ CHUNK = 64 * 1024
 class MessageIn(BaseModel):
     text: str = ""
     file_id: str | None = None
+
+
+class ForgetIn(BaseModel):
+    key: str
+
+
+class DeleteIn(BaseModel):
+    confirm: bool = False
 
 
 class State:
@@ -248,6 +260,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def download(file_id: str, session: str, request: Request) -> FileResponse:
         path = st(request).lookup(active(session), file_id)
         return FileResponse(path, filename=path.name)
+
+    async def change_data(request: Request, tool: str, payload: dict[str, Any]) -> Any:
+        result = await st(request).engine.run_tool(ACTIVE_SESSION, tool, payload)
+        if result is None:
+            raise HTTPException(status_code=409, detail=BUSY_REPLY)
+        return result
+
+    @app.get("/api/my-data")
+    async def view_data(request: Request, response: Response) -> MyData:
+        response.headers["Cache-Control"] = "no-store"  # the browser keeps no copy
+        return my_data(st(request).profile)
+
+    @app.post("/api/my-data/forget")
+    async def forget(body: ForgetIn, request: Request) -> dict[str, bool]:
+        result = await change_data(request, "forget", {"skill": body.key})
+        if not result.forgotten:
+            raise HTTPException(status_code=404, detail="There is nothing stored about that.")
+        return {"forgotten": True}
+
+    @app.post("/api/my-data/delete")
+    async def delete_everything(body: DeleteIn, request: Request) -> dict[str, bool]:
+        result = await change_data(request, "delete_profile", {"confirm": body.confirm})
+        if not result.deleted:
+            raise HTTPException(status_code=400, detail=result.message)
+        return {"deleted": True}
 
     @app.get("/api/health")
     async def health(request: Request) -> dict[str, Any]:

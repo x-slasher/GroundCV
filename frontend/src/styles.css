@@ -84,6 +84,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--text); }
 h1, h2, h3, p { margin: 0; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
@@ -188,6 +189,23 @@ button.stop { background: var(--missing); border-color: var(--missing); color: v
 .download:hover { background: var(--panel-2); }
 .download-type { background: var(--accent); color: var(--on-accent); border-radius: 4px; padding: 0 6px; font-size: 0.75rem; }
 .copy { margin-top: 10px; }
+
+/* My data */
+.my-data { flex: 1; padding-bottom: 24px; overflow-wrap: anywhere; }
+.my-data-head { display: flex; align-items: center; justify-content: space-between; gap: var(--gap); }
+.my-data h2 { font-size: 1.25rem; }
+.my-data .hint { color: var(--muted); margin: 4px 0 8px; }
+.my-data h4 { display: inline; font-size: 0.95rem; margin: 0; }
+.my-data details { margin-top: 8px; }
+.my-data ul:not(.data-answers) { margin: 0; padding-left: 24px; }
+.data-answers { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.data-answers .card { margin: 0; }
+.data-answers .actions { margin-top: 8px; }
+.data-status { margin-left: 8px; font-size: 0.8rem; color: var(--muted); border: 1px solid var(--control-border); border-radius: 999px; padding: 0 8px; }
+.data-done, .data-problem { border-radius: var(--radius-sm); padding: 10px 14px; margin: 12px 0; }
+.data-done { background: var(--accent-soft); }
+.data-problem { background: var(--alert-bg); color: var(--alert-text); border: 1px solid var(--alert-border); }
+.data-problem button { margin-top: 8px; }
 
 /* Quick replies and composer */
 .quick-replies { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }

@@ -16,7 +16,7 @@ import fcntl
 import logging
 import re
 import shutil
-from collections.abc import AsyncIterator, Callable, Sequence
+from collections.abc import AsyncIterator, Callable, Iterator, Sequence
 from pathlib import Path
 from typing import IO, Any, Literal
 
@@ -93,27 +93,44 @@ class Engine:
     async def handle(
         self, session_id: str, message: str, attachments: Sequence[str] = ()
     ) -> AsyncIterator[Event]:
-        lock = self._lock(session_id)
-        if session_id in self._busy or lock is None:
-            yield Event(type="reply", text=BUSY_REPLY, kind="busy")
+        with self._exclusive(session_id) as free:
+            if not free:
+                yield Event(type="reply", text=BUSY_REPLY, kind="busy")
+                return
+            queue: asyncio.Queue[Event | None] = asyncio.Queue()
+            try:
+                task = asyncio.create_task(
+                    self._turn(session_id, message, list(attachments), queue.put_nowait)
+                )
+                self._running[session_id] = task
+                task.add_done_callback(lambda _: queue.put_nowait(None))
+                while True:
+                    event = await queue.get()
+                    if event is None:
+                        break
+                    yield event
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
+            finally:
+                self._running.pop(session_id, None)
+
+    async def run_tool(self, session_id: str, name: str, payload: dict | None = None) -> Any:
+        """Run one tool outside a chat message (the "My data" screen), under the same lock.
+        None when a step is running."""
+        with self._exclusive(session_id) as free:
+            return await call_tool(name, self.ctx, payload, session_id) if free else None
+
+    @contextlib.contextmanager
+    def _exclusive(self, session_id: str) -> Iterator[bool]:
+        """Hold the session for one step. False when another step has it."""
+        lock = None if session_id in self._busy else self._lock(session_id)
+        if lock is None:
+            yield False
             return
         self._busy.add(session_id)
-        queue: asyncio.Queue[Event | None] = asyncio.Queue()
         try:
-            task = asyncio.create_task(
-                self._turn(session_id, message, list(attachments), queue.put_nowait)
-            )
-            self._running[session_id] = task
-            task.add_done_callback(lambda _: queue.put_nowait(None))
-            while True:
-                event = await queue.get()
-                if event is None:
-                    break
-                yield event
-            with contextlib.suppress(asyncio.CancelledError):
-                await task
+            yield True
         finally:
-            self._running.pop(session_id, None)
             self._busy.discard(session_id)
             fcntl.flock(lock, fcntl.LOCK_UN)
             lock.close()
@@ -316,6 +333,8 @@ class Engine:
         view = out.view.model_dump(mode="json") if out.view else None
         emit(Event(type="reply", text=out.text, kind="results", data=view))
         confirm = [q for q in out.questions if "Does that cover" in q]
+        if len(confirm) > rules.MAX_CONFIRM:
+            confirm = [rules.partial_items([int(q.split(".", 1)[0]) for q in confirm])]
         extra = out.not_in_profile + confirm + out.conflicts
         if out.analysis_only:
             state.analysis_only = True

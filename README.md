@@ -37,7 +37,7 @@ GroundCV solves each of these:
 ## What it does
 
 - **Fit score out of 10**, with a list of matched, partial and missing requirements and a
-  one-line reason.
+  one-line reason. Personal qualities such as "passion" are listed but never lower your score.
 - **Plain gap questions.** Answer several at once, in your own words: "10 yes, at Company B for
   order events. 12 no".
 - **Lines for your approval.** Every proposed line is shown with its number and where it goes.
@@ -47,7 +47,7 @@ GroundCV solves each of these:
 - **Changes after delivery** in plain words: "make the Kafka line shorter", "keep it to one
   page".
 - **It remembers your answers.** If the next job asks for the same skill, it does not ask again.
-  You can view or delete what it knows at any time.
+  The **My data** screen shows what it knows, and you can forget one answer or delete it all.
 
 ## How it works
 
@@ -100,7 +100,9 @@ To update, run `git pull` and then `./install.sh` again.
 5. Download the tailored CV. Ask for a cover letter or an email if you want one.
 
 On a 6-core laptop CPU, the first analysis of a sample CV takes about 40 seconds. A full
-session, from upload to download, takes about 2 minutes plus your reading time.
+session, from upload to download, takes about 2 minutes plus your reading time. A job post that
+describes skills ("understanding of concurrency") instead of naming tools takes longer: about 30
+seconds more for every eight such items.
 
 GroundCV also works from a terminal. In the `backend/` folder, run `uv run groundcv chat` for
 the chat, or `uv run groundcv analyze CV.docx JD.txt` for a quick score.
@@ -154,8 +156,10 @@ There is no telemetry.
 Your uploaded file is never modified. GroundCV works on a copy. The `~/.groundcv` folder can be
 opened only by your user account, and the app refuses requests that come from any other web page.
 
-To delete your data, say "delete my profile" in the chat, or remove the folder with
-`rm -rf ~/.groundcv`. `./uninstall.sh` removes the app and asks before deleting your profile.
+To see or delete your data, open **My data** at the top of the page: it lists your answers and
+everything read from your CV, with a Forget button for each answer and a Delete everything
+button. You can also say "what do you know about me?", "forget Kafka" or "delete my profile" in
+the chat, or remove the folder with `rm -rf ~/.groundcv`. `./uninstall.sh` removes the app and asks before deleting your profile.
 
 ## Limitations (v1)
 
@@ -205,7 +209,7 @@ uv run pytest -m "not live and not needs_lo"   # fast tests: no Ollama, no Libre
 uv run pytest -m needs_lo                      # rendering tests: need LibreOffice
 uv run pytest -m live --live                   # end-to-end tests: need Ollama and the models
 uv run ruff check . && uv run ruff format --check .
-scripts/gate.sh 11                             # lint + every test from every stage
+scripts/gate.sh 13                             # lint + every test from every stage
 cd ../frontend && npm test && npm run build
 ```
 

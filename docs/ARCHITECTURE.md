@@ -149,7 +149,7 @@ calls the tools directly, which is safe because the rules live inside the tools.
 | `backend/api/` | FastAPI app. It also serves the built web app from `frontend/dist/` |
 | `backend/mcp_server/` | The optional MCP server |
 | `backend/evals/` | Metrics, eval runners, `baseline.json` and `accept.py` |
-| `backend/tests/` | Tests per stage (`stage0/` to `stage11/`), synthetic fixtures, eval sets and recorded model replies |
+| `backend/tests/` | Tests per stage (`stage0/` to `stage13/`), synthetic fixtures, eval sets and recorded model replies |
 | `backend/scripts/` | `gate.sh`, benchmarks, model downloads, licence check |
 | `backend/optimize/`, `backend/training/` | Developer experiments: prompt tuning with DSPy and helper-model fine-tuning |
 | `frontend/` | The web app |
@@ -237,12 +237,13 @@ flowchart TD
 
     subgraph match["Matching, cheapest first"]
         direction TB
-        m1["1. Skill: exact or synonym match"] --> m2["2. Years: computed from role dates"]
+        m1["1. Skill: exact or synonym match,<br/>or a member of the kind asked for"] --> m2["2. Years: computed from role dates"]
         m2 --> m3["3. Others: BM25 + embeddings,<br/>fused with RRF, top 10 reranked"]
         m3 --> m4{"Reranker score"}
         m4 -- "high" --> matched["matched"]
-        m4 -- "low" --> missing["missing"]
-        m4 -- "in between" --> judge["model judges<br/>(batches of 8)"]
+        m4 -- "low, names a tool" --> missing["missing"]
+        m4 -- "low, describes a skill" --> judge["model judges<br/>(batches of 8)"]
+        m4 -- "in between" --> judge
     end
 
     match --> score["Score in code<br/>S = 10 x sum(w x c) / sum(w)"]
@@ -251,8 +252,22 @@ flowchart TD
 
 The score formula is simple on purpose: `w` is 2 for a must-have and 1 for a nice-to-have, and
 `c` is 1 for matched, 0.5 for partial and 0 for missing. Years, degree, location and language
-count only if the user says so for that item. A user can always see why the score is what it
-is.
+count only if the user says so for that item. Personal qualities ("passion", "attention to
+detail") are listed but never scored or asked about, because a CV cannot show them
+(`core/qualities.py`). A user can always see why the score is what it is.
+
+Some job posts describe skills instead of naming tools. Two steps keep those fair. A kind of
+tool is met by any member the CV names: PostgreSQL is a relational database
+(`core/skill_kinds.yaml`). And the reranker, which compares wording, cannot call a described
+skill missing on its own: the model judges it, and must quote a CV line. For broad areas such as
+concurrency or networking, CV lines with a sign of the area ("Celery", "Nginx") are shown to the
+model first (`core/skill_signs.yaml`). Signs only choose what it sees, and one indirect line is
+never more than a partial match.
+
+After the model has read the job post, code traces every requirement back to its line
+(`core/jd_lines.py`): "A, B, or C" that was split becomes one requirement again, and a line of a
+requirements section that led to nothing is added in the post's own words. Tools that only the
+duties mention count as nice to have, and "tools such as A, B and C" is one requirement.
 
 ## Gap questions and answers
 
@@ -447,6 +462,10 @@ records step names, counts and timings only.
 Other web pages open in the same browser can send requests to 127.0.0.1, so `api/guard.py`
 answers only when the `Host` header is a local name and the `Origin`, if sent, is the app's own
 address. `core/store/private.py` makes the app folder readable by its owner only.
+
+The "My data" screen reads the profile through `core/my_data.py` (`GET /api/my-data`). Its Forget
+and Delete everything buttons run the same `forget` and `delete_profile` tools as the chat, under
+the same lock as a chat message (`Engine.run_tool`), so they are refused while a step is running.
 
 ## Staying inside the context window
 

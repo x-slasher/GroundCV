@@ -20,10 +20,12 @@ from pydantic import BaseModel
 from core import tracing
 from core.budget import chunk, estimate_messages, estimate_tokens
 from core.config import Settings, get_settings
+from core.jd_lines import settle
 from core.keys import requirement_key
 from core.llm import LLMClient, build_messages, load_prompt
 from core.retrieval.dense import EmbeddingCache, cosine
 from core.schemas import Category, Requirement, RequirementType
+from core.skill_kinds import core_words
 
 log = logging.getLogger(__name__)
 
@@ -341,6 +343,18 @@ def _chunks(text: str, prompt: str, output_tokens: int, settings: Settings) -> l
     return ["\n".join(group) for group in chunk(paragraphs, room, settings.chars_per_token)]
 
 
+_SYSTEM = re.compile(r"\bsystems?\b", re.I)
+
+
+def _same_words(a: Requirement, b: Requirement) -> bool:
+    if not {a.category, b.category} <= {"skill", "soft"}:
+        return False
+    if bool(_SYSTEM.search(a.text)) != bool(_SYSTEM.search(b.text)):
+        return False  # "Design systems" is not "Design"
+    words = core_words(a.text)
+    return bool(words) and words == core_words(b.text)
+
+
 async def merge_requirements(
     found: Sequence[ParsedRequirement],
     *,
@@ -349,7 +363,8 @@ async def merge_requirements(
     use_cosine: bool = False,
 ) -> list[Requirement]:
     """Drop duplicates: same requirement key, or (with `use_cosine`) embedding cosine at least
-    0.92 within the same category (R49). Must beats nice. Ids are assigned in order."""
+    0.92 within the same category (R49), or the same meaningful words ("problem-solving" and
+    "strong problem-solving abilities", Stage 13). Must beats nice. Ids are assigned in order."""
     kept: list[Requirement] = []
     vectors: list[list[float]] = []
     texts = [" ".join(r.text.split()) for r in found]
@@ -365,7 +380,7 @@ async def merge_requirements(
         vector = vectors[index] if vectors else None
         duplicate = None
         for k_index, existing in enumerate(kept):
-            if existing.key == candidate.key:
+            if existing.key == candidate.key or _same_words(existing, candidate):
                 duplicate = existing
                 break
             other = kept_vectors[k_index]
@@ -408,6 +423,7 @@ async def parse(
         assert isinstance(reply, JDReply)
         found += reply.requirements
     requirements = await merge_requirements(found, llm=llm, cache=cache, use_cosine=len(parts) > 1)
+    requirements = settle(requirements, clean)
     log.info("jd parsed parts=%d found=%d kept=%d", len(parts), len(found), len(requirements))
     return requirements
 

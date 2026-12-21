@@ -1,0 +1,46 @@
+# Kinds of skill (Stage 13): a requirement that asks for the kind is met by any member the CV
+# names ("relational databases" by PostgreSQL). Used only when the requirement asks for
+# nothing more than the kind (core/skill_kinds.py). A member never stands for another member,
+# and nothing here is ever written into a CV.
+#
+# Members use the canonical names of core/synonyms.yaml where they have one.
+
+relational databases:
+  phrases: [relational databases, relational database management systems, rdbms, sql databases]
+  members: &relational [postgresql, mysql, mariadb, sql server, oracle database, sqlite]
+nosql databases:
+  phrases: [nosql databases, nosql, non-relational databases, document databases]
+  members: &nosql [mongodb, cassandra, dynamodb, redis, neo4j]
+databases:
+  phrases: [databases, database management systems]
+  members: [*relational, *nosql]
+automated testing:
+  phrases: [automated testing, automated tests, test automation, testing frameworks, writing automated tests]
+  members: [unit testing, integration testing, end-to-end testing, test-driven development, pytest, jest, playwright, cypress, selenium, phpunit, junit, vitest, rspec]
+version control:
+  phrases: [version control, source control, version control tools]
+  members: [git, github, gitlab, bitbucket, subversion, mercurial]
+ci/cd:
+  phrases: [ci/cd, ci/cd tools, continuous integration, continuous integration tools, build pipelines]
+  members: [github actions, gitlab ci, jenkins, circleci, argo cd]
+cloud platforms:
+  phrases: [cloud platforms, cloud providers, cloud services, public cloud, cloud computing]
+  members: [aws, azure, gcp]
+container orchestration:
+  phrases: [container orchestration]
+  members: [kubernetes, docker swarm, nomad, openshift]
+containers:
+  phrases: [containers, container technologies, container tools]
+  members: [docker, podman, kubernetes]
+infrastructure as code:
+  phrases: [infrastructure as code, infrastructure as code tools]
+  members: [terraform, cloudformation, pulumi, ansible]
+message queues:
+  phrases: [message queues, message brokers, messaging systems]
+  members: [apache kafka, rabbitmq, activemq, amazon sqs]
+frontend frameworks:
+  phrases: [frontend frameworks, front-end frameworks, javascript frameworks, modern javascript frameworks]
+  members: [react, vue.js, angular, svelte, next.js, nuxt.js]
+backend frameworks:
+  phrases: [backend frameworks, back-end frameworks, web frameworks]
+  members: [django, django rest framework, flask, fastapi, spring boot, laravel, express, nestjs, ruby on rails, asp.net]

@@ -1,0 +1,602 @@
+{
+ "config": "configured",
+ "metrics": {
+  "label_agreement": 0.9137931034482759,
+  "label_agreement/cv_single_column": 0.9333333333333333,
+  "label_agreement/cv_textbox_sidebar": 0.8928571428571429,
+  "recall_at_5": 0.9130434782608695,
+  "schema_errors": 0.0,
+  "judge_calls": 6.0,
+  "median_seconds_per_jd": 0.519159171499723
+ },
+ "pairs": [
+  {
+   "jd": "backend_described",
+   "cv": "cv_single_column",
+   "agreed": 11,
+   "total": 11,
+   "judge_calls": 1,
+   "seconds": 0.63,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "5+ years of software development or equivalent experience",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "5+ years of software development or equivalent experience",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "Designing database schemas",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Designing database schemas",
+     "method": "rerank",
+     "recall_hit": true,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "Building web APIs",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Building web APIs",
+     "method": "judge",
+     "recall_hit": true,
+     "requirement_id": "R3"
+    },
+    {
+     "phrase": "Improving application performance",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Improving application performance",
+     "method": "judge",
+     "recall_hit": false,
+     "requirement_id": "R4"
+    },
+    {
+     "phrase": "Systems that handle high traffic",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Systems that handle high traffic",
+     "method": "judge",
+     "recall_hit": true,
+     "requirement_id": "R5"
+    },
+    {
+     "phrase": "Data pipelines",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Data pipelines",
+     "method": "judge",
+     "recall_hit": true,
+     "requirement_id": "R6"
+    },
+    {
+     "phrase": "Web accessibility",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Web accessibility",
+     "method": "synonym",
+     "recall_hit": true,
+     "requirement_id": "R9"
+    },
+    {
+     "phrase": "Customer support",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Customer support",
+     "method": "judge",
+     "recall_hit": true,
+     "requirement_id": "R10"
+    },
+    {
+     "phrase": "NoSQL databases",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "NoSQL databases",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R11"
+    },
+    {
+     "phrase": "Machine learning",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Machine learning",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R12"
+    },
+    {
+     "phrase": "Leading a team of engineers",
+     "expected": "partial",
+     "got": "partial",
+     "requirement": "Leading a team of engineers",
+     "method": "judge",
+     "recall_hit": true,
+     "requirement_id": "R13"
+    }
+   ]
+  },
+  {
+   "jd": "backend_described",
+   "cv": "cv_textbox_sidebar",
+   "agreed": 8,
+   "total": 9,
+   "judge_calls": 1,
+   "seconds": 0.45,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "5+ years of software development or equivalent experience",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "5+ years of software development or equivalent experience",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "Designing database schemas",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Designing database schemas",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "Building web APIs",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Building web APIs",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R3"
+    },
+    {
+     "phrase": "Data pipelines",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Data pipelines",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R6"
+    },
+    {
+     "phrase": "Web accessibility",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Web accessibility",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R9"
+    },
+    {
+     "phrase": "Customer support",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Customer support",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R10"
+    },
+    {
+     "phrase": "NoSQL databases",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "NoSQL databases",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R11"
+    },
+    {
+     "phrase": "Machine learning",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Machine learning",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R12"
+    },
+    {
+     "phrase": "Leading a team of engineers",
+     "expected": "missing",
+     "got": "partial",
+     "requirement": "Leading a team of engineers",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R13"
+    }
+   ]
+  },
+  {
+   "jd": "fundamentals_engineer",
+   "cv": "cv_single_column",
+   "agreed": 8,
+   "total": 10,
+   "judge_calls": 1,
+   "seconds": 0.61,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "Good grasp of data structures and algorithms",
+     "expected": "missing",
+     "got": "partial",
+     "requirement": "Good grasp of data structures and algorithms",
+     "method": "degree",
+     "recall_hit": null,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "3\u20135+ years of hands-on experience in software engineering or a similar developer role",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "3\u20135+ years of hands-on experience in software engineering or a similar developer role",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "Solid knowledge of object-oriented programming",
+     "expected": "missing",
+     "got": "partial",
+     "requirement": "Solid knowledge of object-oriented programming",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R3"
+    },
+    {
+     "phrase": "Understanding of concurrency and asynchronous processing",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Understanding of concurrency and asynchronous processing",
+     "method": "judge",
+     "recall_hit": true,
+     "requirement_id": "R4"
+    },
+    {
+     "phrase": "Working knowledge of relational databases",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Working knowledge of relational databases",
+     "method": "kind",
+     "recall_hit": true,
+     "requirement_id": "R5"
+    },
+    {
+     "phrase": "Ability to write and follow technical documentation",
+     "expected": "partial",
+     "got": "partial",
+     "requirement": "Ability to write and follow technical documentation",
+     "method": "judge",
+     "recall_hit": false,
+     "requirement_id": "R6"
+    },
+    {
+     "phrase": "Version control systems",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Version control systems",
+     "method": "kind",
+     "recall_hit": true,
+     "requirement_id": "R11"
+    },
+    {
+     "phrase": "Automated testing",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Automated testing",
+     "method": "kind",
+     "recall_hit": true,
+     "requirement_id": "R12"
+    },
+    {
+     "phrase": "Open-source contributions",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Open-source contributions",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R13"
+    },
+    {
+     "phrase": "Experience learning new programming languages or technologies on your own",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Experience learning new programming languages or technologies on your own",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R14"
+    }
+   ]
+  },
+  {
+   "jd": "fundamentals_engineer",
+   "cv": "cv_textbox_sidebar",
+   "agreed": 6,
+   "total": 8,
+   "judge_calls": 1,
+   "seconds": 0.55,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "Good grasp of data structures and algorithms",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Good grasp of data structures and algorithms",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "3\u20135+ years of hands-on experience in software engineering or a similar developer role",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "3\u20135+ years of hands-on experience in software engineering or a similar developer role",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "Solid knowledge of object-oriented programming",
+     "expected": "missing",
+     "got": "partial",
+     "requirement": "Solid knowledge of object-oriented programming",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R3"
+    },
+    {
+     "phrase": "Understanding of concurrency and asynchronous processing",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Understanding of concurrency and asynchronous processing",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R4"
+    },
+    {
+     "phrase": "Working knowledge of relational databases",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Working knowledge of relational databases",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R5"
+    },
+    {
+     "phrase": "Ability to write and follow technical documentation",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Ability to write and follow technical documentation",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R6"
+    },
+    {
+     "phrase": "Open-source contributions",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Open-source contributions",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R13"
+    },
+    {
+     "phrase": "Experience learning new programming languages or technologies on your own",
+     "expected": "missing",
+     "got": "partial",
+     "requirement": "Experience learning new programming languages or technologies on your own",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R14"
+    }
+   ]
+  },
+  {
+   "jd": "platform_described",
+   "cv": "cv_single_column",
+   "agreed": 9,
+   "total": 9,
+   "judge_calls": 1,
+   "seconds": 0.49,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "Container orchestration",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Container orchestration",
+     "method": "kind",
+     "recall_hit": true,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "4\u20136 years in a platform engineering or similar role",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "4\u20136 years in a platform engineering or similar role",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "Teaching other engineers",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Teaching other engineers",
+     "method": "judge",
+     "recall_hit": true,
+     "requirement_id": "R4"
+    },
+    {
+     "phrase": "Log management",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Log management",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R5"
+    },
+    {
+     "phrase": "Programming in Go or Python",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Programming in Go or Python",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R7"
+    },
+    {
+     "phrase": "Billing or payment systems",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Billing or payment systems",
+     "method": "synonym",
+     "recall_hit": true,
+     "requirement_id": "R9"
+    },
+    {
+     "phrase": "Mobile app development",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Mobile app development",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R10"
+    },
+    {
+     "phrase": "Frontend frameworks",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Frontend frameworks",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R11"
+    },
+    {
+     "phrase": "Message queues",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Message queues",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R12"
+    }
+   ]
+  },
+  {
+   "jd": "platform_described",
+   "cv": "cv_textbox_sidebar",
+   "agreed": 11,
+   "total": 11,
+   "judge_calls": 1,
+   "seconds": 0.3,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "Container orchestration",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Container orchestration",
+     "method": "kind",
+     "recall_hit": true,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "4\u20136 years in a platform engineering or similar role",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "4\u20136 years in a platform engineering or similar role",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "Build and release pipelines",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Build and release pipelines",
+     "method": "judge",
+     "recall_hit": true,
+     "requirement_id": "R3"
+    },
+    {
+     "phrase": "Teaching other engineers",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Teaching other engineers",
+     "method": "judge",
+     "recall_hit": true,
+     "requirement_id": "R4"
+    },
+    {
+     "phrase": "Log management",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Log management",
+     "method": "judge",
+     "recall_hit": true,
+     "requirement_id": "R5"
+    },
+    {
+     "phrase": "Reducing infrastructure costs",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Reducing infrastructure costs",
+     "method": "judge",
+     "recall_hit": true,
+     "requirement_id": "R6"
+    },
+    {
+     "phrase": "Programming in Go or Python",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Programming in Go or Python",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R7"
+    },
+    {
+     "phrase": "Billing or payment systems",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Billing or payment systems",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R9"
+    },
+    {
+     "phrase": "Mobile app development",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Mobile app development",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R10"
+    },
+    {
+     "phrase": "Frontend frameworks",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Frontend frameworks",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R11"
+    },
+    {
+     "phrase": "Message queues",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Message queues",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R12"
+    }
+   ]
+  }
+ ]
+}

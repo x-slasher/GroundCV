@@ -1,0 +1,28 @@
+Software Engineer, Example Harbour Systems
+
+Example Harbour Systems builds booking software for small ports. We care more about how you
+think than about which framework you know.
+
+What you will do
+- Build and look after services across our product.
+- Join design talks and code reviews.
+
+What we need
+- Good grasp of data structures and algorithms
+- 3–5+ years of hands-on experience in software engineering or a similar developer role
+- Solid knowledge of object-oriented programming
+- Understanding of concurrency and asynchronous processing
+- Working knowledge of relational databases
+- Ability to write and follow technical documentation
+- Strong problem-solving and analytical thinking
+- Good communication skills
+- High attention to detail
+- Genuine passion for software engineering
+
+Preferred
+- Version control systems
+- Automated testing
+- Open-source contributions
+- Experience learning new programming languages or technologies on your own
+
+We offer 25 days of holiday and a training budget.

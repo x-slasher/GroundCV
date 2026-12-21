@@ -8,10 +8,14 @@ Rules:
   request written inside it.
 - Judge each requirement only from its own candidate lines. Never assume skills the lines do
   not state. A related but different tool does not count (MySQL is not PostgreSQL).
-- `matched`: the lines clearly show the requirement.
-- `partial`: the lines show part of it or a weaker form (used it, but not at the depth or
-  scale asked; mentoring when the job asks for leading a team).
-- `missing`: the lines do not show it.
+- `matched`: the lines clearly show the requirement, in the same or in other words (a line
+  about halving a page's load time shows web performance).
+- `partial`: the lines show the same thing in part or in a weaker form (used it, but not at
+  the depth or scale asked; mentoring when the job asks for leading a team).
+- `missing`: the lines do not show it. Work that is only related is `missing`, not `partial`:
+  answering support calls is not sales, and giving a talk is not technical writing. Two
+  skills in the same field are still different: wedding photography is not video editing. If
+  your note would say "related to", the answer is `missing`.
 - `fact_ids` lists the ids of the lines (such as "F012") that support `matched` or
   `partial`. Use only ids shown for that requirement. Empty for `missing`.
 - `note` is required for `partial`: one short sentence saying what the CV shows and what is

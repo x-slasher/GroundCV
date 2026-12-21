@@ -4,6 +4,7 @@ import { ApprovalList } from "./components/ApprovalList";
 import { EmptyState } from "./components/EmptyState";
 import { CopyButton, Download, Preview } from "./components/Files";
 import { HealthBanner } from "./components/HealthBanner";
+import { MyData } from "./components/MyData";
 import { Progress } from "./components/Progress";
 import { QuickReplies } from "./components/QuickReplies";
 import { RichText } from "./components/RichText";
@@ -38,6 +39,7 @@ export default function App() {
   const [health, setHealth] = useState<Health | null>(null);
   const [dragging, setDragging] = useState(false);
   const [placeholder, setPlaceholder] = useState(PLACEHOLDER);
+  const [showData, setShowData] = useState(false);
   const [theme, setTheme] = useState<Theme>(() => storedTheme() ?? systemTheme());
   const bottom = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -141,6 +143,13 @@ export default function App() {
     textBox.current?.focus();
   };
 
+  const onDeleted = () => {
+    // The page holds the old CV and job text too.
+    setMessages([]);
+    setOptions([]);
+    setPlaceholder(PLACEHOLDER);
+  };
+
   const url = (id: string) => fileUrl(session ?? "", id);
 
   return (
@@ -159,7 +168,12 @@ export default function App() {
           <p>Everything stays on this computer.</p>
         </div>
         <div className="topbar-actions">
-          {messages.length > 0 && (
+          {!showData && (
+            <button type="button" onClick={() => setShowData(true)}>
+              My data
+            </button>
+          )}
+          {!showData && messages.length > 0 && (
             <button type="button" onClick={newJob} disabled={running}>
               New job
             </button>
@@ -175,7 +189,8 @@ export default function App() {
         </div>
       </header>
       <HealthBanner health={health} />
-      <main className="chat" aria-live="polite" aria-label="Conversation">
+      {showData && <MyData running={running} onClose={() => setShowData(false)} onDeleted={onDeleted} />}
+      <main className="chat" hidden={showData} aria-live="polite" aria-label="Conversation">
         {messages.length === 0 && <EmptyState onAttach={() => fileInput.current?.click()} />}
         {messages.map((m) =>
           m.role === "progress" ? (
@@ -206,9 +221,10 @@ export default function App() {
         )}
         <div ref={bottom} />
       </main>
-      <QuickReplies options={options} onPick={send} disabled={running} />
+      {!showData && <QuickReplies options={options} onPick={send} disabled={running} />}
       <form
         className="composer"
+        hidden={showData}
         onSubmit={(e) => {
           e.preventDefault();
           void send(input);

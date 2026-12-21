@@ -1,5 +1,5 @@
 {
- "fixed_sha256": "ce1e53668d0e001d788d628c7a236e462eaa72d470f32aee38080e4669f6705c",
+ "fixed_sha256": "9b02802ece9cbbdef0e50ab097b4a5335c427564e576133cbed0583ba6e0727d",
  "prompt_name": "match_judge",
  "response": {
   "results": [
@@ -12,5 +12,5 @@
   ]
  },
  "schema": "JudgeReply",
- "variables_sha256": "ed3b25e63cb1dd95916378d5a1d50843762731e5109766279b62e017ea76cbdf"
+ "variables_sha256": "08fd44cdaab1b29a7c5fdfeb9791095b09b5e7f047f0e0099f0e36e8602ed999"
 }

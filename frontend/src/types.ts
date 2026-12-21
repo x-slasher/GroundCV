@@ -2,7 +2,7 @@
 
 export interface ResultItem {
   number: number;
-  group: "matched" | "partial" | "missing" | "other";
+  group: "matched" | "partial" | "missing" | "other" | "quality";
   requirement_id: string;
   text: string;
   type: "must" | "nice";
@@ -43,4 +43,20 @@ export interface ServerEvent {
 export interface Health {
   ok: boolean;
   problems: string[];
+}
+
+export interface StoredAnswer {
+  key: string;
+  name: string;
+  status: "yes" | "no" | "skipped";
+  detail: string;
+  words: string;
+}
+
+export interface MyData {
+  empty: boolean;
+  cv_name: string;
+  groups: { title: string; entries: { text: string; lines: string[] }[] }[];
+  answers: StoredAnswer[];
+  score_choices: { name: string; counted: boolean }[];
 }

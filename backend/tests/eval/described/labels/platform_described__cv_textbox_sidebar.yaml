@@ -1,0 +1,40 @@
+# Labels drafted by Claude Code on 2026-12-20, before any run; waiting for the owner's review.
+jd: platform_described
+cv: cv_textbox_sidebar
+draft: true
+items:
+- phrase: "Container orchestration"
+  status: matched
+  evidence:
+  - "Kubernetes"
+- phrase: "4–6 years in a platform engineering or similar role"
+  status: matched
+- phrase: "Build and release pipelines"
+  status: matched
+  evidence:
+  - "GitHub Actions"
+- phrase: "Teaching other engineers"
+  status: matched
+  evidence:
+  - "Trained teams"
+- phrase: "Log management"
+  status: matched
+  evidence:
+  - "log collection"
+- phrase: "Reducing infrastructure costs"
+  status: matched
+  evidence:
+  - "Cut cluster costs"
+- phrase: "Programming in Go or Python"
+  status: matched
+  evidence:
+  - "Python"
+  - "Go"
+- phrase: "Billing or payment systems"
+  status: missing
+- phrase: "Mobile app development"
+  status: missing
+- phrase: "Frontend frameworks"
+  status: missing
+- phrase: "Message queues"
+  status: missing

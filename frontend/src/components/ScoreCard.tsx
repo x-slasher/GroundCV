@@ -5,12 +5,14 @@ const GROUPS: { key: ResultItem["group"]; title: string; open: boolean }[] = [
   { key: "partial", title: "Partial", open: true },
   { key: "missing", title: "Missing", open: true },
   { key: "other", title: "Other requirements", open: false },
+  { key: "quality", title: "Personal qualities", open: false },
 ];
 const FOLD_AFTER = 8;
+const QUALITIES_NOTE = "A CV can't show these, so they don't change your score.";
 
 function detail(item: ResultItem): string {
-  if (item.group === "matched" && item.evidence) return `"${item.evidence}"`;
-  return item.note;
+  const quote = item.evidence && item.group !== "missing" ? `"${item.evidence}"` : "";
+  return item.group === "matched" ? quote || item.note : [quote, item.note].filter(Boolean).join(" ");
 }
 
 function Ring({ score }: { score: number }) {
@@ -82,6 +84,7 @@ export function ScoreCard({ view }: { view: ResultsView }) {
                 <Items items={items} group={key} />
               </>
             )}
+            {key === "quality" && <p className="item-detail">{QUALITIES_NOTE}</p>}
           </div>
         );
       })}

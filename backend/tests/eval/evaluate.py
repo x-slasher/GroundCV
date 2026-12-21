@@ -3,6 +3,7 @@
     uv run python tests/eval/evaluate.py            # synthetic eval set (needs Ollama)
     uv run python tests/eval/evaluate.py --private  # the owner's own files (owner only)
     uv run python tests/eval/evaluate.py --nontech  # synthetic non-tech set (tests/eval/nontech)
+    uv run python tests/eval/evaluate.py --described  # job posts that describe skills (Stage 13)
 
 `--private` reads private/eval/: one CV (`cv.docx`), job posts in `jds/<name>.txt` and labels
 in `labels/<name>__cv.yaml` (same format as tests/eval/labels). It prints numbers only, never
@@ -26,7 +27,15 @@ from core.config import get_settings  # noqa: E402
 from core.llm import OllamaClient  # noqa: E402
 from core.match import MatchConfig  # noqa: E402
 from evals.metrics import REPORTS_DIR  # noqa: E402
-from evals.runners import EVAL_DIR, NONTECH_CVS, NONTECH_DIR, EvalReport, run_eval  # noqa: E402
+from evals.runners import (  # noqa: E402
+    DESCRIBED_CVS,
+    DESCRIBED_DIR,
+    EVAL_DIR,
+    NONTECH_CVS,
+    NONTECH_DIR,
+    EvalReport,
+    run_eval,
+)
 
 PRIVATE = ROOT.parent / "private" / "eval"
 
@@ -66,6 +75,9 @@ async def main_async(args: argparse.Namespace) -> int:
     elif args.nontech:
         kwargs = dict(labels_dir=NONTECH_DIR / "labels", jds_dir=NONTECH_DIR / "jds",
                       only_cvs=NONTECH_CVS)  # fmt: skip
+    elif args.described:
+        kwargs = dict(labels_dir=DESCRIBED_DIR / "labels", jds_dir=DESCRIBED_DIR / "jds",
+                      only_cvs=DESCRIBED_CVS)  # fmt: skip
     else:
         kwargs = dict(labels_dir=EVAL_DIR / "labels", jds_dir=EVAL_DIR / "jds")
     from tests.fixtures.build_fixtures import OUT, build_all
@@ -79,7 +91,9 @@ async def main_async(args: argparse.Namespace) -> int:
     report = reports["configured"]
     print_report(report)
     if not args.private:
-        name = "nontech_eval.json" if args.nontech else "latest.json"
+        name = "latest.json"
+        if args.nontech or args.described:
+            name = "nontech_eval.json" if args.nontech else "described_eval.json"
         REPORTS_DIR.mkdir(parents=True, exist_ok=True)
         (REPORTS_DIR / name).write_text(json.dumps(report.to_json(), indent=1) + "\n")
         print(f"Report written to {REPORTS_DIR / name}")
@@ -91,6 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--private", action="store_true", help="evaluate files in private/eval/")
     parser.add_argument("--no-reranker", action="store_true", help="judge every item instead")
     parser.add_argument("--nontech", action="store_true", help="the synthetic non-tech set")
+    parser.add_argument("--described", action="store_true", help="the Stage 13 set")
     return asyncio.run(main_async(parser.parse_args(argv)))
 
 

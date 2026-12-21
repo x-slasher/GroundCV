@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "9b02802ece9cbbdef0e50ab097b4a5335c427564e576133cbed0583ba6e0727d",
+ "prompt_name": "match_judge",
+ "response": {
+  "results": [
+   {
+    "fact_ids": [
+     "F007"
+    ],
+    "note": "Your CV shows training analysts, which is related to mentoring, but not explicitly mentoring junior engineers.",
+    "requirement_id": "R10",
+    "status": "partial"
+   }
+  ]
+ },
+ "schema": "JudgeReply",
+ "variables_sha256": "c19a19b97a282d6ca17606b7bc8ef18efdadf2b1b550f3c7229b0a7bbf2f5aad"
+}

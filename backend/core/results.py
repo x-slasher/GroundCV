@@ -2,7 +2,8 @@
 
 Order: matched, partial, missing (must-haves first in each group), then the other
 requirements (years, degree, location, language) that are not counted yet, with the question
-which of them to count (per item, R53). Then questions about unclear CV details, notes, and
+which of them to count (per item, R53), then personal qualities, which are not scored and not
+asked about (Stage 13). Then questions about unclear CV details, notes, and
 an invitation to answer the gaps.
 """
 
@@ -10,6 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Collection, Mapping, Sequence
 
+from core.qualities import is_quality
 from core.schemas import (
     FactBank,
     Match,
@@ -21,6 +23,7 @@ from core.schemas import (
 from core.score import is_counted
 
 GROUP_TITLES = {"matched": "Matched", "partial": "Partial", "missing": "Missing"}
+QUALITIES_NOTE = "A CV can't show these, so they don't change your score."
 STATUS_WORDS = {
     "matched": "found in your CV",
     "partial": "partly in your CV",
@@ -55,7 +58,11 @@ def build_view(
     must_first = sorted(requirements, key=lambda r: (r.type != "must",))
     groups: dict[str, list[Requirement]] = {"matched": [], "partial": [], "missing": []}
     other: list[Requirement] = []
+    qualities: list[Requirement] = []
     for requirement in must_first:
+        if is_quality(requirement):
+            qualities.append(requirement)
+            continue
         if not is_counted(requirement, count_other, count_ids):
             other.append(requirement)
             continue
@@ -63,7 +70,7 @@ def build_view(
         groups[status].append(requirement)
 
     items: list[ResultItem] = []
-    for group, members in (*groups.items(), ("other", other)):
+    for group, members in (*groups.items(), ("other", other), ("quality", qualities)):
         if numbers:
             members = sorted(members, key=lambda r: numbers.get(r.id, 10**6))
         for requirement in members:
@@ -115,9 +122,9 @@ def render(view: ResultsView) -> str:
         lines.append(f"{title} ({len(members)}):")
         for item in members:
             line = f"  {item.number}. {item.text}"
-            if group == "matched" and item.evidence:
+            if group != "missing" and item.evidence:
                 line += f' ("{item.evidence}")'
-            elif item.note:
+            if group != "matched" and item.note:
                 line += f": {item.note}"
             if group == "missing" and item.type == "must":
                 line += " (must-have)"
@@ -131,6 +138,11 @@ def render(view: ResultsView) -> str:
             detail = item.note or quote
             lines.append(f"  {item.number}. {item.text} ({detail})")
         lines.append(view.other_question)
+    qualities = view.group("quality")
+    if qualities:
+        lines.append("")
+        lines.append(f"Personal qualities ({len(qualities)}): {QUALITIES_NOTE}")
+        lines += [f"  {item.number}. {item.text}" for item in qualities]
     if view.questions:
         lines.append("")
         lines.extend(view.questions)

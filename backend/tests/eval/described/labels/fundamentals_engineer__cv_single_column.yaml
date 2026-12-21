@@ -1,0 +1,38 @@
+# Labels drafted by Claude Code on 2026-12-20, before any run; waiting for the owner's review.
+jd: fundamentals_engineer
+cv: cv_single_column
+draft: true
+items:
+- phrase: "Good grasp of data structures and algorithms"
+  status: missing
+- phrase: "3–5+ years of hands-on experience in software engineering or a similar developer role"
+  status: matched
+- phrase: "Solid knowledge of object-oriented programming"
+  status: missing
+- phrase: "Understanding of concurrency and asynchronous processing"
+  status: matched
+  evidence:
+  - "async workers"
+- phrase: "Working knowledge of relational databases"
+  status: matched
+  evidence:
+  - "PostgreSQL"
+  - "MySQL"
+  - "SQL"
+- phrase: "Ability to write and follow technical documentation"
+  status: partial
+  evidence:
+  - "code review guide"
+- phrase: "Version control systems"
+  status: matched
+  evidence:
+  - "Git"
+- phrase: "Automated testing"
+  status: matched
+  evidence:
+  - "unit tests"
+  - "contract tests"
+- phrase: "Open-source contributions"
+  status: missing
+- phrase: "Experience learning new programming languages or technologies on your own"
+  status: missing

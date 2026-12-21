@@ -11,7 +11,7 @@ import re
 from datetime import date
 
 from core.schemas import Fact, FactBank, Match, Requirement
-from core.synonyms import mentions, normalise
+from core.synonyms import mentions, normalise, unify
 
 MONTHS = {
     m: i + 1
@@ -38,7 +38,9 @@ _YEARS = re.compile(
     r"(\d{1,2})\s*(?:\+|plus)?\s*(?:or more\s+)?(?:years?|yrs?)\b(?:\s+of)?(?:\s+(.*))?", re.I
 )
 _RANGE = re.compile(
-    r"(\d{1,2})\s*(?:-|to)\s*\d{1,2}\s*(?:years?|yrs?)\b(?:\s+of)?(?:\s+(.*))?", re.I
+    r"(\d{1,2})\s*\+?\s*(?:-|to)\s*\d{1,2}\s*(?:\+|plus)?\s*(?:years?|yrs?)\b(?:\s+of)?"
+    r"(?:\s+(.*))?",
+    re.I,
 )
 # Words around the subject that do not name a skill.
 GENERIC = frozenset(
@@ -77,6 +79,10 @@ GENERIC = frozenset(
         "plus",
         "development",
         "developing",
+        "developer",
+        "developers",
+        "engineer",
+        "engineers",
         "engineering",
         "programming",
         "software",
@@ -87,12 +93,22 @@ GENERIC = frozenset(
         "career",
         "building",
         "using",
+        # "... or a related field", "or equivalent" (Stage 13)
+        "related",
+        "similar",
+        "equivalent",
+        "comparable",
+        "field",
+        "fields",
+        "discipline",
+        "area",
     ]
 )
 
 
 def parse_years_requirement(text: str) -> tuple[int, str | None] | None:
     """(N, subject) from "5+ years of Python", (N, None) for "5+ years experience"."""
+    text = unify(text)  # "3–5" with any dash
     match = _RANGE.search(text) or _YEARS.search(text)
     if not match:
         return None

@@ -1,0 +1,52 @@
+# Signs of broad areas (Stage 13). A job post asks for "concurrency"; a CV says "Celery" or
+# "background jobs". CV lines with a sign are shown to the model first when it judges an item
+# that names the area. A sign never decides anything: the model does, and must quote the line.
+# A match on one line that does not name the area is only partial, unless `result` is set: there
+# the line is the thing asked for ("cut response time").
+# `shown` lists what a line must say to show the area in full (being on a team is not leading it);
+# without it, the words in `asked` do.
+# Nothing here is ever written into a CV.
+
+concurrency:
+  asked: [concurrency, concurrent, async, multithreading, multi-threading, multithreaded, parallelism, parallel programming, asynchronous]
+  signs: [async, asynchronous, asyncio, background job, background task, background worker, worker, queue, celery, sidekiq, rabbitmq, kafka, thread, multithreaded, goroutine, parallel, concurrent, lock, race condition]
+networking:
+  asked: [networking, network protocols, network fundamentals, network concepts, tcp/ip]
+  signs: [tcp, udp, http/2, grpc, websocket, dns, route 53, tls, mtls, ssl, nginx, haproxy, envoy, traefik, proxy, proxies, load balancer, load balancing, firewall, vpn, vpc, subnet, router, network]
+linux:
+  asked: [linux, unix]
+  signs: [linux, unix, ubuntu, debian, centos, red hat, bash, shell script, systemd, supervisor, nginx, apache server, cron, ssh, server administration]
+object-oriented programming:
+  asked: [object-oriented, object oriented, oop]
+  signs: [object-oriented, oop, design pattern, solid principles, domain-driven design, hexagonal architecture, clean architecture, java, c#, c++, inheritance, polymorphism, uml]
+functional programming:
+  asked: [functional programming, functional and object-oriented, functional concepts]
+  signs: [functional programming, haskell, scala, elixir, erlang, clojure, f#, ocaml, immutable, immutability, monad]
+data structures and algorithms:
+  asked: [data structure, data structures, algorithm, algorithms, algorithmic]
+  signs: [algorithm, data structure, computer science, competitive programming, leetcode, complexity, optimisation problem, graph search]
+memory management:
+  asked: [memory management, memory model]
+  signs: [memory, garbage collection, heap, profiling, profiler, c++, rust, embedded, allocator]
+operating systems:
+  asked: [operating system, operating systems, systems work internally, work internally, computer architecture]
+  signs: [operating system, kernel, compiler, interpreter, runtime, driver, assembly, bytecode, embedded]
+debugging:
+  asked: [debugging, debug, debugged, troubleshooting, troubleshoot, root cause]
+  signs: [debug, debugged, debugging, troubleshoot, troubleshooting, bug, fixed, root cause, resolved, diagnosed, incident, on-call, postmortem]
+performance:
+  result: true
+  asked: [performance optimisation, performance optimization, performance tuning, application performance, system performance, latency]
+  signs: [latency, response time, load time, runtime, throughput, cache, caching, faster, profiling, index, server load, load test]
+scalability:
+  result: true
+  asked: [scalability, scalable systems, high traffic, high-traffic, large-scale, large scale]
+  signs: [requests, scaled, scaling, load balancer, throughput, peak, sharding, replica, autoscaling, concurrent users]
+technical documentation:
+  result: true
+  asked: [technical documentation, technical documents, project specifications, technical specifications, api requirements, api specifications]
+  signs: [documentation, documented, specification, spec, implementation guide, guide, rfc, runbook, openapi, swagger]
+leadership:
+  asked: [leadership, leading, lead, led, managing a team, manage a team, managing a software, people management, line management, team management]
+  signs: [led, lead, leading, managed a team, managed the team, mentored, mentor, mentoring, supervised, coached, head of, hired, line manager]
+  shown: [team leadership, led a * team, led the * team, led our * team, led * engineers, led * developers, lead a * team, leading a * team, managed a * team, managed the * team, managed * engineers, managed * developers, managing a * team, team lead, tech lead, line manager, line management, people management, engineering manager, head of]

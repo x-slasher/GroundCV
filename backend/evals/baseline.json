@@ -34,6 +34,16 @@
    "date": "2026-12-07",
    "reason": "Stage 11 follow-up 2026-12-07: s11b held-out cases reviewed (routing 125 / answers 81 test cases); held-out before fixes 0.952/0.988 (s11b 0.806/0.955); router + level fixes; 3 runs after fixes 1.000/1.000",
    "report": "stage11_s11b_fixes.json"
+  },
+  {
+   "date": "2026-12-21",
+   "reason": "Stage 13: described items judged by the main model, kinds of tool in code, stricter judge prompt; tech agreement 0.922 -> 0.931 (replay), judge calls 4 -> 23; described set 0.603 -> 0.897 and non-tech unchanged at 0.957",
+   "report": "latest.json"
+  },
+  {
+   "date": "2026-12-21",
+   "reason": "Stage 13 duty-heavy job posts: either/or and example lists joined, a tool inside a larger ask no longer matches alone; tech agreement 0.931 -> 0.941, recall@5 0.974 -> 0.991",
+   "report": "latest.json"
   }
  ],
  "metrics": {
@@ -43,18 +53,18 @@
   "change_request_success": 0.8,
   "false_reject_rate": 0.0,
   "grounding_llm_calls": 0.0,
-  "judge_calls": 4.0,
-  "label_agreement": 0.9122448979591836,
-  "label_agreement/cv_data_tables": 0.8877551020408163,
-  "label_agreement/cv_layout_table": 0.8979591836734694,
-  "label_agreement/cv_single_column": 0.9285714285714286,
-  "label_agreement/cv_textbox_sidebar": 0.9081632653061225,
-  "label_agreement/cv_word_template_sdt": 0.9387755102040817,
+  "judge_calls": 22.0,
+  "label_agreement": 0.9408163265306122,
+  "label_agreement/cv_data_tables": 0.9387755102040817,
+  "label_agreement/cv_layout_table": 0.9081632653061225,
+  "label_agreement/cv_single_column": 0.9693877551020408,
+  "label_agreement/cv_textbox_sidebar": 0.9285714285714286,
+  "label_agreement/cv_word_template_sdt": 0.9591836734693877,
   "lines_failing_final_verifier": 0.0,
   "median_prompt_eval_seconds": 4.649747,
-  "median_seconds_per_jd": 26.38633885099989,
+  "median_seconds_per_jd": 0.23689669599980334,
   "median_seconds_per_line": 0.002031341500696726,
-  "recall_at_5": 0.9652173913043478,
+  "recall_at_5": 0.9912280701754386,
   "routing_accuracy": 1.0,
   "schema_errors": 0.0,
   "tailored_pairs": 10.0,

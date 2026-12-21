@@ -2,15 +2,14 @@
  "config": "configured",
  "metrics": {
   "label_agreement": 0.9565217391304348,
-  "label_agreement/cv_marketing": 0.9444444444444444,
-  "label_agreement/cv_sales": 0.8823529411764706,
-  "label_agreement/cv_student": 1.0,
+  "label_agreement/cv_marketing": 0.9722222222222222,
+  "label_agreement/cv_sales": 0.9411764705882353,
+  "label_agreement/cv_student": 0.9310344827586207,
   "label_agreement/cv_teacher": 1.0,
   "recall_at_5": 1.0,
   "schema_errors": 0.0,
-  "judge_calls": 0.0,
-  "median_seconds_per_jd": 24.704635199000222,
-  "median_prompt_eval_seconds": 4.321698
+  "judge_calls": 9.0,
+  "median_seconds_per_jd": 0.18681672899992918
  },
  "pairs": [
   {
@@ -18,8 +17,8 @@
    "cv": "cv_marketing",
    "agreed": 9,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 28.69,
+   "judge_calls": 1,
+   "seconds": 0.29,
    "error": "",
    "rows": [
     {
@@ -90,7 +89,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Print design",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R8"
     },
@@ -99,7 +98,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Motion graphics",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R9"
     }
@@ -108,10 +107,10 @@
   {
    "jd": "designer_graphic",
    "cv": "cv_student",
-   "agreed": 9,
+   "agreed": 7,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 24.99,
+   "judge_calls": 1,
+   "seconds": 0.27,
    "error": "",
    "rows": [
     {
@@ -171,18 +170,18 @@
     {
      "phrase": "Social media graphics",
      "expected": "missing",
-     "got": "missing",
+     "got": "matched",
      "requirement": "Social media graphics",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R7"
     },
     {
      "phrase": "Print design",
      "expected": "missing",
-     "got": "missing",
+     "got": "matched",
      "requirement": "Print design",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R8"
     },
@@ -191,7 +190,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Motion graphics",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R9"
     }
@@ -203,7 +202,7 @@
    "agreed": 9,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 25.1,
+   "seconds": 0.09,
    "error": "",
    "rows": [
     {
@@ -303,8 +302,8 @@
    "cv": "cv_student",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 24.42,
+   "judge_calls": 1,
+   "seconds": 0.22,
    "error": "",
    "rows": [
     {
@@ -312,7 +311,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Paid social advertising",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R1"
     },
@@ -321,7 +320,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Email marketing",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R2"
     },
@@ -348,7 +347,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Content writing",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R5"
     },
@@ -402,10 +401,10 @@
   {
    "jd": "operations_coordinator",
    "cv": "cv_marketing",
-   "agreed": 7,
+   "agreed": 8,
    "total": 8,
-   "judge_calls": 0,
-   "seconds": 22.58,
+   "judge_calls": 1,
+   "seconds": 0.19,
    "error": "",
    "rows": [
     {
@@ -422,7 +421,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Inventory management",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R2"
     },
@@ -431,7 +430,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Process improvement",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R3"
     },
@@ -440,7 +439,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Supplier management",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R4"
     },
@@ -467,16 +466,16 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Training new staff",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R7"
     },
     {
      "phrase": "Event coordination",
      "expected": "matched",
-     "got": "missing",
+     "got": "matched",
      "requirement": "Event coordination",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": true,
      "requirement_id": "R8"
     }
@@ -485,10 +484,10 @@
   {
    "jd": "operations_coordinator",
    "cv": "cv_sales",
-   "agreed": 7,
+   "agreed": 8,
    "total": 8,
-   "judge_calls": 0,
-   "seconds": 22.79,
+   "judge_calls": 1,
+   "seconds": 0.15,
    "error": "",
    "rows": [
     {
@@ -505,7 +504,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Inventory management",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R2"
     },
@@ -514,7 +513,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Process improvement",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R3"
     },
@@ -523,7 +522,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Supplier management",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R4"
     },
@@ -548,9 +547,9 @@
     {
      "phrase": "Training new staff",
      "expected": "matched",
-     "got": "missing",
+     "got": "matched",
      "requirement": "Training new staff",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": true,
      "requirement_id": "R7"
     },
@@ -559,7 +558,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Event coordination",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R8"
     }
@@ -570,8 +569,8 @@
    "cv": "cv_marketing",
    "agreed": 9,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 24.0,
+   "judge_calls": 1,
+   "seconds": 0.19,
    "error": "",
    "rows": [
     {
@@ -606,7 +605,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Pipeline management",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R4"
     },
@@ -633,7 +632,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Product demos",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R7"
     },
@@ -642,7 +641,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Experience in the energy sector",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R8"
     },
@@ -662,8 +661,8 @@
    "cv": "cv_sales",
    "agreed": 8,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 23.02,
+   "judge_calls": 1,
+   "seconds": 0.09,
    "error": "",
    "rows": [
     {
@@ -734,7 +733,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Experience in the energy sector",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R8"
     },
@@ -754,8 +753,8 @@
    "cv": "cv_student",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 28.36,
+   "judge_calls": 1,
+   "seconds": 0.22,
    "error": "",
    "rows": [
     {
@@ -772,7 +771,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Experience teaching GCSE mathematics",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R2"
     },
@@ -781,7 +780,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Classroom management",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R3"
     },
@@ -790,7 +789,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Curriculum planning",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R4"
     },
@@ -808,7 +807,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "A level mathematics teaching",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R6"
     },
@@ -817,7 +816,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Experience mentoring trainee teachers",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R7"
     },
@@ -835,7 +834,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Supporting students with special educational needs",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R9"
     },
@@ -844,7 +843,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Form tutor experience",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R10"
     }
@@ -855,8 +854,8 @@
    "cv": "cv_teacher",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 28.37,
+   "judge_calls": 1,
+   "seconds": 0.18,
    "error": "",
    "rows": [
     {
@@ -874,7 +873,7 @@
      "got": "matched",
      "requirement": "Experience teaching GCSE mathematics",
      "method": "rerank",
-     "recall_hit": null,
+     "recall_hit": true,
      "requirement_id": "R2"
     },
     {
@@ -918,8 +917,8 @@
      "expected": "matched",
      "got": "matched",
      "requirement": "Experience mentoring trainee teachers",
-     "method": "rerank",
-     "recall_hit": null,
+     "method": "synonym",
+     "recall_hit": true,
      "requirement_id": "R7"
     },
     {
@@ -945,7 +944,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Form tutor experience",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R10"
     }

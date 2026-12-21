@@ -35,6 +35,20 @@ LEVEL_ORDER = {"familiar": 0, "used": 1, "production": 2, "led": 3}
 # Gap items
 
 
+_WORDING = re.compile(
+    r"^(?:(?:strong|solid|good|excellent|proven|deep|basic|working|practical|hands-on)\s+)*"
+    r"(?:ability to|(?:understanding|knowledge|grasp) of|familiarity with|proficiency (?:in|with)|"
+    r"experience (?:working )?(?:with|in|of|on))\s+(?:basic\s+)?",
+    re.I,
+)
+
+
+def short_name(text: str) -> str:
+    """A requirement as it reads inside a question: "Solid knowledge of X concepts" -> "X"."""
+    name = re.sub(r"\s+concepts$", "", _WORDING.sub("", text)).strip()
+    return name or text
+
+
 @dataclass
 class GapItem:
     number: int
@@ -51,7 +65,8 @@ class GapItem:
     def question(self) -> str:
         if self.confirm:
             shown = f'"{self.evidence}"' if self.evidence else "something close"
-            return f"{self.number}. Your CV shows {shown}. Does that cover {self.requirement.text}?"
+            name = short_name(self.requirement.text)
+            return f"{self.number}. Your CV shows {shown}. Does that cover {name}?"
         return f"{self.number}. {self.requirement.text}: have you used it? Where and how?"
 
 

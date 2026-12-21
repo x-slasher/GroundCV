@@ -40,6 +40,18 @@ TRACKED_NO = (
     "OK, I won't accept the tracked changes, so I'll leave your file as it is. The score and "
     "gaps still apply, and I can write a cover letter or an email."
 )
+MAX_CONFIRM = 2  # more partial items than this get one message, not a question each
+
+
+def partial_items(numbers: list[int]) -> str:
+    listed = ", ".join(map(str, numbers[:-1])) + f" and {numbers[-1]}"
+    return (
+        f"Items {listed} are partly in your CV; the line I found is quoted next to each. If it "
+        f'covers the item, say so, for example "{numbers[0]} yes". What you did and where is '
+        "even better."
+    )
+
+
 _REFUSAL = re.compile(r"\b(don'?t|do not|no)\b", re.I)
 _ACCEPT = re.compile(r"\b(accept|keep)\b", re.I)
 _TRACKED = re.compile(r"\btracked changes\b", re.I)

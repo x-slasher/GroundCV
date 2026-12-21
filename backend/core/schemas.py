@@ -135,6 +135,7 @@ class Requirement(BaseModel):
     type: RequirementType
     category: Category
     key: str = ""  # canonical requirement key (R35)
+    listed: list[str] = Field(default_factory=list)  # names in "tools such as A, B and C"
 
 
 MatchStatus = Literal["matched", "partial", "missing"]
@@ -146,7 +147,7 @@ class Match(BaseModel):
     fact_ids: list[str] = Field(default_factory=list)
     evidence: str = ""  # short CV excerpt (up to 12 words)
     note: str = ""  # what is short, for partial items; how years were counted
-    method: str = ""  # exact, synonym, years, rerank, judge, none
+    method: str = ""  # exact, synonym, kind, location, years, rerank, judge, degree
 
 
 class ScoreResult(BaseModel):
@@ -157,7 +158,7 @@ class ScoreResult(BaseModel):
     earned: float = 0.0
 
 
-ItemGroup = Literal["matched", "partial", "missing", "other"]
+ItemGroup = Literal["matched", "partial", "missing", "other", "quality"]
 
 
 class ResultItem(BaseModel):

@@ -1,0 +1,44 @@
+# Labels drafted by Claude Code on 2026-12-20, before any run; waiting for the owner's review.
+jd: backend_described
+cv: cv_single_column
+draft: true
+items:
+- phrase: "5+ years of software development or equivalent experience"
+  status: matched
+- phrase: "Designing database schemas"
+  status: matched
+  evidence:
+  - "shipment tracking schema"
+- phrase: "Building web APIs"
+  status: matched
+  evidence:
+  - "Built REST APIs"
+- phrase: "Improving application performance"
+  status: matched
+  evidence:
+  - "caching"
+  - "nightly batch runtime"
+- phrase: "Systems that handle high traffic"
+  status: matched
+  evidence:
+  - "2.3 million requests"
+- phrase: "Data pipelines"
+  status: matched
+  evidence:
+  - "ETL jobs"
+- phrase: "Web accessibility"
+  status: matched
+  evidence:
+  - "accessibility issues"
+- phrase: "Customer support"
+  status: matched
+  evidence:
+  - "client support tickets"
+- phrase: "NoSQL databases"
+  status: missing
+- phrase: "Machine learning"
+  status: missing
+- phrase: "Leading a team of engineers"
+  status: partial
+  evidence:
+  - "Mentored three junior developers"

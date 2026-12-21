@@ -1,11 +1,11 @@
 {
- "fixed_sha256": "ce1e53668d0e001d788d628c7a236e462eaa72d470f32aee38080e4669f6705c",
+ "fixed_sha256": "9b02802ece9cbbdef0e50ab097b4a5335c427564e576133cbed0583ba6e0727d",
  "prompt_name": "match_judge",
  "response": {
   "results": [
    {
     "fact_ids": [
-     "F013"
+     "F007"
     ],
     "note": "",
     "requirement_id": "R10",
@@ -14,5 +14,5 @@
   ]
  },
  "schema": "JudgeReply",
- "variables_sha256": "be4e4baedd49bb07a9535ee6efdcb5a38efc452f6719bd0987b2d87d78e7f272"
+ "variables_sha256": "9a08f695f817fe506fc6cf6ac11204a2d181e5a3c464e00c43f5450123ccabf1"
 }

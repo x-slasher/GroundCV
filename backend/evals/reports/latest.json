@@ -1,17 +1,16 @@
 {
  "config": "configured",
  "metrics": {
-  "label_agreement": 0.9122448979591836,
-  "label_agreement/cv_data_tables": 0.8877551020408163,
+  "label_agreement": 0.9408163265306122,
+  "label_agreement/cv_data_tables": 0.9387755102040817,
   "label_agreement/cv_layout_table": 0.9081632653061225,
-  "label_agreement/cv_single_column": 0.9285714285714286,
-  "label_agreement/cv_textbox_sidebar": 0.8979591836734694,
-  "label_agreement/cv_word_template_sdt": 0.9387755102040817,
-  "recall_at_5": 0.9736842105263158,
+  "label_agreement/cv_single_column": 0.9693877551020408,
+  "label_agreement/cv_textbox_sidebar": 0.9285714285714286,
+  "label_agreement/cv_word_template_sdt": 0.9591836734693877,
+  "recall_at_5": 0.9912280701754386,
   "schema_errors": 0.0,
-  "judge_calls": 4.0,
-  "median_seconds_per_jd": 25.7357492000001,
-  "median_prompt_eval_seconds": 4.510834
+  "judge_calls": 22.0,
+  "median_seconds_per_jd": 0.23906618449973394
  },
  "pairs": [
   {
@@ -19,8 +18,8 @@
    "cv": "cv_data_tables",
    "agreed": 9,
    "total": 11,
-   "judge_calls": 0,
-   "seconds": 31.34,
+   "judge_calls": 1,
+   "seconds": 0.41,
    "error": "",
    "rows": [
     {
@@ -109,7 +108,7 @@
      "expected": "partial",
      "got": "missing",
      "requirement": "Mentoring junior engineers",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": true,
      "requirement_id": "R10"
     },
@@ -129,8 +128,8 @@
    "cv": "cv_layout_table",
    "agreed": 10,
    "total": 11,
-   "judge_calls": 0,
-   "seconds": 28.55,
+   "judge_calls": 1,
+   "seconds": 0.32,
    "error": "",
    "rows": [
     {
@@ -219,7 +218,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Mentoring junior engineers",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R10"
     },
@@ -237,10 +236,10 @@
   {
    "jd": "backend_python",
    "cv": "cv_single_column",
-   "agreed": 10,
+   "agreed": 11,
    "total": 11,
-   "judge_calls": 0,
-   "seconds": 29.1,
+   "judge_calls": 1,
+   "seconds": 0.39,
    "error": "",
    "rows": [
     {
@@ -327,9 +326,9 @@
     {
      "phrase": "Mentoring junior engineers",
      "expected": "matched",
-     "got": "missing",
+     "got": "matched",
      "requirement": "Mentoring junior engineers",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": true,
      "requirement_id": "R10"
     },
@@ -349,8 +348,8 @@
    "cv": "cv_textbox_sidebar",
    "agreed": 9,
    "total": 11,
-   "judge_calls": 0,
-   "seconds": 28.42,
+   "judge_calls": 1,
+   "seconds": 0.35,
    "error": "",
    "rows": [
     {
@@ -437,9 +436,9 @@
     {
      "phrase": "Mentoring junior engineers",
      "expected": "partial",
-     "got": "missing",
+     "got": "matched",
      "requirement": "Mentoring junior engineers",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": true,
      "requirement_id": "R10"
     },
@@ -459,8 +458,8 @@
    "cv": "cv_word_template_sdt",
    "agreed": 10,
    "total": 11,
-   "judge_calls": 0,
-   "seconds": 28.54,
+   "judge_calls": 1,
+   "seconds": 0.43,
    "error": "",
    "rows": [
     {
@@ -549,7 +548,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Mentoring junior engineers",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R10"
     },
@@ -567,10 +566,10 @@
   {
    "jd": "data_analyst",
    "cv": "cv_data_tables",
-   "agreed": 6,
+   "agreed": 7,
    "total": 9,
    "judge_calls": 1,
-   "seconds": 35.88,
+   "seconds": 0.15,
    "error": "",
    "rows": [
     {
@@ -585,11 +584,11 @@
     {
      "phrase": "Tableau or Power BI",
      "expected": "matched",
-     "got": "missing",
-     "requirement": "Power BI",
-     "method": "rerank",
-     "recall_hit": false,
-     "requirement_id": "R3"
+     "got": "matched",
+     "requirement": "Tableau or Power BI",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R2"
     },
     {
      "phrase": "Python",
@@ -598,7 +597,7 @@
      "requirement": "Python",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R4"
+     "requirement_id": "R3"
     },
     {
      "phrase": "Statistics",
@@ -607,7 +606,7 @@
      "requirement": "Statistics",
      "method": "rerank",
      "recall_hit": true,
-     "requirement_id": "R5"
+     "requirement_id": "R4"
     },
     {
      "phrase": "2+ years of experience as a data analyst",
@@ -616,7 +615,7 @@
      "requirement": "2+ years of experience as a data analyst",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "Looker",
@@ -625,7 +624,7 @@
      "requirement": "Looker",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "dbt",
@@ -634,7 +633,7 @@
      "requirement": "dbt",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Excel",
@@ -643,7 +642,7 @@
      "requirement": "Excel",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "A degree in mathematics, statistics or a similar subject",
@@ -662,7 +661,7 @@
    "agreed": 7,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 25.65,
+   "seconds": 0.25,
    "error": "",
    "rows": [
     {
@@ -678,10 +677,10 @@
      "phrase": "Tableau or Power BI",
      "expected": "missing",
      "got": "missing",
-     "requirement": "Power BI",
+     "requirement": "Tableau or Power BI",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R3"
+     "requirement_id": "R2"
     },
     {
      "phrase": "Python",
@@ -690,7 +689,7 @@
      "requirement": "Python",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R4"
+     "requirement_id": "R3"
     },
     {
      "phrase": "Statistics",
@@ -699,7 +698,7 @@
      "requirement": "Statistics",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R5"
+     "requirement_id": "R4"
     },
     {
      "phrase": "2+ years of experience as a data analyst",
@@ -708,7 +707,7 @@
      "requirement": "2+ years of experience as a data analyst",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "Looker",
@@ -717,7 +716,7 @@
      "requirement": "Looker",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "dbt",
@@ -726,7 +725,7 @@
      "requirement": "dbt",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Excel",
@@ -735,7 +734,7 @@
      "requirement": "Excel",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "A degree in mathematics, statistics or a similar subject",
@@ -754,7 +753,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 25.66,
+   "seconds": 0.29,
    "error": "",
    "rows": [
     {
@@ -770,10 +769,10 @@
      "phrase": "Tableau or Power BI",
      "expected": "missing",
      "got": "missing",
-     "requirement": "Power BI",
+     "requirement": "Tableau or Power BI",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R3"
+     "requirement_id": "R2"
     },
     {
      "phrase": "Python",
@@ -782,7 +781,7 @@
      "requirement": "Python",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R4"
+     "requirement_id": "R3"
     },
     {
      "phrase": "Statistics",
@@ -791,7 +790,7 @@
      "requirement": "Statistics",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R5"
+     "requirement_id": "R4"
     },
     {
      "phrase": "2+ years of experience as a data analyst",
@@ -800,7 +799,7 @@
      "requirement": "2+ years of experience as a data analyst",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "Looker",
@@ -809,7 +808,7 @@
      "requirement": "Looker",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "dbt",
@@ -818,7 +817,7 @@
      "requirement": "dbt",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Excel",
@@ -827,7 +826,7 @@
      "requirement": "Excel",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "A degree in mathematics, statistics or a similar subject",
@@ -846,7 +845,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 1,
-   "seconds": 33.86,
+   "seconds": 0.22,
    "error": "",
    "rows": [
     {
@@ -862,10 +861,10 @@
      "phrase": "Tableau or Power BI",
      "expected": "missing",
      "got": "missing",
-     "requirement": "Power BI",
+     "requirement": "Tableau or Power BI",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R3"
+     "requirement_id": "R2"
     },
     {
      "phrase": "Python",
@@ -874,7 +873,7 @@
      "requirement": "Python",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R4"
+     "requirement_id": "R3"
     },
     {
      "phrase": "Statistics",
@@ -883,7 +882,7 @@
      "requirement": "Statistics",
      "method": "judge",
      "recall_hit": null,
-     "requirement_id": "R5"
+     "requirement_id": "R4"
     },
     {
      "phrase": "2+ years of experience as a data analyst",
@@ -892,7 +891,7 @@
      "requirement": "2+ years of experience as a data analyst",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "Looker",
@@ -901,7 +900,7 @@
      "requirement": "Looker",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "dbt",
@@ -910,7 +909,7 @@
      "requirement": "dbt",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Excel",
@@ -919,7 +918,7 @@
      "requirement": "Excel",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "A degree in mathematics, statistics or a similar subject",
@@ -938,7 +937,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 25.69,
+   "seconds": 0.28,
    "error": "",
    "rows": [
     {
@@ -954,10 +953,10 @@
      "phrase": "Tableau or Power BI",
      "expected": "missing",
      "got": "missing",
-     "requirement": "Power BI",
+     "requirement": "Tableau or Power BI",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R3"
+     "requirement_id": "R2"
     },
     {
      "phrase": "Python",
@@ -966,7 +965,7 @@
      "requirement": "Python",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R4"
+     "requirement_id": "R3"
     },
     {
      "phrase": "Statistics",
@@ -975,7 +974,7 @@
      "requirement": "Statistics",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R5"
+     "requirement_id": "R4"
     },
     {
      "phrase": "2+ years of experience as a data analyst",
@@ -984,7 +983,7 @@
      "requirement": "2+ years of experience as a data analyst",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "Looker",
@@ -993,7 +992,7 @@
      "requirement": "Looker",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "dbt",
@@ -1002,7 +1001,7 @@
      "requirement": "dbt",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Excel",
@@ -1011,7 +1010,7 @@
      "requirement": "Excel",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "A degree in mathematics, statistics or a similar subject",
@@ -1027,10 +1026,10 @@
   {
    "jd": "data_engineer",
    "cv": "cv_data_tables",
-   "agreed": 9,
+   "agreed": 10,
    "total": 11,
    "judge_calls": 0,
-   "seconds": 26.6,
+   "seconds": 0.15,
    "error": "",
    "rows": [
     {
@@ -1072,11 +1071,11 @@
     {
      "phrase": "BigQuery or Snowflake",
      "expected": "matched",
-     "got": "missing",
-     "requirement": "Snowflake",
-     "method": "rerank",
-     "recall_hit": false,
-     "requirement_id": "R6"
+     "got": "matched",
+     "requirement": "BigQuery or Snowflake",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R5"
     },
     {
      "phrase": "3+ years of data engineering experience",
@@ -1085,7 +1084,7 @@
      "requirement": "3+ years of data engineering experience",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Spark",
@@ -1094,7 +1093,7 @@
      "requirement": "Spark",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Kafka",
@@ -1103,7 +1102,7 @@
      "requirement": "Kafka",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "Looker",
@@ -1112,7 +1111,7 @@
      "requirement": "Looker",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "Terraform",
@@ -1121,7 +1120,7 @@
      "requirement": "Terraform",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     },
     {
      "phrase": "A degree in a quantitative field such as mathematics or statistics",
@@ -1130,7 +1129,7 @@
      "requirement": "degree in a quantitative field such as mathematics or statistics",
      "method": "rerank",
      "recall_hit": true,
-     "requirement_id": "R12"
+     "requirement_id": "R11"
     }
    ]
   },
@@ -1140,7 +1139,7 @@
    "agreed": 10,
    "total": 11,
    "judge_calls": 0,
-   "seconds": 26.07,
+   "seconds": 0.23,
    "error": "",
    "rows": [
     {
@@ -1183,10 +1182,10 @@
      "phrase": "BigQuery or Snowflake",
      "expected": "missing",
      "got": "missing",
-     "requirement": "Snowflake",
+     "requirement": "BigQuery or Snowflake",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "3+ years of data engineering experience",
@@ -1195,7 +1194,7 @@
      "requirement": "3+ years of data engineering experience",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Spark",
@@ -1204,7 +1203,7 @@
      "requirement": "Spark",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Kafka",
@@ -1213,7 +1212,7 @@
      "requirement": "Kafka",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "Looker",
@@ -1222,7 +1221,7 @@
      "requirement": "Looker",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "Terraform",
@@ -1231,7 +1230,7 @@
      "requirement": "Terraform",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     },
     {
      "phrase": "A degree in a quantitative field such as mathematics or statistics",
@@ -1240,7 +1239,7 @@
      "requirement": "degree in a quantitative field such as mathematics or statistics",
      "method": "rerank",
      "recall_hit": true,
-     "requirement_id": "R12"
+     "requirement_id": "R11"
     }
    ]
   },
@@ -1250,7 +1249,7 @@
    "agreed": 10,
    "total": 11,
    "judge_calls": 0,
-   "seconds": 26.14,
+   "seconds": 0.33,
    "error": "",
    "rows": [
     {
@@ -1293,10 +1292,10 @@
      "phrase": "BigQuery or Snowflake",
      "expected": "missing",
      "got": "missing",
-     "requirement": "Snowflake",
+     "requirement": "BigQuery or Snowflake",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "3+ years of data engineering experience",
@@ -1305,7 +1304,7 @@
      "requirement": "3+ years of data engineering experience",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Spark",
@@ -1314,7 +1313,7 @@
      "requirement": "Spark",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Kafka",
@@ -1323,7 +1322,7 @@
      "requirement": "Kafka",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "Looker",
@@ -1332,7 +1331,7 @@
      "requirement": "Looker",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "Terraform",
@@ -1341,7 +1340,7 @@
      "requirement": "Terraform",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     },
     {
      "phrase": "A degree in a quantitative field such as mathematics or statistics",
@@ -1350,7 +1349,7 @@
      "requirement": "degree in a quantitative field such as mathematics or statistics",
      "method": "rerank",
      "recall_hit": true,
-     "requirement_id": "R12"
+     "requirement_id": "R11"
     }
    ]
   },
@@ -1360,7 +1359,7 @@
    "agreed": 10,
    "total": 11,
    "judge_calls": 0,
-   "seconds": 26.03,
+   "seconds": 0.27,
    "error": "",
    "rows": [
     {
@@ -1403,10 +1402,10 @@
      "phrase": "BigQuery or Snowflake",
      "expected": "missing",
      "got": "missing",
-     "requirement": "Snowflake",
+     "requirement": "BigQuery or Snowflake",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "3+ years of data engineering experience",
@@ -1415,7 +1414,7 @@
      "requirement": "3+ years of data engineering experience",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Spark",
@@ -1424,7 +1423,7 @@
      "requirement": "Spark",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Kafka",
@@ -1433,7 +1432,7 @@
      "requirement": "Kafka",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "Looker",
@@ -1442,7 +1441,7 @@
      "requirement": "Looker",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "Terraform",
@@ -1451,7 +1450,7 @@
      "requirement": "Terraform",
      "method": "synonym",
      "recall_hit": true,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     },
     {
      "phrase": "A degree in a quantitative field such as mathematics or statistics",
@@ -1460,7 +1459,7 @@
      "requirement": "degree in a quantitative field such as mathematics or statistics",
      "method": "rerank",
      "recall_hit": true,
-     "requirement_id": "R12"
+     "requirement_id": "R11"
     }
    ]
   },
@@ -1470,7 +1469,7 @@
    "agreed": 11,
    "total": 11,
    "judge_calls": 0,
-   "seconds": 26.07,
+   "seconds": 0.28,
    "error": "",
    "rows": [
     {
@@ -1513,10 +1512,10 @@
      "phrase": "BigQuery or Snowflake",
      "expected": "missing",
      "got": "missing",
-     "requirement": "Snowflake",
+     "requirement": "BigQuery or Snowflake",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "3+ years of data engineering experience",
@@ -1525,7 +1524,7 @@
      "requirement": "3+ years of data engineering experience",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Spark",
@@ -1534,7 +1533,7 @@
      "requirement": "Spark",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Kafka",
@@ -1543,7 +1542,7 @@
      "requirement": "Kafka",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "Looker",
@@ -1552,7 +1551,7 @@
      "requirement": "Looker",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "Terraform",
@@ -1561,7 +1560,7 @@
      "requirement": "Terraform",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     },
     {
      "phrase": "A degree in a quantitative field such as mathematics or statistics",
@@ -1570,7 +1569,7 @@
      "requirement": "degree in a quantitative field such as mathematics or statistics",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R12"
+     "requirement_id": "R11"
     }
    ]
   },
@@ -1580,7 +1579,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 29.6,
+   "seconds": 0.28,
    "error": "",
    "rows": [
     {
@@ -1605,7 +1604,7 @@
      "phrase": "CI/CD with GitHub Actions or Jenkins",
      "expected": "missing",
      "got": "missing",
-     "requirement": "CI/CD with GitHub Actions",
+     "requirement": "CI/CD with GitHub Actions or Jenkins",
      "method": "rerank",
      "recall_hit": null,
      "requirement_id": "R3"
@@ -1614,10 +1613,10 @@
      "phrase": "Go or Python",
      "expected": "matched",
      "got": "matched",
-     "requirement": "Python",
+     "requirement": "Go or Python",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R6"
+     "requirement_id": "R4"
     },
     {
      "phrase": "Prometheus",
@@ -1626,7 +1625,7 @@
      "requirement": "Prometheus",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R5"
     },
     {
      "phrase": "4+ years of DevOps or SRE experience",
@@ -1635,7 +1634,7 @@
      "requirement": "4+ years of DevOps or SRE experience",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Helm",
@@ -1644,7 +1643,7 @@
      "requirement": "Helm",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Argo CD",
@@ -1653,7 +1652,7 @@
      "requirement": "Argo CD",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R10"
+     "requirement_id": "R8"
     },
     {
      "phrase": "AWS",
@@ -1662,7 +1661,7 @@
      "requirement": "AWS",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R9"
     },
     {
      "phrase": "Loki",
@@ -1671,7 +1670,7 @@
      "requirement": "Loki",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R12"
+     "requirement_id": "R10"
     }
    ]
   },
@@ -1681,7 +1680,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 28.41,
+   "seconds": 0.25,
    "error": "",
    "rows": [
     {
@@ -1706,7 +1705,7 @@
      "phrase": "CI/CD with GitHub Actions or Jenkins",
      "expected": "missing",
      "got": "missing",
-     "requirement": "CI/CD with GitHub Actions",
+     "requirement": "CI/CD with GitHub Actions or Jenkins",
      "method": "rerank",
      "recall_hit": null,
      "requirement_id": "R3"
@@ -1715,10 +1714,10 @@
      "phrase": "Go or Python",
      "expected": "matched",
      "got": "matched",
-     "requirement": "Python",
+     "requirement": "Go or Python",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R6"
+     "requirement_id": "R4"
     },
     {
      "phrase": "Prometheus",
@@ -1727,7 +1726,7 @@
      "requirement": "Prometheus",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R5"
     },
     {
      "phrase": "4+ years of DevOps or SRE experience",
@@ -1736,7 +1735,7 @@
      "requirement": "4+ years of DevOps or SRE experience",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Helm",
@@ -1745,7 +1744,7 @@
      "requirement": "Helm",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Argo CD",
@@ -1754,7 +1753,7 @@
      "requirement": "Argo CD",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R10"
+     "requirement_id": "R8"
     },
     {
      "phrase": "AWS",
@@ -1763,7 +1762,7 @@
      "requirement": "AWS",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R9"
     },
     {
      "phrase": "Loki",
@@ -1772,7 +1771,7 @@
      "requirement": "Loki",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R12"
+     "requirement_id": "R10"
     }
    ]
   },
@@ -1782,7 +1781,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 28.47,
+   "seconds": 0.33,
    "error": "",
    "rows": [
     {
@@ -1807,7 +1806,7 @@
      "phrase": "CI/CD with GitHub Actions or Jenkins",
      "expected": "missing",
      "got": "missing",
-     "requirement": "CI/CD with GitHub Actions",
+     "requirement": "CI/CD with GitHub Actions or Jenkins",
      "method": "rerank",
      "recall_hit": null,
      "requirement_id": "R3"
@@ -1816,10 +1815,10 @@
      "phrase": "Go or Python",
      "expected": "matched",
      "got": "matched",
-     "requirement": "Python",
+     "requirement": "Go or Python",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R6"
+     "requirement_id": "R4"
     },
     {
      "phrase": "Prometheus",
@@ -1828,7 +1827,7 @@
      "requirement": "Prometheus",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R5"
     },
     {
      "phrase": "4+ years of DevOps or SRE experience",
@@ -1837,7 +1836,7 @@
      "requirement": "4+ years of DevOps or SRE experience",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Helm",
@@ -1846,7 +1845,7 @@
      "requirement": "Helm",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Argo CD",
@@ -1855,7 +1854,7 @@
      "requirement": "Argo CD",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R10"
+     "requirement_id": "R8"
     },
     {
      "phrase": "AWS",
@@ -1864,7 +1863,7 @@
      "requirement": "AWS",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R9"
     },
     {
      "phrase": "Loki",
@@ -1873,7 +1872,7 @@
      "requirement": "Loki",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R12"
+     "requirement_id": "R10"
     }
    ]
   },
@@ -1882,8 +1881,8 @@
    "cv": "cv_textbox_sidebar",
    "agreed": 9,
    "total": 10,
-   "judge_calls": 1,
-   "seconds": 36.39,
+   "judge_calls": 0,
+   "seconds": 0.12,
    "error": "",
    "rows": [
     {
@@ -1908,8 +1907,8 @@
      "phrase": "CI/CD with GitHub Actions or Jenkins",
      "expected": "matched",
      "got": "matched",
-     "requirement": "CI/CD with GitHub Actions",
-     "method": "judge",
+     "requirement": "CI/CD with GitHub Actions or Jenkins",
+     "method": "synonym",
      "recall_hit": true,
      "requirement_id": "R3"
     },
@@ -1917,10 +1916,10 @@
      "phrase": "Go or Python",
      "expected": "matched",
      "got": "matched",
-     "requirement": "Python",
+     "requirement": "Go or Python",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R6"
+     "requirement_id": "R4"
     },
     {
      "phrase": "Prometheus",
@@ -1929,7 +1928,7 @@
      "requirement": "Prometheus",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R5"
     },
     {
      "phrase": "4+ years of DevOps or SRE experience",
@@ -1938,7 +1937,7 @@
      "requirement": "4+ years of DevOps or SRE experience",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Helm",
@@ -1947,7 +1946,7 @@
      "requirement": "Helm",
      "method": "synonym",
      "recall_hit": true,
-     "requirement_id": "R9"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Argo CD",
@@ -1956,7 +1955,7 @@
      "requirement": "Argo CD",
      "method": "synonym",
      "recall_hit": true,
-     "requirement_id": "R10"
+     "requirement_id": "R8"
     },
     {
      "phrase": "AWS",
@@ -1965,7 +1964,7 @@
      "requirement": "AWS",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R9"
     },
     {
      "phrase": "Loki",
@@ -1974,7 +1973,7 @@
      "requirement": "Loki",
      "method": "synonym",
      "recall_hit": true,
-     "requirement_id": "R12"
+     "requirement_id": "R10"
     }
    ]
   },
@@ -1984,7 +1983,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 28.41,
+   "seconds": 0.29,
    "error": "",
    "rows": [
     {
@@ -2009,7 +2008,7 @@
      "phrase": "CI/CD with GitHub Actions or Jenkins",
      "expected": "missing",
      "got": "missing",
-     "requirement": "CI/CD with GitHub Actions",
+     "requirement": "CI/CD with GitHub Actions or Jenkins",
      "method": "rerank",
      "recall_hit": null,
      "requirement_id": "R3"
@@ -2018,10 +2017,10 @@
      "phrase": "Go or Python",
      "expected": "missing",
      "got": "missing",
-     "requirement": "Python",
+     "requirement": "Go or Python",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R6"
+     "requirement_id": "R4"
     },
     {
      "phrase": "Prometheus",
@@ -2030,7 +2029,7 @@
      "requirement": "Prometheus",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R5"
     },
     {
      "phrase": "4+ years of DevOps or SRE experience",
@@ -2039,7 +2038,7 @@
      "requirement": "4+ years of DevOps or SRE experience",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Helm",
@@ -2048,7 +2047,7 @@
      "requirement": "Helm",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Argo CD",
@@ -2057,7 +2056,7 @@
      "requirement": "Argo CD",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R10"
+     "requirement_id": "R8"
     },
     {
      "phrase": "AWS",
@@ -2066,7 +2065,7 @@
      "requirement": "AWS",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R9"
     },
     {
      "phrase": "Loki",
@@ -2075,25 +2074,25 @@
      "requirement": "Loki",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R12"
+     "requirement_id": "R10"
     }
    ]
   },
   {
    "jd": "eng_manager",
    "cv": "cv_data_tables",
-   "agreed": 7,
+   "agreed": 10,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 27.88,
+   "judge_calls": 1,
+   "seconds": 0.24,
    "error": "",
    "rows": [
     {
      "phrase": "Team leadership",
      "expected": "partial",
-     "got": "missing",
+     "got": "partial",
      "requirement": "Team leadership",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": true,
      "requirement_id": "R1"
     },
@@ -2111,36 +2110,36 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Hiring engineers",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R3"
     },
     {
      "phrase": "Agile or Scrum",
      "expected": "missing",
-     "got": "unparsed",
-     "requirement": "",
-     "method": "",
+     "got": "missing",
+     "requirement": "Agile or Scrum",
+     "method": "rerank",
      "recall_hit": null,
-     "requirement_id": ""
+     "requirement_id": "R4"
     },
     {
      "phrase": "Code review",
      "expected": "missing",
      "got": "missing",
      "requirement": "Code review",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "Stakeholder communication",
      "expected": "missing",
      "got": "missing",
      "requirement": "Stakeholder communication",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Fluent English",
@@ -2149,16 +2148,16 @@
      "requirement": "Fluent English",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Based in London or able to come to the London office twice a week",
      "expected": "missing",
-     "got": "unparsed",
-     "requirement": "",
-     "method": "",
+     "got": "missing",
+     "requirement": "Able to come to the London office twice a week",
+     "method": "rerank",
      "recall_hit": null,
-     "requirement_id": ""
+     "requirement_id": "R9"
     },
     {
      "phrase": "Python",
@@ -2185,16 +2184,16 @@
    "cv": "cv_layout_table",
    "agreed": 8,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 26.86,
+   "judge_calls": 1,
+   "seconds": 0.2,
    "error": "",
    "rows": [
     {
      "phrase": "Team leadership",
      "expected": "missing",
-     "got": "missing",
+     "got": "partial",
      "requirement": "Team leadership",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R1"
     },
@@ -2212,36 +2211,36 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Hiring engineers",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R3"
     },
     {
      "phrase": "Agile or Scrum",
      "expected": "missing",
-     "got": "unparsed",
-     "requirement": "",
-     "method": "",
+     "got": "missing",
+     "requirement": "Agile or Scrum",
+     "method": "rerank",
      "recall_hit": null,
-     "requirement_id": ""
+     "requirement_id": "R4"
     },
     {
      "phrase": "Code review",
      "expected": "missing",
      "got": "missing",
      "requirement": "Code review",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "Stakeholder communication",
      "expected": "missing",
-     "got": "missing",
+     "got": "partial",
      "requirement": "Stakeholder communication",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Fluent English",
@@ -2250,16 +2249,16 @@
      "requirement": "Fluent English",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Based in London or able to come to the London office twice a week",
      "expected": "missing",
-     "got": "unparsed",
-     "requirement": "",
-     "method": "",
+     "got": "missing",
+     "requirement": "Able to come to the London office twice a week",
+     "method": "rerank",
      "recall_hit": null,
-     "requirement_id": ""
+     "requirement_id": "R9"
     },
     {
      "phrase": "Python",
@@ -2284,18 +2283,18 @@
   {
    "jd": "eng_manager",
    "cv": "cv_single_column",
-   "agreed": 7,
+   "agreed": 10,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 26.87,
+   "judge_calls": 1,
+   "seconds": 0.27,
    "error": "",
    "rows": [
     {
      "phrase": "Team leadership",
      "expected": "partial",
-     "got": "missing",
+     "got": "partial",
      "requirement": "Team leadership",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": true,
      "requirement_id": "R1"
     },
@@ -2313,18 +2312,18 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Hiring engineers",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R3"
     },
     {
      "phrase": "Agile or Scrum",
      "expected": "missing",
-     "got": "unparsed",
-     "requirement": "",
-     "method": "",
+     "got": "missing",
+     "requirement": "Agile or Scrum",
+     "method": "rerank",
      "recall_hit": null,
-     "requirement_id": ""
+     "requirement_id": "R4"
     },
     {
      "phrase": "Code review",
@@ -2333,16 +2332,16 @@
      "requirement": "Code review",
      "method": "synonym",
      "recall_hit": true,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "Stakeholder communication",
      "expected": "missing",
      "got": "missing",
      "requirement": "Stakeholder communication",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Fluent English",
@@ -2351,16 +2350,16 @@
      "requirement": "Fluent English",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Based in London or able to come to the London office twice a week",
      "expected": "missing",
-     "got": "unparsed",
-     "requirement": "",
-     "method": "",
+     "got": "missing",
+     "requirement": "Able to come to the London office twice a week",
+     "method": "rerank",
      "recall_hit": null,
-     "requirement_id": ""
+     "requirement_id": "R9"
     },
     {
      "phrase": "Python",
@@ -2385,18 +2384,18 @@
   {
    "jd": "eng_manager",
    "cv": "cv_textbox_sidebar",
-   "agreed": 7,
+   "agreed": 9,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 26.81,
+   "judge_calls": 1,
+   "seconds": 0.22,
    "error": "",
    "rows": [
     {
      "phrase": "Team leadership",
      "expected": "partial",
-     "got": "missing",
+     "got": "partial",
      "requirement": "Team leadership",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": true,
      "requirement_id": "R1"
     },
@@ -2414,36 +2413,36 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Hiring engineers",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R3"
     },
     {
      "phrase": "Agile or Scrum",
      "expected": "missing",
-     "got": "unparsed",
-     "requirement": "",
-     "method": "",
+     "got": "missing",
+     "requirement": "Agile or Scrum",
+     "method": "rerank",
      "recall_hit": null,
-     "requirement_id": ""
+     "requirement_id": "R4"
     },
     {
      "phrase": "Code review",
      "expected": "missing",
      "got": "missing",
      "requirement": "Code review",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "Stakeholder communication",
      "expected": "missing",
-     "got": "missing",
+     "got": "partial",
      "requirement": "Stakeholder communication",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Fluent English",
@@ -2452,16 +2451,16 @@
      "requirement": "Fluent English",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Based in London or able to come to the London office twice a week",
      "expected": "missing",
-     "got": "unparsed",
-     "requirement": "",
-     "method": "",
+     "got": "missing",
+     "requirement": "Able to come to the London office twice a week",
+     "method": "rerank",
      "recall_hit": null,
-     "requirement_id": ""
+     "requirement_id": "R9"
     },
     {
      "phrase": "Python",
@@ -2486,10 +2485,10 @@
   {
    "jd": "eng_manager",
    "cv": "cv_word_template_sdt",
-   "agreed": 8,
+   "agreed": 10,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 26.83,
+   "judge_calls": 1,
+   "seconds": 0.21,
    "error": "",
    "rows": [
     {
@@ -2497,7 +2496,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Team leadership",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R1"
     },
@@ -2515,36 +2514,36 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Hiring engineers",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R3"
     },
     {
      "phrase": "Agile or Scrum",
      "expected": "missing",
-     "got": "unparsed",
-     "requirement": "",
-     "method": "",
+     "got": "missing",
+     "requirement": "Agile or Scrum",
+     "method": "rerank",
      "recall_hit": null,
-     "requirement_id": ""
+     "requirement_id": "R4"
     },
     {
      "phrase": "Code review",
      "expected": "missing",
      "got": "missing",
      "requirement": "Code review",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "Stakeholder communication",
      "expected": "missing",
      "got": "missing",
      "requirement": "Stakeholder communication",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Fluent English",
@@ -2553,16 +2552,16 @@
      "requirement": "Fluent English",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "Based in London or able to come to the London office twice a week",
      "expected": "missing",
-     "got": "unparsed",
-     "requirement": "",
-     "method": "",
+     "got": "missing",
+     "requirement": "Able to come to the London office twice a week",
+     "method": "rerank",
      "recall_hit": null,
-     "requirement_id": ""
+     "requirement_id": "R9"
     },
     {
      "phrase": "Python",
@@ -2590,7 +2589,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 1,
-   "seconds": 34.97,
+   "seconds": 0.29,
    "error": "",
    "rows": [
     {
@@ -2625,7 +2624,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Accessibility (WCAG)",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R4"
     },
@@ -2633,7 +2632,7 @@
      "phrase": "End-to-end testing with Playwright or Cypress",
      "expected": "missing",
      "got": "missing",
-     "requirement": "End-to-end testing with Playwright",
+     "requirement": "End-to-end testing with Playwright or Cypress",
      "method": "rerank",
      "recall_hit": null,
      "requirement_id": "R5"
@@ -2645,7 +2644,7 @@
      "requirement": "3+ years of frontend development",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Next.js",
@@ -2654,7 +2653,7 @@
      "requirement": "Next.js",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "GraphQL",
@@ -2663,16 +2662,16 @@
      "requirement": "GraphQL",
      "method": "judge",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "Design systems",
      "expected": "missing",
      "got": "missing",
      "requirement": "Design systems",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "Node.js",
@@ -2681,7 +2680,7 @@
      "requirement": "Node.js",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     }
    ]
   },
@@ -2690,8 +2689,8 @@
    "cv": "cv_layout_table",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 25.79,
+   "judge_calls": 1,
+   "seconds": 0.25,
    "error": "",
    "rows": [
     {
@@ -2726,7 +2725,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Accessibility (WCAG)",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R4"
     },
@@ -2734,7 +2733,7 @@
      "phrase": "End-to-end testing with Playwright or Cypress",
      "expected": "missing",
      "got": "missing",
-     "requirement": "End-to-end testing with Playwright",
+     "requirement": "End-to-end testing with Playwright or Cypress",
      "method": "rerank",
      "recall_hit": null,
      "requirement_id": "R5"
@@ -2746,7 +2745,7 @@
      "requirement": "3+ years of frontend development",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Next.js",
@@ -2755,7 +2754,7 @@
      "requirement": "Next.js",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "GraphQL",
@@ -2764,16 +2763,16 @@
      "requirement": "GraphQL",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "Design systems",
      "expected": "missing",
      "got": "missing",
      "requirement": "Design systems",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "Node.js",
@@ -2782,7 +2781,7 @@
      "requirement": "Node.js",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     }
    ]
   },
@@ -2791,8 +2790,8 @@
    "cv": "cv_single_column",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 25.77,
+   "judge_calls": 1,
+   "seconds": 0.32,
    "error": "",
    "rows": [
     {
@@ -2835,7 +2834,7 @@
      "phrase": "End-to-end testing with Playwright or Cypress",
      "expected": "missing",
      "got": "missing",
-     "requirement": "End-to-end testing with Playwright",
+     "requirement": "End-to-end testing with Playwright or Cypress",
      "method": "rerank",
      "recall_hit": null,
      "requirement_id": "R5"
@@ -2847,7 +2846,7 @@
      "requirement": "3+ years of frontend development",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Next.js",
@@ -2856,7 +2855,7 @@
      "requirement": "Next.js",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "GraphQL",
@@ -2865,16 +2864,16 @@
      "requirement": "GraphQL",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "Design systems",
      "expected": "missing",
      "got": "missing",
      "requirement": "Design systems",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "Node.js",
@@ -2883,7 +2882,7 @@
      "requirement": "Node.js",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     }
    ]
   },
@@ -2892,8 +2891,8 @@
    "cv": "cv_textbox_sidebar",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 25.7,
+   "judge_calls": 1,
+   "seconds": 0.23,
    "error": "",
    "rows": [
     {
@@ -2928,7 +2927,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Accessibility (WCAG)",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R4"
     },
@@ -2936,7 +2935,7 @@
      "phrase": "End-to-end testing with Playwright or Cypress",
      "expected": "missing",
      "got": "missing",
-     "requirement": "End-to-end testing with Playwright",
+     "requirement": "End-to-end testing with Playwright or Cypress",
      "method": "rerank",
      "recall_hit": null,
      "requirement_id": "R5"
@@ -2948,7 +2947,7 @@
      "requirement": "3+ years of frontend development",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Next.js",
@@ -2957,7 +2956,7 @@
      "requirement": "Next.js",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "GraphQL",
@@ -2966,16 +2965,16 @@
      "requirement": "GraphQL",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "Design systems",
      "expected": "missing",
      "got": "missing",
      "requirement": "Design systems",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "Node.js",
@@ -2984,7 +2983,7 @@
      "requirement": "Node.js",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     }
    ]
   },
@@ -2993,8 +2992,8 @@
    "cv": "cv_word_template_sdt",
    "agreed": 9,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 25.62,
+   "judge_calls": 1,
+   "seconds": 0.15,
    "error": "",
    "rows": [
     {
@@ -3037,7 +3036,7 @@
      "phrase": "End-to-end testing with Playwright or Cypress",
      "expected": "matched",
      "got": "matched",
-     "requirement": "End-to-end testing with Playwright",
+     "requirement": "End-to-end testing with Playwright or Cypress",
      "method": "rerank",
      "recall_hit": true,
      "requirement_id": "R5"
@@ -3049,7 +3048,7 @@
      "requirement": "3+ years of frontend development",
      "method": "years",
      "recall_hit": null,
-     "requirement_id": "R7"
+     "requirement_id": "R6"
     },
     {
      "phrase": "Next.js",
@@ -3058,7 +3057,7 @@
      "requirement": "Next.js",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R8"
+     "requirement_id": "R7"
     },
     {
      "phrase": "GraphQL",
@@ -3067,16 +3066,16 @@
      "requirement": "GraphQL",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "Design systems",
      "expected": "matched",
      "got": "missing",
      "requirement": "Design systems",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": true,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "Node.js",
@@ -3085,7 +3084,7 @@
      "requirement": "Node.js",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     }
    ]
   },
@@ -3095,7 +3094,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 24.53,
+   "seconds": 0.23,
    "error": "",
    "rows": [
     {
@@ -3196,7 +3195,7 @@
    "agreed": 9,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 23.88,
+   "seconds": 0.12,
    "error": "",
    "rows": [
     {
@@ -3297,7 +3296,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 23.98,
+   "seconds": 0.22,
    "error": "",
    "rows": [
     {
@@ -3398,7 +3397,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 23.97,
+   "seconds": 0.18,
    "error": "",
    "rows": [
     {
@@ -3499,7 +3498,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 23.96,
+   "seconds": 0.2,
    "error": "",
    "rows": [
     {
@@ -3600,7 +3599,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 24.81,
+   "seconds": 0.21,
    "error": "",
    "rows": [
     {
@@ -3616,10 +3615,10 @@
      "phrase": "PyTorch or TensorFlow",
      "expected": "missing",
      "got": "missing",
-     "requirement": "TensorFlow",
+     "requirement": "PyTorch or TensorFlow",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R3"
+     "requirement_id": "R2"
     },
     {
      "phrase": "MLOps",
@@ -3628,7 +3627,7 @@
      "requirement": "MLOps",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R4"
+     "requirement_id": "R3"
     },
     {
      "phrase": "SQL",
@@ -3637,7 +3636,7 @@
      "requirement": "SQL",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R5"
+     "requirement_id": "R4"
     },
     {
      "phrase": "Docker",
@@ -3646,7 +3645,7 @@
      "requirement": "Docker",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "MSc in Computer Science, Machine Learning or a related field",
@@ -3664,7 +3663,7 @@
      "requirement": "Spark",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "Kubernetes",
@@ -3673,7 +3672,7 @@
      "requirement": "Kubernetes",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "AWS",
@@ -3682,7 +3681,7 @@
      "requirement": "AWS",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     }
    ]
   },
@@ -3692,7 +3691,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 24.24,
+   "seconds": 0.18,
    "error": "",
    "rows": [
     {
@@ -3708,10 +3707,10 @@
      "phrase": "PyTorch or TensorFlow",
      "expected": "missing",
      "got": "missing",
-     "requirement": "TensorFlow",
+     "requirement": "PyTorch or TensorFlow",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R3"
+     "requirement_id": "R2"
     },
     {
      "phrase": "MLOps",
@@ -3720,7 +3719,7 @@
      "requirement": "MLOps",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R4"
+     "requirement_id": "R3"
     },
     {
      "phrase": "SQL",
@@ -3729,7 +3728,7 @@
      "requirement": "SQL",
      "method": "rerank",
      "recall_hit": true,
-     "requirement_id": "R5"
+     "requirement_id": "R4"
     },
     {
      "phrase": "Docker",
@@ -3738,7 +3737,7 @@
      "requirement": "Docker",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "MSc in Computer Science, Machine Learning or a related field",
@@ -3756,7 +3755,7 @@
      "requirement": "Spark",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "Kubernetes",
@@ -3765,7 +3764,7 @@
      "requirement": "Kubernetes",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "AWS",
@@ -3774,7 +3773,7 @@
      "requirement": "AWS",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     }
    ]
   },
@@ -3784,7 +3783,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 24.3,
+   "seconds": 0.24,
    "error": "",
    "rows": [
     {
@@ -3800,10 +3799,10 @@
      "phrase": "PyTorch or TensorFlow",
      "expected": "missing",
      "got": "missing",
-     "requirement": "TensorFlow",
+     "requirement": "PyTorch or TensorFlow",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R3"
+     "requirement_id": "R2"
     },
     {
      "phrase": "MLOps",
@@ -3812,7 +3811,7 @@
      "requirement": "MLOps",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R4"
+     "requirement_id": "R3"
     },
     {
      "phrase": "SQL",
@@ -3821,7 +3820,7 @@
      "requirement": "SQL",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R5"
+     "requirement_id": "R4"
     },
     {
      "phrase": "Docker",
@@ -3830,7 +3829,7 @@
      "requirement": "Docker",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "MSc in Computer Science, Machine Learning or a related field",
@@ -3848,7 +3847,7 @@
      "requirement": "Spark",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "Kubernetes",
@@ -3857,7 +3856,7 @@
      "requirement": "Kubernetes",
      "method": "synonym",
      "recall_hit": true,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "AWS",
@@ -3866,7 +3865,7 @@
      "requirement": "AWS",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     }
    ]
   },
@@ -3876,7 +3875,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 24.22,
+   "seconds": 0.18,
    "error": "",
    "rows": [
     {
@@ -3892,10 +3891,10 @@
      "phrase": "PyTorch or TensorFlow",
      "expected": "missing",
      "got": "missing",
-     "requirement": "TensorFlow",
+     "requirement": "PyTorch or TensorFlow",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R3"
+     "requirement_id": "R2"
     },
     {
      "phrase": "MLOps",
@@ -3904,7 +3903,7 @@
      "requirement": "MLOps",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R4"
+     "requirement_id": "R3"
     },
     {
      "phrase": "SQL",
@@ -3913,7 +3912,7 @@
      "requirement": "SQL",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R5"
+     "requirement_id": "R4"
     },
     {
      "phrase": "Docker",
@@ -3922,7 +3921,7 @@
      "requirement": "Docker",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "MSc in Computer Science, Machine Learning or a related field",
@@ -3940,7 +3939,7 @@
      "requirement": "Spark",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "Kubernetes",
@@ -3949,7 +3948,7 @@
      "requirement": "Kubernetes",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "AWS",
@@ -3958,7 +3957,7 @@
      "requirement": "AWS",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     }
    ]
   },
@@ -3968,7 +3967,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 24.22,
+   "seconds": 0.29,
    "error": "",
    "rows": [
     {
@@ -3984,10 +3983,10 @@
      "phrase": "PyTorch or TensorFlow",
      "expected": "missing",
      "got": "missing",
-     "requirement": "TensorFlow",
+     "requirement": "PyTorch or TensorFlow",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R3"
+     "requirement_id": "R2"
     },
     {
      "phrase": "MLOps",
@@ -3996,7 +3995,7 @@
      "requirement": "MLOps",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R4"
+     "requirement_id": "R3"
     },
     {
      "phrase": "SQL",
@@ -4005,7 +4004,7 @@
      "requirement": "SQL",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R5"
+     "requirement_id": "R4"
     },
     {
      "phrase": "Docker",
@@ -4014,7 +4013,7 @@
      "requirement": "Docker",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R6"
+     "requirement_id": "R5"
     },
     {
      "phrase": "MSc in Computer Science, Machine Learning or a related field",
@@ -4032,7 +4031,7 @@
      "requirement": "Spark",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": "R8"
     },
     {
      "phrase": "Kubernetes",
@@ -4041,7 +4040,7 @@
      "requirement": "Kubernetes",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "AWS",
@@ -4050,7 +4049,7 @@
      "requirement": "AWS",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     }
    ]
   },
@@ -4060,7 +4059,7 @@
    "agreed": 9,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 23.73,
+   "seconds": 0.3,
    "error": "",
    "rows": [
     {
@@ -4152,7 +4151,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 22.78,
+   "seconds": 0.23,
    "error": "",
    "rows": [
     {
@@ -4244,7 +4243,7 @@
    "agreed": 9,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 22.8,
+   "seconds": 0.29,
    "error": "",
    "rows": [
     {
@@ -4333,10 +4332,10 @@
   {
    "jd": "mobile_app",
    "cv": "cv_textbox_sidebar",
-   "agreed": 8,
+   "agreed": 9,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 22.78,
+   "seconds": 0.19,
    "error": "",
    "rows": [
     {
@@ -4405,9 +4404,9 @@
     {
      "phrase": "CI/CD",
      "expected": "matched",
-     "got": "missing",
+     "got": "matched",
      "requirement": "CI/CD",
-     "method": "rerank",
+     "method": "kind",
      "recall_hit": false,
      "requirement_id": "R8"
     },
@@ -4428,7 +4427,7 @@
    "agreed": 9,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 22.76,
+   "seconds": 0.24,
    "error": "",
    "rows": [
     {
@@ -4519,8 +4518,8 @@
    "cv": "cv_data_tables",
    "agreed": 9,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 23.19,
+   "judge_calls": 1,
+   "seconds": 0.24,
    "error": "",
    "rows": [
     {
@@ -4564,7 +4563,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Incident response and on-call experience",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R5"
     },
@@ -4611,8 +4610,8 @@
    "cv": "cv_layout_table",
    "agreed": 9,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 22.59,
+   "judge_calls": 1,
+   "seconds": 0.21,
    "error": "",
    "rows": [
     {
@@ -4656,7 +4655,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Incident response and on-call experience",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R5"
     },
@@ -4703,8 +4702,8 @@
    "cv": "cv_single_column",
    "agreed": 9,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 22.66,
+   "judge_calls": 1,
+   "seconds": 0.29,
    "error": "",
    "rows": [
     {
@@ -4748,7 +4747,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Incident response and on-call experience",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R5"
     },
@@ -4795,8 +4794,8 @@
    "cv": "cv_textbox_sidebar",
    "agreed": 9,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 22.54,
+   "judge_calls": 1,
+   "seconds": 0.16,
    "error": "",
    "rows": [
     {
@@ -4840,7 +4839,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Incident response and on-call experience",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R5"
     },
@@ -4887,8 +4886,8 @@
    "cv": "cv_word_template_sdt",
    "agreed": 9,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 22.62,
+   "judge_calls": 1,
+   "seconds": 0.23,
    "error": "",
    "rows": [
     {
@@ -4932,7 +4931,7 @@
      "expected": "missing",
      "got": "missing",
      "requirement": "Incident response and on-call experience",
-     "method": "rerank",
+     "method": "judge",
      "recall_hit": null,
      "requirement_id": "R5"
     },

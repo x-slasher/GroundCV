@@ -601,7 +601,9 @@ class ForgetTool(Tool):
     output_model = ForgetOutput
 
     async def run(self, ctx: ToolContext, state: SessionState, data: ForgetInput) -> ForgetOutput:
-        key = skill_key(data.skill)
+        # A stored key is used as it is: a degree, years or location key is not a skill phrase.
+        stored = data.skill in _stored(ctx) or any(a.key == data.skill for a in state.answers)
+        key = data.skill if stored else skill_key(data.skill)
         forgotten = ctx.profile.forget(key)
         before = len(state.answers)
         state.answers = [a for a in state.answers if a.key != key]

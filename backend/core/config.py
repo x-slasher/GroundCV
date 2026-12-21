@@ -50,6 +50,9 @@ class Settings(BaseSettings):
     reranker: str = "jina-reranker-v1-tiny-en"  # registry name; empty switches it off (R24)
     rerank_low: float = 0.55  # tuned in Stage 2 (evals/reports/stage2_ablation.md)
     rerank_high: float = 0.60  # tuned in Stage 2 (evals/reports/stage2_ablation.md)
+    # Stage 13: the main model also judges items that describe a skill ("concurrency") when the
+    # reranker finds no similar wording; named tools are still decided without it
+    judge_described: bool = True
     nli_model: str = "nli-deberta-v3-small"  # adopted in Stage 4; empty switches it off (R24)
     nli_pass: float = 0.80
     nli_fail: float = 0.50

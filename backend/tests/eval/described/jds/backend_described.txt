@@ -1,0 +1,22 @@
+Backend Developer, Example Lantern Travel
+
+Example Lantern Travel sells train tickets online. We are looking for a developer for our
+booking services.
+
+You have
+- 5+ years of software development or equivalent experience
+- Designing database schemas
+- Building web APIs
+- Improving application performance
+- Systems that handle high traffic
+- Data pipelines
+- Self-motivated and proactive
+
+It helps if you know
+- Web accessibility
+- Customer support
+- NoSQL databases
+- Machine learning
+- Leading a team of engineers
+
+You can work from home two days a week.

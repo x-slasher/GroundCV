@@ -53,6 +53,10 @@ EVAL_CVS = (
 # labels and CVs, kept apart so the reviewed tech set and its baseline do not change.
 NONTECH_DIR = EVAL_DIR / "nontech"
 NONTECH_CVS = ("cv_teacher", "cv_sales", "cv_marketing", "cv_student")
+# Job posts that describe skills instead of naming tools (Stage 13). Draft labels: no baseline
+# until the owner's review.
+DESCRIBED_DIR = EVAL_DIR / "described"
+DESCRIBED_CVS = ("cv_single_column", "cv_textbox_sidebar")
 
 
 # ---------------------------------------------------------------------------

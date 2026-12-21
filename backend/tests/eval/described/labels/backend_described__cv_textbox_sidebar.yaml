@@ -1,0 +1,23 @@
+# Labels drafted by Claude Code on 2026-12-20, before any run; waiting for the owner's review.
+jd: backend_described
+cv: cv_textbox_sidebar
+draft: true
+items:
+- phrase: "5+ years of software development or equivalent experience"
+  status: matched
+- phrase: "Designing database schemas"
+  status: missing
+- phrase: "Building web APIs"
+  status: missing
+- phrase: "Data pipelines"
+  status: missing
+- phrase: "Web accessibility"
+  status: missing
+- phrase: "Customer support"
+  status: missing
+- phrase: "NoSQL databases"
+  status: missing
+- phrase: "Machine learning"
+  status: missing
+- phrase: "Leading a team of engineers"
+  status: missing

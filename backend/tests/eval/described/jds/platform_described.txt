@@ -1,0 +1,22 @@
+Platform Engineer, Example Orchard Cloud
+
+Example Orchard Cloud runs software for farm shops. Our platform team helps forty developers
+ship safely.
+
+Requirements
+- Container orchestration
+- 4–6 years in a platform engineering or similar role
+- Build and release pipelines
+- Teaching other engineers
+- Log management
+- Reducing infrastructure costs
+- Programming in Go or Python
+- A collaborative mindset
+
+Nice to have
+- Billing or payment systems
+- Mobile app development
+- Frontend frameworks
+- Message queues
+
+The role comes with private health cover and a cycle scheme.

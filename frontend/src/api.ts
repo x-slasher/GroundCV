@@ -1,4 +1,4 @@
-import type { Health, ServerEvent } from "./types";
+import type { Health, MyData, ServerEvent } from "./types";
 
 export async function openSession(): Promise<string> {
   const response = await fetch("/api/sessions", { method: "POST" });
@@ -23,6 +23,31 @@ export async function stop(session: string): Promise<void> {
 export async function health(): Promise<Health> {
   const response = await fetch("/api/health");
   return (await response.json()) as Health;
+}
+
+/** The reply's data, or an error with the server's own message. */
+async function checked(response: Response): Promise<unknown> {
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const detail = (body as { detail?: unknown }).detail;
+    throw new Error(typeof detail === "string" ? detail : "Something went wrong.");
+  }
+  return body;
+}
+
+const post = (url: string, body: object) =>
+  fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+export async function loadMyData(): Promise<MyData> {
+  return (await checked(await fetch("/api/my-data"))) as MyData;
+}
+
+export async function forgetAnswer(key: string): Promise<void> {
+  await checked(await post("/api/my-data/forget", { key }));
+}
+
+export async function deleteMyData(): Promise<void> {
+  await checked(await post("/api/my-data/delete", { confirm: true }));
 }
 
 export function fileUrl(session: string, fileId: string): string {

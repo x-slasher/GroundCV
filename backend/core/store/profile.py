@@ -61,6 +61,7 @@ class Profile:
         # Used from one event loop, sometimes via worker threads; access is sequential.
         self.conn = sqlite3.connect(self.db_path, check_same_thread=False)
         self.conn.execute("PRAGMA foreign_keys = ON")
+        self.conn.execute("PRAGMA secure_delete = ON")  # a forgotten answer leaves the disk too
         self._migrate()
 
     def close(self) -> None:

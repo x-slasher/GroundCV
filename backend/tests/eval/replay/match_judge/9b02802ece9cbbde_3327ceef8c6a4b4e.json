@@ -1,0 +1,39 @@
+{
+ "fixed_sha256": "9b02802ece9cbbdef0e50ab097b4a5335c427564e576133cbed0583ba6e0727d",
+ "prompt_name": "match_judge",
+ "response": {
+  "results": [
+   {
+    "fact_ids": [
+     "F014"
+    ],
+    "note": "",
+    "requirement_id": "R1",
+    "status": "matched"
+   },
+   {
+    "fact_ids": [],
+    "note": "The CV does not mention hiring engineers.",
+    "requirement_id": "R3",
+    "status": "missing"
+   },
+   {
+    "fact_ids": [],
+    "note": "The CV does not mention code review.",
+    "requirement_id": "R5",
+    "status": "missing"
+   },
+   {
+    "fact_ids": [
+     "F009",
+     "F011"
+    ],
+    "note": "Your CV shows project impact, but not explicit stakeholder communication.",
+    "requirement_id": "R6",
+    "status": "partial"
+   }
+  ]
+ },
+ "schema": "JudgeReply",
+ "variables_sha256": "3327ceef8c6a4b4ed15de7c4f10f8ee028a2c3bee37c15c1756a06ddfb04868f"
+}
