@@ -20,8 +20,20 @@ jobs:
       - name: Install Ollama and models
         run: |
           curl -fsSL https://ollama.com/install.sh | sh
-          ollama pull gemma4:e4b
-          ollama pull qwen3-embedding:0.6b
+          # The installer starts the server as its last step and does not wait for it.
+          for i in $(seq 60); do
+            curl -fsS http://127.0.0.1:11434/api/version && break
+            sleep 1
+          done
+          for model in gemma4:e4b qwen3-embedding:0.6b; do
+            ollama pull "$model" || { sleep 15; ollama pull "$model"; }
+          done
+      - name: Ollama log (only when the step above failed)
+        if: failure()
+        run: |
+          df -h /
+          systemctl status ollama --no-pager || true
+          journalctl -u ollama --no-pager -n 50 || true
       - run: |
           sudo apt-get update
           sudo apt-get install -y libreoffice-writer poppler-utils fonts-crosextra-carlito \
