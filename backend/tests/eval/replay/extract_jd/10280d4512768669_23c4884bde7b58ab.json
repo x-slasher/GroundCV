@@ -1,0 +1,55 @@
+{
+ "fixed_sha256": "10280d451276866998eec97ce81dc24d62aabc0390c66a1666a85874b7a0e03f",
+ "prompt_name": "extract_jd",
+ "response": {
+  "requirements": [
+   {
+    "category": "skill",
+    "text": "Linux",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Kubernetes",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Prometheus",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Grafana",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Incident response and on-call experience",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Python or Go",
+    "type": "must"
+   },
+   {
+    "category": "experience_years",
+    "text": "5+ years of experience in operations or SRE",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Terraform",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "Kafka",
+    "type": "nice"
+   }
+  ]
+ },
+ "schema": "JDReply",
+ "variables_sha256": "23c4884bde7b58abb74aded7828c8a6474f5209217c4a13534ba701059da0998"
+}

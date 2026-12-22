@@ -107,6 +107,31 @@ describe("UI-T05 progress", () => {
     expect(screen.queryByRole("status")).toBeNull();
     expect(screen.getByText("Done: 3 steps")).toBeTruthy();
   });
+
+  it("CHAT-T21: shows moving dots after sending, until the reply is done", async () => {
+    await renderApp();
+    expect(screen.queryByLabelText("Working on your reply")).toBeNull();
+    let release = () => {};
+    api.hold = new Promise<void>((r) => (release = r));
+    api.events = [];
+    await type("count them");
+    expect(screen.getByLabelText("Working on your reply")).toBeTruthy();
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+    await act(async () => release());
+    expect(screen.queryByLabelText("Working on your reply")).toBeNull();
+  });
+
+  it("CHAT-T18: leaves nothing behind when there was only one step", async () => {
+    await renderApp();
+    api.events = [
+      { type: "progress", text: "Writing the cover letter" },
+      { type: "reply", kind: "short", text: "Which company is this for?" },
+    ];
+    await type("Cover letter");
+    expect(screen.getByText("Which company is this for?")).toBeTruthy();
+    expect(screen.queryByText(/^Done:/)).toBeNull();
+    expect(screen.queryByText("Writing the cover letter")).toBeNull();
+  });
 });
 
 const view: ResultsView = {

@@ -1,0 +1,65 @@
+{
+ "fixed_sha256": "10280d451276866998eec97ce81dc24d62aabc0390c66a1666a85874b7a0e03f",
+ "prompt_name": "extract_jd",
+ "response": {
+  "requirements": [
+   {
+    "category": "skill",
+    "text": "React",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "TypeScript",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "CSS",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Accessibility (WCAG)",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "End-to-end testing with Playwright",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "End-to-end testing with Cypress",
+    "type": "must"
+   },
+   {
+    "category": "experience_years",
+    "text": "3+ years of frontend development",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Next.js",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "GraphQL",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "Design systems",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "Node.js",
+    "type": "nice"
+   }
+  ]
+ },
+ "schema": "JDReply",
+ "variables_sha256": "391bc11ea3ee81acee3f97f443ed76b914c6f199503c5d49aecaf02a3d022775"
+}

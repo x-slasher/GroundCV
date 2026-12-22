@@ -1,0 +1,23 @@
+{
+ "fixed_sha256": "82104c8fa9f092bd3b4f5dc1b6e24878b1bd3f00e462ae063612e882f1708aee",
+ "prompt_name": "extract_cv",
+ "response": {
+  "facts": [
+   {
+    "address": "body/p[8]",
+    "company": "Indigo Telecom",
+    "degree": "",
+    "end": "Mar 2021",
+    "institute": "",
+    "kind": "role",
+    "name": "",
+    "result": "",
+    "start": "Jul 2018",
+    "title": "Data Analyst",
+    "year": ""
+   }
+  ]
+ },
+ "schema": "ExtractReply",
+ "variables_sha256": "64a1e4f9d9a2b60dc13ba57e87f2fd7565558bd2bad92db91afd56d08c636957"
+}

@@ -19,6 +19,10 @@ from core.schemas import Fact, FactBank, Requirement
 log = logging.getLogger(__name__)
 
 SUMMARY_OUTPUT_TOKENS = 400
+# A rewrite this much shorter than the summary has dropped what the CV said (owner's real-CV
+# check, 2026-12-22: half the words, the years and the numbers gone). Asked again once, then
+# the summary is left as it is.
+MIN_LENGTH_SHARE = 0.7
 # The facts most relevant to the job terms, up to this many tokens (about the old 25 facts).
 CV_TEXT_MAX_TOKENS = 800
 
@@ -55,18 +59,32 @@ async def rewrite_summary(
         "cv_text": "\n".join(fact_line(f) for f in facts),
         "job_terms": job_terms,
     }
-    if problems:
-        variables["problems"] = problems
-    try:
-        reply = await llm.chat(
-            "rewrite_summary",
-            build_messages("rewrite_summary", variables),
-            SummaryReply,
-            0.5,
-            max_output_tokens=SUMMARY_OUTPUT_TOKENS,
+    wanted = len(current.text.split())
+    reply = None
+    for _ in range(2):
+        if problems:
+            variables["problems"] = problems
+        try:
+            reply = await llm.chat(
+                "rewrite_summary",
+                build_messages("rewrite_summary", variables),
+                SummaryReply,
+                0.5,
+                max_output_tokens=SUMMARY_OUTPUT_TOKENS,
+            )
+        except LLMError:
+            return None
+        assert isinstance(reply, SummaryReply)
+        got = len(reply.text.split())
+        if got >= MIN_LENGTH_SHARE * wanted:
+            break
+        log.info("summary too short words=%d of %d", got, wanted)
+        problems = (
+            f"too short: {got} words, the current summary has {wanted}. Keep its years, "
+            "numbers and the points that fit the job"
         )
-    except LLMError:
-        return None
+    else:
+        return None  # the summary stays as the CV has it
     assert isinstance(reply, SummaryReply)
     valid = {f.id for f in facts} | {current.id}
     cited = [fid for fid in reply.fact_ids if fid in valid]

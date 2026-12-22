@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from conversation.rules import partial_items
+from conversation.wording import opening
 from core.gaps import GapItem, short_name
 from core.results import build_view, render
 from core.schemas import Match
@@ -33,5 +33,10 @@ def test_s13_t20_questions_read_like_questions() -> None:
     assert {k: short_name(k) for k in names} == names
     item = GapItem(9, req("R1", "Understanding of concurrency"), "partial", evidence="Queues.")
     assert item.question() == '9. Your CV shows "Queues.". Does that cover concurrency?'
-    message = partial_items([9, 10, 12])
-    assert message.startswith("Items 9, 10 and 12 are partly") and '"9 yes"' in message
+    # Many partial items get one message, not a question each. (Wording changed 2026-12-21 at
+    # the owner's request: the items are named instead of listed by number.)
+    reqs = [req(f"R{n}", f"Skill{n}") for n in range(1, 5)]
+    matches = [Match(requirement_id=r.id, status="partial", evidence="A line.") for r in reqs]
+    message, _ = opening(build_view(reqs, matches, compute_score(reqs, matches), _cv()))
+    assert "4 more are partly there, such as Skill1, Skill2 and 2 more" in message
+    assert "Does that cover" not in message

@@ -36,6 +36,7 @@ from core.render import Box, RenderError, layout_check, page_count, to_pdf
 from core.retrieval.dense import EmbeddingCache
 from core.rewrite import rewrite_summary
 from core.schemas import Answer, EditOp, FactBank, Match, ProposedAddition, Requirement
+from core.synonyms import mentions
 from core.verify import NLIModel, verify_line
 from core.writer.apply_edits import apply_edits
 from core.writer.validate import validate_docx
@@ -104,6 +105,15 @@ def _sources_for(op: EditOp, data: BuildInput, rmap: RegionMap) -> tuple[list[st
             answer.when,
             answer.where,
             answer.requirement_text,
+            # Skills told about in the same reply share one line ("Used X and Y for ...").
+            *(
+                a.about or a.requirement_text
+                for a in data.answers
+                if answer.text
+                and a.key != answer.key
+                and a.status == "yes"
+                and (a.text, a.where, a.what) == (answer.text, answer.where, answer.what)
+            ),
             anchor.text if anchor else "",
         ]
         return [s for s in sources if s], answer.level
@@ -117,6 +127,20 @@ def _sources_for(op: EditOp, data: BuildInput, rmap: RegionMap) -> tuple[list[st
     if op.reason == "synonym":
         texts += [r.text for r in data.requirements]
     return texts or [rmap.get(op.address).text], None
+
+
+def said_yes_to(op: EditOp, answers: Sequence[Answer]) -> bool:
+    """A skill on its own, which the user said yes to by name: nothing for a model to judge. A
+    single word gave a different verdict from one run to the next. Not when the answer leaves open
+    which of several tools it was, or when the text says more than the name."""
+    answer = next((a for a in answers if a.key == op.answer_key), None)
+    if op.op != "add_skill" or answer is None or answer.status != "yes" or answer.needs():
+        return False
+    if answer.named:
+        return op.new_text in answer.named
+    if answer.choices or answer.about:
+        return False
+    return mentions(answer.requirement_text, op.new_text, in_list=True)
 
 
 @tracing.traced("verify")
@@ -138,6 +162,11 @@ async def verify_ops(
             continue
         sources, level = _sources_for(op, data, rmap)
         line = op.new_text
+        if said_yes_to(op, data.answers):
+            op.verified = True
+            kept.append(op)
+            review.append(ReviewLine(line, sources, op.op, op.reason))
+            continue
         verdict = await verify_line(
             line,
             sources,

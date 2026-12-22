@@ -1,0 +1,55 @@
+{
+ "fixed_sha256": "10280d451276866998eec97ce81dc24d62aabc0390c66a1666a85874b7a0e03f",
+ "prompt_name": "extract_jd",
+ "response": {
+  "requirements": [
+   {
+    "category": "skill",
+    "text": "Swift",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Kotlin",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "React Native",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "REST APIs",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Git",
+    "type": "must"
+   },
+   {
+    "category": "experience_years",
+    "text": "3+ years of mobile development",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "TypeScript",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "CI/CD",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "Firebase",
+    "type": "nice"
+   }
+  ]
+ },
+ "schema": "JDReply",
+ "variables_sha256": "f21b53ba034746a09dc213a66824a99af9013d0ef9878d3474240a7e1dc7725e"
+}

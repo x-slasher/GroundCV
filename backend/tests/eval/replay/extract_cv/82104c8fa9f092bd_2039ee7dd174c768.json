@@ -1,0 +1,23 @@
+{
+ "fixed_sha256": "82104c8fa9f092bd3b4f5dc1b6e24878b1bd3f00e462ae063612e882f1708aee",
+ "prompt_name": "extract_cv",
+ "response": {
+  "facts": [
+   {
+    "address": "body/tbl[0]/tr[0]/tc[1]/p[1]",
+    "company": "Meadow Health",
+    "degree": "",
+    "end": "Present",
+    "institute": "",
+    "kind": "role",
+    "name": "",
+    "result": "",
+    "start": "Jan 2020",
+    "title": "Software Engineer",
+    "year": ""
+   }
+  ]
+ },
+ "schema": "ExtractReply",
+ "variables_sha256": "2039ee7dd174c768c1a8a721322ad27e53e052ac816bb392386291cf2e1d157a"
+}

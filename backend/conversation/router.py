@@ -20,8 +20,16 @@ from typing import Literal
 from pydantic import BaseModel
 
 from conversation.context import ORDINALS, recent_turns, summary
+from conversation.wording import asks_score
 from core.llm import LLMClient, LLMError, build_messages
 from core.store.session import SessionState
+from core.tools import (
+    answers_questions,
+    bare_reply,
+    count_choice,
+    none_of_them,
+    reply_to_open,
+)
 
 IntentName = Literal[
     "answer",
@@ -51,6 +59,7 @@ IntentName = Literal[
     "title_change",
     "delete_profile",
     "list_changes",
+    "thanks",
 ]
 
 
@@ -127,6 +136,18 @@ _BUILD = re.compile(
 BUILD_STATES = ("SHOW_RESULT", "GAP_QA", "PROPOSE_ADDITIONS")
 _GREETING = re.compile(
     r"^\W*(?:hi|hello|hey|hiya|good\s+(?:morning|afternoon|evening))(?:\s+there)?\W*$", re.I
+)
+# Only a thank-you, no request with it.
+_THANKS = re.compile(
+    r"^\W*(?:(?:ok(?:ay)?|great|cool|nice|perfect|awesome|lovely|good|got it)\W+)*"
+    r"(?:thanks|thank\s+you|thx|cheers)(?:\s+(?:a\s+lot|so\s+much|very\s+much|again))?\W*$",
+    re.I,
+)
+# A short reply to "Which company is this for?" names it, unless it asks for something else.
+LETTER_REPLY_MAX_WORDS = 20
+_NOT_LETTER_REPLY = re.compile(
+    r"\?|\b(?:forget|delete|stop|cancel|never\s*mind|cv|resume|score|letter|email|change|remove)\b",
+    re.I,
 )
 # A short yes or no while a forget or delete question is open is its answer. Longer replies,
 # or a "but" ("no, but write me a cover letter"), carry a second request: the model routes them.
@@ -215,6 +236,41 @@ def confirm_reply(text: str, state: SessionState) -> str | None:
     return None
 
 
+def known_reply(text: str, state: SessionState) -> Intent | None:
+    """Short replies to what the assistant just asked, whose meaning code knows: "count them",
+    "none of them", a plain yes or no, and the company for a letter. The tool that records
+    answers reads them the same way (`core/tools.py`)."""
+    if (state.pending or {}).get("kind") == "letter":
+        if _THANKS.match(text):
+            return None
+        if len(text.split()) <= LETTER_REPLY_MAX_WORDS and not _NOT_LETTER_REPLY.search(text):
+            return Intent(intent="answer", text=text)
+        return None
+    if state.view is not None and not state.pending and asks_score(text):
+        return Intent(intent="question", text=text)
+    if state.pending or state.view is None or state.conv_state not in ("SHOW_RESULT", "GAP_QA"):
+        return None
+    if count_choice(text, asked=state.asked == "count"):
+        return Intent(intent="answer", text=text, items=_numbers(state, "other"))
+    if answers_questions(text, state.questions):
+        asked = sorted({n for q in state.questions for n in q.items})
+        return Intent(intent="answer", text=text, items=asked)
+    if state.pending_followup:
+        return None
+    if about := reply_to_open(text, state.questions, state.focus):
+        return Intent(intent="answer", text=text, items=about.items)
+    if none_of_them(text):
+        return Intent(intent="answer", text=text, items=_numbers(state, "partial", "missing"))
+    if state.asked and bare_reply(text):
+        return Intent(intent="answer", text=text, items=state.asked_items)
+    return None
+
+
+def _numbers(state: SessionState, *groups: str) -> list[int]:
+    assert state.view is not None
+    return sorted(i.number for g in groups for i in state.view.group(g))
+
+
 def keep_confirm_no(routed: list[Intent], text: str, state: SessionState) -> list[Intent]:
     """A reply to an open forget or delete question that starts with a no word is a no, even
     when it goes on to ask for something else ("no, but write me a cover letter"): the model
@@ -290,6 +346,10 @@ async def route(
         return [*intents, Intent(intent="forget", text=text, option=said.group("skill"))]
     if state.analyzed and state.conv_state in BUILD_STATES and _BUILD.match(text):
         return [*intents, Intent(intent="approve", text=text)]
+    if (known := known_reply(text, state)) is not None:
+        return [*intents, known]
+    if _THANKS.match(text):
+        return [*intents, Intent(intent="thanks", text=text)]
     if _GREETING.match(text):
         return [*intents, Intent(intent="question", text=text)]
     urls = _URL.findall(text)

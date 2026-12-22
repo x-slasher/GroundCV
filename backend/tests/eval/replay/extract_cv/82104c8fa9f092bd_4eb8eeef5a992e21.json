@@ -1,0 +1,23 @@
+{
+ "fixed_sha256": "82104c8fa9f092bd3b4f5dc1b6e24878b1bd3f00e462ae063612e882f1708aee",
+ "prompt_name": "extract_cv",
+ "response": {
+  "facts": [
+   {
+    "address": "body/sdt[2]/p[1]",
+    "company": "Orchid Learning",
+    "degree": "",
+    "end": "Present",
+    "institute": "",
+    "kind": "role",
+    "name": "",
+    "result": "",
+    "start": "Mar 2021",
+    "title": "Frontend Developer",
+    "year": ""
+   }
+  ]
+ },
+ "schema": "ExtractReply",
+ "variables_sha256": "4eb8eeef5a992e21cb09990aa331848a67b16573ff7c1316f33387be69aab04f"
+}

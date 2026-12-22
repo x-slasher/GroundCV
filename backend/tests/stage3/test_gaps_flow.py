@@ -104,7 +104,9 @@ async def test_s3_t06_and_t16_stored_no_is_not_asked_again(tmp_path, cv_fixtures
     from tests.stage3.helpers import jd_reply
 
     ctx.llm.respond("extract_jd", lambda m: jd_reply(second))
-    out = await analyze_reference(ctx, cv_fixtures, cv=False)
+    # Its own text: the same post again would reuse the first reading (DECISIONS 45).
+    jd = (cv_fixtures.dir / "jd_reference.txt").read_text() + "\nThis is the second post.\n"
+    out = await call_tool("analyze", ctx, {"jd_text": jd})
     assert all("Kafka" not in q and "Terraform" not in q for q in out.questions)
     assert any("Go" in q for q in out.questions)
     assert sorted(out.not_in_profile) == sorted(

@@ -221,24 +221,27 @@ def place(answer: Answer, skill: str, bank: FactBank, regions: Sequence[Region])
     if answer.kind == "certification":
         section = _closest("certifications", regions)
         if section is None:
-            return Placement("ask_user", reason="no certifications or education section")
+            return Placement(
+                "ask_user", reason="your CV has no certifications or education section"
+            )
         return Placement("certification", section, target_address=_section_end(regions, section))
-    is_project = answer.kind == "project" or any(
-        w in normalise(answer.where) for w in PROJECT_WORDS
+    # Work done at a company of the CV belongs under that job, also when it was "a project".
+    is_project = any(w in normalise(answer.where) for w in PROJECT_WORDS) or (
+        answer.kind == "project" and find_role(answer.where, bank) is None
     )
     if is_project:
         section = _closest("projects", regions)
         if section is None:
-            return Placement("ask_user", reason="no projects section")
+            return Placement("ask_user", reason="your CV has no projects section")
         return Placement("project", section, target_address=_section_end(regions, section))
     if answer.level in (None, "familiar") or answer.kind == "skill" or not answer.where.strip():
         address = best_skills_line(skill, bank, regions)
         if address is None:
-            return Placement("ask_user", reason="no skills line")
+            return Placement("ask_user", reason="your CV has no skills line")
         return Placement("skill", "skills", target_address=address)
     role = find_role(answer.where, bank)
     if role is None:
-        return Placement("ask_user", reason="the role named is not in the CV")
+        return Placement("ask_user", reason="I can't find that company in your CV")
     also = None if skill_listed(skill, bank) else best_skills_line(skill, bank, regions)
     return Placement(
         "bullet",

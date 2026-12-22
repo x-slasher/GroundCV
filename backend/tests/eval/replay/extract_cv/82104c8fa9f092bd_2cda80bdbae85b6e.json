@@ -1,0 +1,23 @@
+{
+ "fixed_sha256": "82104c8fa9f092bd3b4f5dc1b6e24878b1bd3f00e462ae063612e882f1708aee",
+ "prompt_name": "extract_cv",
+ "response": {
+  "facts": [
+   {
+    "address": "body/sdt[3]/p[1]",
+    "company": "",
+    "degree": "BSc Web Development",
+    "end": "",
+    "institute": "Cliffside University",
+    "kind": "education",
+    "name": "",
+    "result": "",
+    "start": "",
+    "title": "",
+    "year": "2019"
+   }
+  ]
+ },
+ "schema": "ExtractReply",
+ "variables_sha256": "2cda80bdbae85b6ef3337a3ba01178a503beb49c46bf4c91ebac6caee60ed5d5"
+}

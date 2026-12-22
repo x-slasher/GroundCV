@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "answer",
+    "items": [
+     12
+    ],
+    "option": "",
+    "text": "for Terraform: I used it at Company A to build the staging servers"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "0c107ab727cf774b9ed7c7485fccb7c1e4a2173f18255d3ef1eb137e92b0d6ff"
+}

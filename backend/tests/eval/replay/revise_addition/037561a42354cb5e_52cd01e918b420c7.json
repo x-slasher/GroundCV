@@ -2,7 +2,7 @@
  "fixed_sha256": "037561a42354cb5e1794bfa7f2e917a0a532e566a3b4dae2f060d380db0c7a9d",
  "prompt_name": "revise_addition",
  "response": {
-  "text": "Handled about 50k order events daily on Kafka at Company B."
+  "text": "Handled about 50k order events a day on Kafka."
  },
  "schema": "DraftReply",
  "variables_sha256": "52cd01e918b420c78d6d60764c3d73ae1e695cd19efc24e1ec1305243de4d282"

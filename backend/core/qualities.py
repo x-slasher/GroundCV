@@ -27,7 +27,7 @@ _ATTITUDE = re.compile(
     | \beager(?:ness)?\s+to\s+learn\b | \b(?:fast|quick)\s+learner\b
     | \bability\s+to\s+(?:\w+ly\s+)?learn\b
     | \bcommitment\s+to\s+(?:\w+ly\s+)?(?:writing|quality|excellence|learning|improv\w+)\b
-    | \bsense\s+of\b
+    | \bsense\s+of\b | \binterest(?:ed)?\s+in\b
     | \b(?:identify|spot)\w*\s+(?:\w+\s+){0,2}(?:gaps?|edge\s+cases?|ambiguit\w+)\b
     """,
     re.X,
@@ -38,12 +38,12 @@ _PLAIN = re.compile(
     r"""
       \bproblem[\s-]?solv(?:ing|er)\b
     | \b(?:analytical|critical|logical|creative)\s+(?:thinking|thinker|mind|reasoning|skills)\b
-    | \bproactive(?:ly)?\b | \binterpersonal\b | \badaptab(?:le|ility)\b
-    | \bcommunication\s+skills?\b
+    | \bproactive(?:ly)?\b | \binterpersonal\b | \badaptab(?:le|ility)\b | \bflexib(?:le|ility)\b
+    | \bcommunication(?:\s+skills?)?\b | \bcollaborat(?:ive|ion)\b
     | \b(?:good|strong|excellent|effective|clear|verbal|written|great)\s+communication\b
     | \bcommunicate\s+(?:clearly|effectively|well)\b
     | \bability\s+to\s+(?:\w+ly\s+)?adapt\b
-    | \bcommitment\s+to\b
+    | \bcommitment\s+to\b | \bdocumentation\s+skills?\b
     """,
     re.X,
 )
@@ -55,7 +55,9 @@ _AROUND = GENERAL_WORDS | frozenset(
      "collaborative", "teamwork", "team", "teams", "people", "others", "colleague", "colleagues",
      "peers", "audience", "audiences", "non", "non-technical", "attitude", "approach",
      "personality", "style", "nature", "flexible", "flexibility", "new", "change", "changes",
-     "changing", "priorities", "fast-paced", "situations"}
+     "changing", "priorities", "fast-paced", "situations", "able", "work", "dynamic",
+     "environment", "environments", "based", "team-based", "autonomously", "part", "fast",
+     "paced", "both"}
 )  # fmt: skip
 
 

@@ -17,11 +17,12 @@ from dataclasses import dataclass, field
 
 from pydantic import BaseModel
 
-from core.gaps import Correction
+from core.gaps import Correction, plain_name
 from core.llm import LLMClient, LLMError, build_messages
-from core.placement import Placement, place
+from core.placement import Placement, best_skills_line, place, skill_listed
 from core.schemas import Answer, FactBank, ProposedAddition, Region, Requirement
-from core.synonyms import find_terms, is_known, mentions
+from core.skill_signs import areas_asked
+from core.synonyms import find_terms, is_known, mentions, normalise
 from core.verify import check_draft
 
 log = logging.getLogger(__name__)
@@ -98,6 +99,21 @@ def _answer_block(answer: Answer, skill: str, role_label: str) -> str:
     )
 
 
+_COUNTED = re.compile(r"\b(\d[\d,.]*[kKmM]?\+?)\s+([a-z]{4,})\b")
+_NOT_COUNTED = frozenset({"with", "from", "across", "using", "every", "into", "over", "during"})
+
+
+def uncounted(text: str, said: str) -> list[str]:
+    """Numbers the draft gives a meaning the user didn't: "3 at Company B" is not "3 users"."""
+    values = re.sub(r"^\w+:", "", said, flags=re.M).lower()  # without the field names
+    words = {w.rstrip("s") for w in re.findall(r"[a-z]{3,}", values)} - {"use"}
+    return [
+        f"the answer does not say {number} {noun}"
+        for number, noun in _COUNTED.findall(text)
+        if noun not in _NOT_COUNTED and not any(noun.startswith(w[:6]) for w in words)
+    ]
+
+
 async def draft_line(
     answer: Answer, skill: str, role_label: str, llm: LLMClient
 ) -> tuple[str | None, str]:
@@ -121,6 +137,7 @@ async def draft_line(
         assert isinstance(reply, DraftReply)
         text = " ".join(reply.text.split())
         problems = check_draft(text, answer) if text else ["empty line"]
+        problems += uncounted(text, variables["answer"])
         if not problems:
             return text, ""
         log.info("draft failed checks attempt=%d problems=%d", attempt + 1, len(problems))
@@ -151,6 +168,28 @@ def _role_label(bank: FactBank, role_id: str | None) -> str:
     return role.company or role.title or role.text
 
 
+def _single_name(answer: Answer, requirement: Requirement | None) -> str | None:
+    """The tool names of an answer as a line may write them, or None for a phrase."""
+    if answer.status != "yes" or answer.level is None:
+        return None
+    if answer.about or answer.named:
+        return ", ".join(answer.named) or None
+    text = requirement.text if requirement else answer.requirement_text
+    if any(a.name == "leadership" for a in areas_asked(text)):
+        return None
+    return skill_label(requirement, text)
+
+
+def _names_only(answer: Answer, bank: FactBank) -> bool:
+    """Nothing to write a line about: the user only named tools, or named several tools and
+    several companies, so a line could put a tool at the wrong one."""
+    if not answer.what.strip():
+        return True
+    text = normalise(answer.text)
+    companies = {normalise(r.company) for r in bank.roles() if r.company}
+    return len(answer.named) > 1 and sum(c in text for c in companies) > 1
+
+
 async def propose(
     answers: Sequence[Answer],
     requirements: Sequence[Requirement],
@@ -166,29 +205,59 @@ async def propose(
     def add(**fields: object) -> None:
         proposal.items.append(ProposedAddition(number=len(proposal.items) + 1, **fields))  # type: ignore[arg-type]
 
+    # The bank also holds the user's own answers; only what the CV prints is there already.
+    printed = FactBank(facts=[f for f in bank.facts if f.source != "user_answer"])
+
+    def add_skills(names: Sequence[str], common: dict[str, str]) -> None:
+        for name in names:
+            address = best_skills_line(name, bank, regions)
+            listed = {i.text for i in proposal.items if i.kind == "skill"}
+            if address is None or name in listed or skill_listed(name, printed):
+                continue
+            add(
+                kind="skill",
+                location=f"Skills line: add {name}",
+                text=name,
+                section="skills",
+                target_address=address,
+                **common,
+            )
+
+    seen: set[tuple[str, str, str]] = set()
+    lines: set[tuple[str, str, str, str]] = set()  # one reply about several skills: one line
     for answer in answers:
         if answer.status != "yes" or answer.level is None:
             continue
         requirement = by_key.get(answer.key)
         skill = requirement.text if requirement else answer.requirement_text or answer.key
         skill_name = skill_label(requirement, skill)
-        where: Placement = place(answer, skill, bank, regions)
+        if len(plain_name(skill)) < len(skill):  # "Experience in X" is about X
+            skill = plain_name(skill)
+        if answer.about:  # one of several tools: only the ones the user named
+            skill = answer.about
+            skill_name = None
+        elif any(a.name == "leadership" for a in areas_asked(skill)):
+            said = f"{answer.text} {answer.what}"  # "leading an Agile team": Agile only if said
+            skill_name = skill_name if skill_name and mentions(said, skill_name) else None
+        names = answer.named or ([skill_name] if skill_name else [])
+        told = (normalise(answer.text), normalise(answer.where), skill.lower())
+        if told in seen:
+            continue  # two items that ask for the same thing get one line
+        seen.add(told)
+        where: Placement = place(answer, names[0] if names else skill, bank, regions)
+        if where.kind == "bullet" and answer.named and _names_only(answer, bank):
+            where = Placement("skill", "skills", target_address=where.skill_address)
         if where.kind == "ask_user":
             proposal.ask_where.append((answer, where.reason))
             continue
         common = {"answer_key": answer.key, "requirement_id": requirement.id if requirement else ""}
         if where.kind == "skill":
-            if skill_name is None:
-                proposal.ask_where.append((answer, "it is not a skill for a skills line"))
+            if not names:
+                proposal.ask_where.append(
+                    (answer, "it needs a job to go under, so tell me where you did it")
+                )
                 continue
-            add(
-                kind="skill",
-                location=f"Skills line: add {skill_name}",
-                text=skill_name,
-                section="skills",
-                target_address=where.target_address,
-                **common,
-            )
+            add_skills(names, common)
             continue
         if where.kind == "certification":
             text = (answer.what or answer.text or skill).strip().rstrip(".")
@@ -201,6 +270,25 @@ async def propose(
                 **common,
             )
             continue
+        same = (normalise(answer.text), normalise(answer.where), answer.what, answer.level or "")
+        if answer.text and same in lines:
+            if names:
+                add_skills(names, common)
+            continue
+        together = [skill]
+        if answer.text and names:
+            together += [
+                other
+                for a in answers
+                if a.key != answer.key
+                and (normalise(a.text), normalise(a.where), a.what, a.level or "") == same
+                and (other := _single_name(a, by_key.get(a.key)))
+                and other not in names
+            ]
+        if len(together) > 1:
+            together[0] = ", ".join(names)
+            skill = f"{', '.join(together[:-1])} and {together[-1]}"
+            lines.add(same)
         label = _role_label(bank, where.role_id) if where.kind == "bullet" else "personal project"
         text, how = await draft_line(answer, skill, label, llm)
         if text is None:
@@ -216,15 +304,8 @@ async def propose(
             role_id=where.role_id,
             **common,
         )
-        if where.kind == "bullet" and where.skill_address and skill_name:
-            add(
-                kind="skill",
-                location=f"Skills line: add {skill_name}",
-                text=skill_name,
-                section="skills",
-                target_address=where.skill_address,
-                **common,
-            )
+        if where.kind == "bullet" and names:
+            add_skills(names, common)
 
     for correction in corrections:
         if correction.declined or not correction.printed:

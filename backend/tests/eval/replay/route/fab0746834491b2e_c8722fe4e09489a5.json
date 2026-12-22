@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "edit_request",
+    "items": [
+     1
+    ],
+    "option": "",
+    "text": "reword my first bullet under Company B"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "c8722fe4e09489a511defbf9921a3be179477c7866d550b03487d6845d67fa7f"
+}

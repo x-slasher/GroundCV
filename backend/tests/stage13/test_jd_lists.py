@@ -203,3 +203,34 @@ async def test_s13_t23_a_years_line_keeps_its_years_and_its_tools_apart() -> Non
         "Docker": "must",
         "Follow rules such as ISO 27001, HIPAA": "nice",
     }
+
+
+async def test_an_intro_line_is_not_a_must_have() -> None:
+    """2026-12-21: "The lead owns the connectors" before the first section says what the job is.
+    It is dropped when the post has a requirements section; a tool named there stays."""
+    post = POST.replace("tools.Duties", "tools. Most of the work is in Rust.Duties")
+    post = post.replace(
+        "Team Work and Growth\n", "Watch the reports to the head of tools weekly.\n"
+    )
+    found = [
+        ("lead developer owns", "must", "skill"),
+        ("reports to the head of tools", "must", "skill"),  # also in a duty: never a must-have
+        ("work is in Rust", "must", "skill"),
+        ("Experience leading a group of developers", "must", "skill"),
+    ]
+    out = await _settled(found, post)
+    kinds = {text: r.type for text, r in out.items()}
+    assert "lead developer owns" not in kinds and kinds["reports to the head of tools"] == "nice"
+    assert kinds["work is in Rust"] == "must"
+    assert kinds["Experience leading a group of developers"] == "must"
+
+
+def test_reading_and_judging_have_no_randomness() -> None:
+    """The same CV and job post must give the same score: these steps run at temperature 0."""
+    import inspect
+
+    from core import extract, jd, llm, match
+
+    assert llm.READING_TEMPERATURE == 0.0
+    for module in (extract, jd, match):
+        assert "READING_TEMPERATURE," in inspect.getsource(module)

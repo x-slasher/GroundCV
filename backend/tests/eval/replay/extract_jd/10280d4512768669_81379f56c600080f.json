@@ -1,0 +1,60 @@
+{
+ "fixed_sha256": "10280d451276866998eec97ce81dc24d62aabc0390c66a1666a85874b7a0e03f",
+ "prompt_name": "extract_jd",
+ "response": {
+  "requirements": [
+   {
+    "category": "skill",
+    "text": "Python",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Django",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "PostgreSQL",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "JavaScript",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Celery",
+    "type": "must"
+   },
+   {
+    "category": "experience_years",
+    "text": "3+ years of professional software development",
+    "type": "must"
+   },
+   {
+    "category": "location",
+    "text": "Based in the UK or with the right to work in the UK",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "React",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "Docker",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "AWS",
+    "type": "nice"
+   }
+  ]
+ },
+ "schema": "JDReply",
+ "variables_sha256": "81379f56c600080ff18c1d63789200ae90f219248e54f912e6ca84da0f64e79c"
+}

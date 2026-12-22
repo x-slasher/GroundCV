@@ -1,0 +1,65 @@
+{
+ "fixed_sha256": "10280d451276866998eec97ce81dc24d62aabc0390c66a1666a85874b7a0e03f",
+ "prompt_name": "extract_jd",
+ "response": {
+  "requirements": [
+   {
+    "category": "skill",
+    "text": "SQL",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Tableau",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Power BI",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Python",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Statistics",
+    "type": "must"
+   },
+   {
+    "category": "experience_years",
+    "text": "2+ years of experience as a data analyst",
+    "type": "must"
+   },
+   {
+    "category": "skill",
+    "text": "Looker",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "dbt",
+    "type": "nice"
+   },
+   {
+    "category": "skill",
+    "text": "Excel",
+    "type": "nice"
+   },
+   {
+    "category": "education",
+    "text": "degree in mathematics",
+    "type": "nice"
+   },
+   {
+    "category": "education",
+    "text": "degree in statistics",
+    "type": "nice"
+   }
+  ]
+ },
+ "schema": "JDReply",
+ "variables_sha256": "d65d5d01ad43a8b86e387f02ac6300bd5c85647f3d371974f9c740f63b1ba354"
+}

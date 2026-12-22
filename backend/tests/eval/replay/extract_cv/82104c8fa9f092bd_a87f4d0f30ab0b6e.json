@@ -1,0 +1,23 @@
+{
+ "fixed_sha256": "82104c8fa9f092bd3b4f5dc1b6e24878b1bd3f00e462ae063612e882f1708aee",
+ "prompt_name": "extract_cv",
+ "response": {
+  "facts": [
+   {
+    "address": "body/p[27]",
+    "company": "",
+    "degree": "BSc Computer Science",
+    "end": "",
+    "institute": "Lakeside University",
+    "kind": "education",
+    "name": "",
+    "result": "",
+    "start": "",
+    "title": "",
+    "year": "2016"
+   }
+  ]
+ },
+ "schema": "ExtractReply",
+ "variables_sha256": "a87f4d0f30ab0b6ee9c381f5267e77c55470ca5bfeff961fb4fdbf39f8ed1fe2"
+}

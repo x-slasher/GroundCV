@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "edit_request",
+    "items": [],
+    "option": "",
+    "text": "delete the new skill you put in"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "1c06c80ccf21887c87543abd260a880833ceed8b188cb014a61a1bba4f2111ab"
+}

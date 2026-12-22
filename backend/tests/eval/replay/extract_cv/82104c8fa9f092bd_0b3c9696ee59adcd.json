@@ -1,0 +1,23 @@
+{
+ "fixed_sha256": "82104c8fa9f092bd3b4f5dc1b6e24878b1bd3f00e462ae063612e882f1708aee",
+ "prompt_name": "extract_cv",
+ "response": {
+  "facts": [
+   {
+    "address": "body/p[15]",
+    "company": "",
+    "degree": "BEng Computer Systems",
+    "end": "",
+    "institute": "Eastgate University",
+    "kind": "education",
+    "name": "",
+    "result": "",
+    "start": "",
+    "title": "",
+    "year": "2018"
+   }
+  ]
+ },
+ "schema": "ExtractReply",
+ "variables_sha256": "0b3c9696ee59adcd47a2af9f95b30aa806460e0b53d8ef747a45b1dc24708485"
+}

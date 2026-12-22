@@ -1,0 +1,38 @@
+{
+ "fixed_sha256": "9b02802ece9cbbdef0e50ab097b4a5335c427564e576133cbed0583ba6e0727d",
+ "prompt_name": "match_judge",
+ "response": {
+  "results": [
+   {
+    "fact_ids": [
+     "F012"
+    ],
+    "note": "Your CV shows training teams, not leading a team.",
+    "requirement_id": "R1",
+    "status": "partial"
+   },
+   {
+    "fact_ids": [],
+    "note": "",
+    "requirement_id": "R3",
+    "status": "missing"
+   },
+   {
+    "fact_ids": [],
+    "note": "",
+    "requirement_id": "R5",
+    "status": "missing"
+   },
+   {
+    "fact_ids": [
+     "F012"
+    ],
+    "note": "Your CV shows training teams, which is related to communication but not explicitly stakeholder communication.",
+    "requirement_id": "R6",
+    "status": "partial"
+   }
+  ]
+ },
+ "schema": "JudgeReply",
+ "variables_sha256": "2e386327fa78fa09e2c33aed720411dca9d8c91e34b1f5e91bcb13ab017fc894"
+}

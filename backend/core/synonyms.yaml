@@ -6,7 +6,7 @@
 # match only when capitalised and not the first word ("Wrote Go operators", not "go live").
 # Single letters (r, c) match only inside skill lists.
 
-ambiguous: [go, rust, swift, dart, elm, spark, chef, puppet, salt, flask, express, ember, julia, ruby, react, helm, jest, node]
+ambiguous: [go, rust, swift, dart, elm, spark, chef, puppet, salt, flask, express, ember, julia, ruby, react, helm, jest, node, haystack]
 
 synonyms:
   # Languages
@@ -109,6 +109,14 @@ synonyms:
   natural language processing: [nlp]
   computer vision: [machine vision]
   large language models: [llm, llms]
+  langchain: [lang chain]
+  llamaindex: [llama index, llama-index]
+  langgraph: [lang graph]
+  semantic kernel: [microsoft semantic kernel]
+  crewai: [crew ai]
+  autogen: [microsoft autogen]
+  dspy: []
+  haystack: [deepset haystack]
   etl: [extract transform load, etl pipelines, etl jobs]
   tableau: [tableau desktop]
   power bi: [powerbi, microsoft power bi]

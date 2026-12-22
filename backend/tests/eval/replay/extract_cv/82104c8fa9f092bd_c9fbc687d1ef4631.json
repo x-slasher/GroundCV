@@ -1,0 +1,23 @@
+{
+ "fixed_sha256": "82104c8fa9f092bd3b4f5dc1b6e24878b1bd3f00e462ae063612e882f1708aee",
+ "prompt_name": "extract_cv",
+ "response": {
+  "facts": [
+   {
+    "address": "body/p[3]",
+    "company": "Coral Payments",
+    "degree": "",
+    "end": "Present",
+    "institute": "",
+    "kind": "role",
+    "name": "",
+    "result": "",
+    "start": "Apr 2021",
+    "title": "Data Engineer",
+    "year": ""
+   }
+  ]
+ },
+ "schema": "ExtractReply",
+ "variables_sha256": "c9fbc687d1ef46319c41c18facaa8aa2ec0cc2e3b7883e8949fe1d87a0234505"
+}

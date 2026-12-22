@@ -147,7 +147,7 @@ class Profile:
             f for f in bank.facts if not (f.source == "user_answer" and f.answer_key == answer.key)
         ]
         if answer.status == "yes" and not answer.needs():
-            parts = [answer.requirement_text or answer.key]
+            parts = [answer.about or answer.requirement_text or answer.key]
             details = ", ".join(p for p in (answer.what, answer.scale, answer.when) if p)
             text = (
                 parts[0]

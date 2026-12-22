@@ -22,10 +22,11 @@ from core.budget import chunk, estimate_messages, estimate_tokens
 from core.config import Settings, get_settings
 from core.jd_lines import settle
 from core.keys import requirement_key
-from core.llm import LLMClient, build_messages, load_prompt
+from core.llm import READING_TEMPERATURE, LLMClient, build_messages, load_prompt
 from core.retrieval.dense import EmbeddingCache, cosine
 from core.schemas import Category, Requirement, RequirementType
-from core.skill_kinds import core_words
+from core.skill_kinds import core_words, names_something
+from core.synonyms import find_terms
 
 log = logging.getLogger(__name__)
 
@@ -418,7 +419,11 @@ async def parse(
     for part in parts:
         messages = build_messages("extract_jd", {"job_description": part})
         reply = await llm.chat(
-            "extract_jd", messages, JDReply, 0.1, max_output_tokens=PARSE_OUTPUT_TOKENS
+            "extract_jd",
+            messages,
+            JDReply,
+            READING_TEMPERATURE,
+            max_output_tokens=PARSE_OUTPUT_TOKENS,
         )
         assert isinstance(reply, JDReply)
         found += reply.requirements
@@ -428,11 +433,158 @@ async def parse(
     return requirements
 
 
+_LABELS = (
+    r"(?:job\s+(?:title|grade|type|purpose|code|id|description|summary)|title|position|role|grade|"
+    r"reference(?:\s+code)?|department(?:/group)?|location|company|employer|reports?\s+to|"
+    r"line\s+manager|working\s+hours|salary|contract(?:\s+type)?|employment\s+type|"
+    r"about\s+(?:us|the\s+role))"
+)
+_TITLE_LABEL = re.compile(r"^(?:job\s+title|title|position|role)\s*:\s*", re.I)
+_NEXT_LABEL = re.compile(_LABELS + r"\s*:", re.I)
+_COMPANY_LABEL = re.compile(
+    r"^(?:company(?:\s+name)?|employer)\s*:\s*(\S[^\n]{0,59})$", re.I | re.M
+)
+MAX_TITLE_WORDS = 9
+
+
+# How a job site or a template starts a post: no job title.
+_HEADER = re.compile(
+    r"^(?:(?:about\s+)?(?:the\s+|this\s+|our\s+)?(?:job|role|position|vacancy|opportunity|company|team|us)"
+    r"(?:\s+(?:description|overview|summary|details|purpose|advert|posting|opening))?"
+    r"|(?:full\s+)?(?:description|overview|summary|introduction|vacancy)"
+    r"|(?:come\s+(?:and\s+)?)?join\s+.*|who\s+we\s+are|(?:we(?:'re|\s+are)\s+)?(?:now\s+)?hiring.*)\W*$",
+    re.I,
+)
+# What follows a title without naming the employer: "Backend Engineer - Remote".
+_WORK_MODE = re.compile(
+    r"^(?:(?:fully?|partly|partially|100%)?\s*(?:remote|hybrid|on-?\s?site|in-?office|"
+    r"full[- ]?time|part[- ]?time|permanent|temporary|contract(?:or)?|freelance|"
+    r"fixed[- ]?term|internship|m/f/d|f/m/d|m/w/d|w/m/d|all\s+genders|urgent)"
+    r"(?:\s+(?:only|first|role|position|work))?"
+    r"(?:\s*[/&,]\s*|\s+or\s+|\s+|$))+$",
+    re.I,
+)
+_LAST_PART = re.compile(r"^(.*\S)(?:\s*[,|]|\s+[-\u2013\u2014])\s+([^,|]+)$")
+_LAST_BRACKET = re.compile(r"^(.*\S)\s*[(\[]([^()\[\]]*)[)\]]$")
+
+
+def _is_place(name: str, text: str) -> bool:
+    """The post itself uses the name as a place: "based in Berlin", "Location: Berlin"."""
+    before = r"\b(?:[Ll]ocation\s*:|[Ii]n|[Nn]ear|[Rr]elocat\w+ to)\s+(?:\w+\s+)?"
+    return bool(re.search(rf"{before}{re.escape(name)}\b", text))
+
+
+def _first_line(text: str) -> str:
+    """The post's first line without what follows a title but is no employer: how or where the
+    work is done. Empty when it is only a header such as "About the job"."""
+    clean = sanitise(text)
+    first = next((line.strip() for line in clean.splitlines() if line.strip()), "")
+    if _HEADER.match(first):
+        return ""
+    while (part := _LAST_BRACKET.match(first) or _LAST_PART.match(first)) and (
+        _WORK_MODE.match(part[2]) or _is_place(part[2], clean)
+    ):
+        first = part[1]
+    return first
+
+
+# "The studio is hiring a Booking Systems Engineer to ...": the title in the opening text
+# when the first line is only a header. Capitalised, and ending in a word for a job.
+_HIRING = re.compile(
+    r"\b(?:looking for|hiring|seeking|searching for|recruiting)\s+(?:an?\s+)?"
+    r"((?:[A-Z][\w/&+.-]*\s+){0,4}(?:Engineer|Developer|Programmer|Architect|Manager|Lead|"
+    r"Analyst|Scientist|Designer|Consultant|Specialist|Administrator|Coordinator|Officer|"
+    r"Executive|Assistant|Technician|Teacher|Tester|Accountant|Director|Planner|Writer|Editor|"
+    r"Nurse|Advisor|Adviser|Representative|Supervisor|Researcher|Strategist|Recruiter|Owner|"
+    r"Head of [A-Z]\w+))\b"
+)
+
+
+def role_title(text: str) -> str:
+    """The job title from the post's first line, with or without a "Job Title:" label. Copied
+    lines may run together ("Job Title: Team LeadJob Grade: 5"). After a header such as "About
+    the job", the title the opening text says is wanted. Empty when unclear."""
+    first = _first_line(text)
+    if not first:
+        opening = "\n".join(sanitise(text).splitlines()[:6])
+        hiring = _HIRING.search(opening)
+        return hiring.group(1) if hiring else ""
+    label = _TITLE_LABEL.match(first)
+    if label:
+        title = first[label.end() :]
+        following = _NEXT_LABEL.search(title)
+        title = title[: following.start()] if following else title
+    else:
+        company = company_name(text)
+        title = first
+        if company and company in first:
+            title = first[: first.rindex(company)]
+            title = re.sub(r"(?:\s+at|\s*[,|]|\s+-)\s*$", "", title)
+        elif first.endswith((".", ":", "!", "?")):
+            return ""
+    title = title.strip(" ,;|-")
+    return title if 1 <= len(title.split()) <= MAX_TITLE_WORDS else ""
+
+
+_POSSESSIVE = re.compile(
+    r"\b([A-Z][\w&-]*(?: [A-Z][\w&-]*){0,2})(?:['\u2019]s|(?<=s)['\u2019])(?=\s)"
+)
+_AFTER = re.compile(r"\b(?:[Aa]bout|[Jj]oin|[Aa]t) ([A-Z][\w&-]*(?: [A-Z][\w&-]*){0,2})\b")
+_NOT_COMPANY = frozenset(
+    {
+        "the",
+        "our",
+        "your",
+        "you",
+        "we",
+        "us",
+        "that",
+        "this",
+        "these",
+        "it",
+        "its",
+        "who",
+        "what",
+        "there",
+        "here",
+    }
+    | {"bachelor", "master", "job", "role", "team"}
+)
+MIN_MENTIONS = 3
+# "Acme is a leading provider of ...": the paragraph about the employer. Seen twice is enough
+# for a name the post never writes in lowercase ("Experience is a plus" is not a company).
+_INTRODUCED = re.compile(r"^([A-Z][\w&-]*(?: [A-Z][\w&-]*){0,2}) is (?:a|an|the)\b", re.M)
+MIN_INTRODUCED = 2
+
+
+def likely_company(text: str) -> str:
+    """A name the post treats as the employer ("Acme's platform", "join Acme") and repeats at
+    least three times. Only ever offered to the user as a question, never used by itself."""
+    clean = sanitise(text)
+    counts: dict[str, int] = {}
+    words = _URL.sub(" ", clean)
+    introduced = {
+        name for name in _INTRODUCED.findall(clean)
+        if names_something(name)
+        and not re.search(rf"\b{re.escape(name)}\b", words.replace(name, ""), re.I)
+    }  # fmt: skip
+    for name in _POSSESSIVE.findall(clean) + _AFTER.findall(clean) + sorted(introduced):
+        if name.split()[0].lower() in _NOT_COMPANY or find_terms(name, in_list=True):
+            continue
+        counts[name] = len(re.findall(rf"\b{re.escape(name)}\b", clean))
+    best = max(counts, key=lambda n: counts[n], default="")
+    needed = MIN_INTRODUCED if best in introduced else MIN_MENTIONS
+    return best if best and counts[best] >= needed else ""
+
+
 def company_name(text: str) -> str | None:
     """The company named in the post's first line ("Title, Company" or "Title at Company"),
-    for output file names. None when the first line names none."""
-    first = next((line.strip() for line in sanitise(text).splitlines() if line.strip()), "")
-    if not first or len(first) > 120:
+    or after a "Company:" label. None when neither names one."""
+    if labelled := _COMPANY_LABEL.search(sanitise(text)):
+        return labelled.group(1).strip(" .")
+    first = _first_line(text)
+    # "Job Title: Team Lead - Payments" names a title, not a company.
+    if not first or len(first) > 120 or _TITLE_LABEL.match(first):
         return None
     for marker in (" at ", ", ", " - ", " | "):
         if marker in first:

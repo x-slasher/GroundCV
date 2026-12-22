@@ -48,6 +48,9 @@ PROMPTS_DIR = Path(__file__).parent / "prompts"
 HELPER_PROMPTS = frozenset({"route", "parse_answers", "extract_jd"})
 DEFAULT_MAX_OUTPUT_TOKENS = 1024
 OUTPUT_CAP_FACTOR = 2  # num_predict = 2x the planned output budget (measured use is 3-5x below)
+# Reading a CV or a job post and judging a match: no randomness, so the same input gives the
+# same score. A retry after an unusable reply adds the error to the prompt, so it can differ.
+READING_TEMPERATURE = 0.0
 SCHEMA_RETRIES = 2  # retries after the first attempt (3 requests in total)
 
 Schema = type[BaseModel] | dict[str, Any]

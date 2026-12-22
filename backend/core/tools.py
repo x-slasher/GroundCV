@@ -6,6 +6,7 @@ the state machine, an agent loop or an MCP client all get the same checks throug
 
 from __future__ import annotations
 
+import copy
 import logging
 import re
 import tempfile
@@ -19,7 +20,7 @@ from typing import Any, ClassVar
 
 from pydantic import BaseModel, Field, ValidationError
 
-from core import tracing
+from core import reuse, tracing
 from core.additions import approve, propose
 from core.aio import both, in_thread
 from core.analyze import analyze, ingest_notes, load_configured_reranker, read_jd
@@ -28,28 +29,75 @@ from core.config import Settings
 from core.extract import extract_facts, extraction_key
 from core.gaps import (
     GapItem,
+    ParsedBatch,
     apply_answers,
     apply_correction,
+    bare_reply,
     check_conflicts,
+    count_choice,
+    declines,  # noqa: F401  (the chat takes it from here)
     gap_items,
     mentioned,
     next_followup,
+    no_answers,
+    none_of_them,
     parse_answers,
+    plain_name,
+    said_together,
 )
 from core.ingest.pipeline import IngestResult, ingest
-from core.jd import JDCheck, company_name
+from core.jd import JDCheck, company_name, likely_company, role_title
 from core.keys import skill_key
 from core.llm import LLMClient, build_messages
 from core.match import MatchConfig
+from core.questions import (
+    MAX_CONFIRM,
+    answers_questions,
+    ask_again,
+    build_questions,
+    complete,
+    fill_missing,
+    points_back,
+    read_reply,
+    reply_to_open,
+    same_ask,
+    split_reply,
+)
 from core.results import build_view
 from core.retrieval.dense import EmbeddingCache
-from core.schemas import Answer, FactBank, ProposedAddition, Requirement, ResultsView
-from core.score import compute_score
+from core.schemas import (
+    Answer,
+    FactBank,
+    ProposedAddition,
+    Requirement,
+    ResultItem,
+    ResultsView,
+)
+from core.score import OTHER_CATEGORIES, compute_score
 from core.store.profile import Profile
-from core.store.session import CorrectionRecord, SessionState, SessionStore
+from core.store.session import CorrectionRecord, Reading, SessionState, SessionStore
 from core.years import evaluate_years
 
 log = logging.getLogger(__name__)
+
+# conversation/ reaches core through this module only (R29), so the readers of short replies it
+# shares with the tools are offered here.
+__all__ = [
+    "MAX_CONFIRM",
+    "OTHER_CATEGORIES",
+    "answers_questions",
+    "bare_reply",
+    "build_questions",
+    "count_choice",
+    "none_of_them",
+    "plain_name",
+    "reply_to_open",
+    "same_ask",
+]
+
+
+# States in which the questions on screen are the subject; WAIT_INPUT: tools called without a chat.
+QUESTION_STATES = ("WAIT_INPUT", "SHOW_RESULT", "GAP_QA")
 
 
 class PreconditionFailed(Exception):
@@ -231,9 +279,11 @@ class AnalyzeOutput(BaseModel):
     titles: list[str] = Field(default_factory=list)  # multiple_jobs
     view: ResultsView | None = None
     text: str = ""  # the results message as plain text
+    card: str = ""  # the same without the closing questions, which the chat asks itself
     analysis_only: bool = False  # the CV cannot be edited safely (PLAN 6.8)
     questions: list[str] = Field(default_factory=list)
     not_in_profile: list[str] = Field(default_factory=list)
+    told_no: list[int] = Field(default_factory=list)  # the item numbers of `not_in_profile`
     conflicts: list[str] = Field(default_factory=list)
 
 
@@ -255,7 +305,15 @@ class AnalyzeTool(Tool):
         conflicts: list[str] = []
         ctx.cache.store = ctx.profile
         ctx.cache.model = ctx.settings.embed_model
+        job = reuse.job_key(data.jd_text, ctx.settings)
+        known = reuse.earlier(job, state, ctx.sessions, ctx.settings)
         jd_read: tuple[JDCheck, list[Requirement]] | None = None
+        if known:  # the same post again: not read a second time, so the score stays the same
+            jd_read = JDCheck("ok"), known[0].requirements
+
+        async def job_post() -> tuple[JDCheck, list[Requirement]]:
+            return jd_read or await read_jd(data.jd_text, ctx.llm, ctx.settings, ctx.cache)
+
         if data.cv_path:
             with tempfile.TemporaryDirectory(prefix="groundcv-cv-") as tmp:
                 result = await in_thread(ingest, Path(data.cv_path), Path(tmp), ctx.settings)
@@ -263,7 +321,7 @@ class AnalyzeTool(Tool):
                 # saved until both have finished, so a stop or a failure saves nothing.
                 (bank, key, reused), jd_read = await both(
                     _read_cv(ctx, _cv_key(ctx, Path(data.cv_path), result), result),
-                    read_jd(data.jd_text, ctx.llm, ctx.settings, ctx.cache),
+                    job_post(),
                 )
                 ctx.profile.save_base_cv(
                     result.baseline, result.region_map.regions, result.region_map.tables
@@ -288,16 +346,22 @@ class AnalyzeTool(Tool):
                 status=jd_read[0].status,
                 titles=jd_read[0].titles,
             )
+        config = ctx.config()
+        key = reuse.match_key(job, bank, config, ctx.today or date.today())
+        same = reuse.pick(known, key)
+        requirements = same.requirements if same else jd_read[1] if jd_read else None
         analysis = await analyze(
             Path("."),
             data.jd_text,
             ctx.llm,
             settings=ctx.settings,
-            config=ctx.config(),
+            config=config,
             count_other=state.count_other,
             cache=ctx.cache,
             bank=bank,
-            requirements=jd_read[1] if jd_read is not None else None,
+            requirements=copy.deepcopy(requirements),
+            matches=copy.deepcopy(same.matches) if same else None,
+            reasons={same.score: same.reason} if same else None,
             today=ctx.today,
         )
         if not analysis.ok or analysis.view is None:
@@ -308,6 +372,15 @@ class AnalyzeTool(Tool):
                 titles=analysis.check.titles,
             )
         assert analysis.run is not None and analysis.score is not None
+        log.info("analysis reused post=%s matches=%s", bool(known), same is not None)
+        state.reading = Reading(
+            job_key=job,
+            match_key=key,
+            requirements=copy.deepcopy(analysis.requirements),
+            matches=copy.deepcopy(analysis.run.matches),
+            score=analysis.score.score,
+            reason=analysis.score.reason,
+        )
         state.jd_text = data.jd_text
         state.company = company_name(data.jd_text)
         state.requirements = analysis.requirements
@@ -328,9 +401,11 @@ class AnalyzeTool(Tool):
             ok=True,
             view=state.view,
             text=render(state.view),
+            card=render(state.view.model_copy(update={"other_question": "", "closing": ""})),
             analysis_only=ratio < EDITABLE_RATIO_MIN,
             questions=[i.question() for i in items],
             not_in_profile=[f"{i.number}. {i.text} (not in your profile)" for i in not_in_profile],
+            told_no=[i.number for i in not_in_profile],
             conflicts=conflicts,
         )
 
@@ -347,6 +422,12 @@ class RecordOutput(BaseModel):
     followup: str = ""
     clarification: str = ""
     score: float | None = None
+    score_before: float | None = None
+    noted: list[str] = Field(default_factory=list)  # "Kafka at Company B"
+    declined: list[str] = Field(default_factory=list)  # items the user said no to, by name
+    counted: list[ResultItem] = Field(default_factory=list)  # requirements counted just now
+    count: str = ""  # "all" or "none" when the user decided about the extra requirements
+    unclear_yes: bool = False  # a plain "yes" to a question about several items
 
 
 def _needs_analysis(state: SessionState) -> str | None:
@@ -367,7 +448,21 @@ class RecordAnswersTool(Tool):
 
     async def run(self, ctx: ToolContext, state: SessionState, data: MessageInput) -> RecordOutput:
         items, _ = _open_items(ctx, state)
-        pending = [i for i in items if i.requirement.key == state.pending_followup]
+        open_items = items
+        assert state.view is not None
+        focus, state.focus = state.focus, None
+        asking = state.conv_state in QUESTION_STATES  # not once lines are shown or the CV built
+        parts = split_reply(data.message, state.questions, open_items)
+        if focus is not None:  # "1 yes" after question 1 was asked again
+            same = [q for q, _ in parts if set(q.items) == set(focus.items)]
+            parts = [(focus if q in same else q, part) for q, part in parts]
+        about = None
+        if asking and not parts and not state.pending_followup:
+            about = reply_to_open(data.message, state.questions, focus)
+        if about is not None:
+            parts = [(about, data.message)]
+        # A reply to the numbered questions is not the answer to an open follow-up.
+        pending = [i for i in items if i.requirement.key == state.pending_followup and not parts]
         exempt: set[int] = set()
         if pending:
             named = [i for i in items if i not in pending and mentioned(i, data.message)]
@@ -377,14 +472,65 @@ class RecordAnswersTool(Tool):
                 exempt = {pending[0].number}
             else:
                 items = pending
-        assert state.view is not None
         others = state.view.group("other")
-        batch = await parse_answers(data.message, items, ctx.llm, others, exempt)
-        out = RecordOutput(clarification=batch.clarification(), skipped=list(batch.skipped))
+        batch = _plain_reply(state, data.message, open_items)
+        read = None
+        if parts:
+            read = read_reply(parts, open_items, state.view, _bank(ctx))
+            batch = read.batch
+            if read.rest:
+                more = await parse_answers(read.rest, items, ctx.llm, others, exempt)
+                known = {a.item_number for a in batch.answers}
+                more.answers = batch.answers + [
+                    a for a in more.answers if a.item_number not in known
+                ]
+                batch = more
+        elif batch is None:
+            batch = await parse_answers(data.message, items, ctx.llm, others, exempt)
+        if pending and not exempt:
+            _place_reply(state, batch, data.message, _bank(ctx))
+        out = RecordOutput(
+            clarification=batch.clarification(),
+            skipped=list(batch.skipped),
+            score_before=state.score.score if state.score else None,
+            count="all" if batch.count_all else "none" if batch.count_none else "",
+            unclear_yes=state.asked == "experience" and bare_reply(data.message) == "yes",
+        )
+        copies = complete(batch, parts, open_items, state.questions)
+        mates: list[Answer] = []
+        noted: dict[tuple[str, str], list[str]] = {}  # (place, the reply) -> names said together
+        out.clarification = batch.clarification()
+        if read is not None:
+            out.declined += read.refused
+            out.clarification = read.unclear or out.clarification
+            state.focus = read.focus
+        if asking and state.focus is None and points_back(batch.unmapped):
+            # The model could not place "this" or "they": it is about a question, not about
+            # something missing from the job post.
+            told_now = {a.item_number for a in batch.answers} | set(batch.skipped)
+            asked = [q for q, _ in parts] or [q for q in state.questions if not q.answered]
+            asked = [q for q in asked if q.kind != "lead" and not told_now & set(q.items)]
+            if len(asked) == 1:
+                state.focus = ask_again(asked[0], left_out=False)
+                out.clarification = state.focus.text
+            elif asked:
+                out.clarification = (
+                    "I couldn't tell which question that answers. Start with its number, such "
+                    'as "1 yes, at" and the company or project.'
+                )
+        if state.pending_followup and not parts:
+            mates = _same_reply(state, batch.answers, data.message, open_items)
+        not_counted = {o.requirement_id for o in others}
+        state.asked, state.asked_items = "", []
         stored = _stored(ctx)
         bank = _bank(ctx)
         session = {a.key: a for a in state.answers}
-        for answer in batch.answers:
+        told = {a.item_number for a in batch.answers} | set(batch.skipped)
+        replied = [set(q.items) for q, _ in parts]
+        for question in state.questions:
+            question.answered |= set(question.items) in replied or bool(told & set(question.items))
+        absent = {i.number: i.absent for i in state.view.items}
+        for answer in [*batch.answers, *mates, *copies]:
             previous = session.get(answer.key)
             if previous is not None and state.pending_followup == answer.key:
                 answer = _merge(previous, answer)
@@ -396,16 +542,39 @@ class RecordAnswersTool(Tool):
             if not answer.needs():
                 ctx.profile.save_answer(answer)
             out.saved.append(answer.key)
+            if any(answer is c for c in copies):
+                continue  # said once is enough
+            name = answer.about or plain_name(answer.requirement_text or answer.key)
+            if answer.status == "yes":
+                noted.setdefault((answer.where, answer.text), []).append(name)
+            else:
+                out.declined += absent.get(answer.item_number or 0) or [name]
+        for (place, _), names in noted.items():
+            if place:
+                together = " and ".join([", ".join(names[:-1]), names[-1]] if names[1:] else names)
+                out.noted.append(f"{together} at {place}")
+            else:
+                out.noted += names
         state.answers = list(session.values())
         if batch.count_all:
             state.count_other = dict.fromkeys(("years", "degree", "location", "language"), True)
             ctx.profile.update_count_other(state.count_other)
+        elif batch.count_none:
+            state.count_other = dict.fromkeys(("years", "degree", "location", "language"), False)
+            ctx.profile.update_count_other(state.count_other)
+            state.count_ids = []
         state.count_ids = sorted(set(state.count_ids) | set(batch.count_ids))
-        followup = next_followup(state.answers)
+        # One question at a time: the one asked again comes first.
+        followup = next_followup(state.answers) if state.focus is None else None
         state.pending_followup = followup[0].key if followup else None
         out.followup = followup[2] if followup else ""
         rescore(ctx, state)
         out.score = state.score.score if state.score else None
+        out.counted = [
+            ResultItem.model_validate(i.model_dump())
+            for i in state.view.items
+            if i.requirement_id in not_counted and i.group != "other"
+        ]
         answered = {a.key for a in state.answers} | {
             k for k, a in _stored(ctx).items() if a.status == "no"
         }
@@ -418,6 +587,60 @@ class RecordAnswersTool(Tool):
         return out
 
 
+def _plain_reply(state: SessionState, message: str, items: Sequence[GapItem]) -> ParsedBatch | None:
+    """Short replies whose meaning code knows: "count them", "none of them", and a plain yes or
+    no to the question just asked. None: the model reads the message."""
+    choice = count_choice(message, asked=state.asked == "count")
+    bare = bare_reply(message) if state.asked else None
+    if state.asked == "count" and bare:
+        choice = "all" if bare == "yes" else "none"
+    if choice:
+        return ParsedBatch(count_all=choice == "all", count_none=choice == "none")
+    answered = {a.key for a in state.answers}
+    if none_of_them(message):
+        # What the CV partly shows stays: only items it doesn't show at all become a no.
+        missing = [i for i in items if i.status == "missing" and i.requirement.key not in answered]
+        return ParsedBatch(answers=no_answers(missing, message))
+    if bare == "no":
+        asked = [i for i in items if i.number in state.asked_items]
+        return ParsedBatch(answers=no_answers(asked, message))
+    return ParsedBatch() if bare == "yes" else None
+
+
+def _place_reply(state: SessionState, batch: ParsedBatch, message: str, bank: FactBank) -> None:
+    """The reply to an open follow-up is about that follow-up, also when the model finds no skill
+    in it ("at Company A, for the shop pages") or leaves the place out."""
+    previous = next((a for a in state.answers if a.key == state.pending_followup), None)
+    if previous is None or batch.skipped or batch.count_all or batch.count_none:
+        return
+    mine = next((a for a in batch.answers if a.key == previous.key), None)
+    if mine is not None and (mine.status != "yes" or not _merge(previous, mine).needs()):
+        return
+    filled = fill_missing(previous, message, bank)
+    if filled is None:
+        return
+    batch.answers = [a for a in batch.answers if a is not mine]
+    batch.answers.append(_merge(mine, filled) if mine else filled)
+    batch.unmapped = [u for u in batch.unmapped if u.strip().lower() not in message.lower()]
+
+
+def _same_reply(
+    state: SessionState, answers: Sequence[Answer], message: str, items: Sequence[GapItem]
+) -> list[Answer]:
+    """ "At Company A" after "Where did you use X and Y?" is about both, unless the reply names
+    one of them."""
+    pending = next((a for a in state.answers if a.key == state.pending_followup), None)
+    new = next((a for a in answers if a.key == state.pending_followup), None)
+    if pending is None or new is None or new.status != "yes":
+        return []
+    mates = said_together(pending, state.answers)
+    keys = {a.key for a in [pending, *mates]}
+    if any(i.requirement.key in keys and mentioned(i, message) for i in items):
+        return []
+    plain = new.model_copy(update={"named": [], "about": "", "choices": []})
+    return [_merge(mate, plain) for mate in mates]
+
+
 def _merge(previous: Answer, new: Answer) -> Answer:
     """A follow-up fills fields the first answer left empty."""
     update = {
@@ -425,6 +648,8 @@ def _merge(previous: Answer, new: Answer) -> Answer:
         for name in ("where", "what", "scale", "when", "level", "kind")
         if getattr(new, name) and not getattr(previous, name)
     }
+    if new.named and not previous.named:
+        update |= {"named": new.named, "about": new.about, "choices": []}
     if new.text:
         update["text"] = f"{previous.text} {new.text}".strip()
     return previous.model_copy(update=update)
@@ -491,7 +716,11 @@ class ProposeAdditionsTool(Tool):
         regions = base[1] if base else []
         corrections = [Correction(**c.model_dump()) for c in state.corrections]
         relevant = {r.key for r in state.requirements}
-        answers = [a for a in state.answers if a.key in relevant and not a.needs()]
+        mine = [a for a in state.answers if a.key in relevant]
+        answers = [a for a in mine if not a.needs()]
+        # A clear yes with no place can still go on the skills line; the user approves it there.
+        answers += [a.model_copy(update={"kind": "skill"}) for a in mine if a.needs() == ["where"]]
+        unfinished = [a for a in mine if a.needs() not in ([], ["where"])]
         proposal = await propose(
             answers, state.requirements, _bank(ctx), regions, ctx.llm, corrections
         )
@@ -503,7 +732,13 @@ class ProposeAdditionsTool(Tool):
             items=proposal.items,
             dropped=[f"{skill}: {reason}" for skill, reason in proposal.dropped],
             ask_where=[
-                f"Where should {a.requirement_text} go? ({why})" for a, why in proposal.ask_where
+                f"I left out {a.about or plain_name(a.requirement_text)}: {why}."
+                for a, why in proposal.ask_where
+            ]
+            + [
+                f"I left out {a.about or plain_name(a.requirement_text)}: you didn't say "
+                f"{'which one' if a.needs()[0] == 'which' else 'how you used it'}."
+                for a in unfinished
             ],
         )
 
@@ -535,6 +770,13 @@ class ApproveAdditionsTool(Tool):
         for item in result.removed:
             if item.answer_key and not any(i.answer_key == item.answer_key for i in result.items):
                 state.removed_keys.append(item.answer_key)  # R34: the item reverts
+        # Approved for the skills line without a place: that is a complete answer now, and the
+        # final check needs it as the source of the line.
+        kept = {i.answer_key for i in result.approved}
+        for n, answer in enumerate(state.answers):
+            if answer.key in kept and answer.needs() == ["where"]:
+                state.answers[n] = answer.model_copy(update={"kind": "skill"})
+                ctx.profile.save_answer(state.answers[n])
         rescore(ctx, state)
         return ApproveOutput(
             items=result.items,
@@ -929,13 +1171,16 @@ class ReviseAdditionTool(Tool):
 
 
 class LetterInput(BaseModel):
-    company: str = ""  # overrides the company from the JD
+    company: str = ""  # overrides the one from the JD; a name or the user's whole reply
     manager: str = ""
+    suggested: str = ""  # the company offered with the question, taken when the reply says yes
 
 
 class LetterOutput(BaseModel):
     ok: bool
     question: str = ""  # asked when the company is unknown
+    suggested: str = ""  # a company the job post mentions often, offered with the question
+    company: str = ""
     subject: str = ""
     text: str = ""
     file: str | None = None
@@ -948,29 +1193,68 @@ def _needs_jd(state: SessionState) -> str | None:
     return None
 
 
+MAX_LETTER_NEEDS = 6  # a letter has three paragraphs: the strongest needs, not all of them
+
+
+def _letter_needs(state: SessionState) -> list[str]:
+    """What the employer asks for that the user can speak to: matched before partial, must-haves
+    before nice to haves, skills before degrees and years, at most six. All of them when nothing
+    matches. (Owner's real-post check, 2026-12-22: in post order the letter led with a nice to
+    have and the degree.)"""
+    status = {m.requirement_id: m.status for m in state.matches}
+    ranked = sorted(
+        (r for r in state.requirements if status.get(r.id) in ("matched", "partial")),
+        key=lambda r: (
+            status[r.id] != "matched",
+            r.type != "must",
+            r.category not in ("skill", "soft"),
+        ),
+    )
+    return [r.text for r in ranked][:MAX_LETTER_NEEDS] or [r.text for r in state.requirements]
+
+
 async def _letter(
     kind: str, ctx: ToolContext, state: SessionState, data: LetterInput
 ) -> LetterOutput:
-    from core.letters import save_cover_letter, write_letter
+    from core.letters import read_addressee, save_cover_letter, write_letter
 
-    company = data.company.strip() or state.company or ""
-    if data.company.strip():
-        state.company = data.company.strip()
-    if not company:
+    named, manager, unknown = read_addressee(data.company)
+    if (
+        not named
+        and data.suggested
+        and re.match(r"\W*(?:yes|yeah|yep|yup|correct)\b", data.company, re.I)
+    ):
+        named = data.suggested  # "yes, but I don't know the manager's name"
+    company = named or state.company or ""
+    if named:
+        state.company = named
+    if not company and not unknown:  # "I don't know": write without a name
+        suggested = likely_company(state.jd_text or "")
+        guess = f" The job post mentions {suggested}, so is it them?" if suggested else ""
         return LetterOutput(
-            ok=False, question="Which company is this for? A hiring manager's name helps too."
+            ok=False,
+            question=f"Which company is this for?{guess} If you know the hiring manager's name, "
+            "tell me that too.",
+            suggested=suggested,
         )
     letter = await write_letter(
         kind,  # type: ignore[arg-type]
         _bank(ctx),
-        [r.text for r in state.requirements],
+        _letter_needs(state),
         company,
         ctx.llm,
         ctx.settings,
-        manager=data.manager.strip(),
+        manager=data.manager.strip() or manager,
+        role_title=role_title(state.jd_text or ""),
         nli=load_configured_nli(ctx.settings),
     )
-    out = LetterOutput(ok=True, subject=letter.subject, text=letter.text(), removed=letter.removed)
+    out = LetterOutput(
+        ok=True,
+        subject=letter.subject,
+        text=letter.text(),
+        removed=letter.removed,
+        company=company,
+    )
     if kind == "cover_letter":
         folder = ctx.settings.home_dir / "sessions" / state.session_id / "output"
         stem = Path(_cv_name(ctx, state)).stem

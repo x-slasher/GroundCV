@@ -6,15 +6,13 @@
    "pages": 1,
    "base_pages": 1,
    "ops": {
+    "synonym": 1,
     "summary": 1,
     "skill": 1,
     "answer": 1,
-    "reorder": 15,
-    "drop": 1
+    "reorder": 15
    },
-   "notes": [
-    "I removed 1 less relevant bullet(s) to keep your page count."
-   ]
+   "notes": []
   },
   {
    "pair": "data_analyst/cv_layout_table",
@@ -45,6 +43,7 @@
    "pages": 1,
    "base_pages": 1,
    "ops": {
+    "skill": 1,
     "answer": 1,
     "reorder": 9
    },
@@ -70,6 +69,7 @@
    "ops": {
     "skill": 1,
     "reorder": 16,
+    "summary": 1,
     "answer": 1
    },
    "notes": []
@@ -92,7 +92,6 @@
    "pages": 1,
    "base_pages": 1,
    "ops": {
-    "skill": 1,
     "answer": 1,
     "reorder": 7
    },
@@ -133,7 +132,25 @@
  "review": [
   [
    "backend_python/cv_single_column",
-   "Backend engineer with Python experience, including work on logistics and billing systems. Experience includes building REST APIs with FastAPI and PostgreSQL, and migrating services to Kubernetes.",
+   "Mentoring three junior developers and wrote the team's code review guide.",
+   [
+    "Mentored three junior developers and wrote the team's code review guide.",
+    "Python",
+    "PostgreSQL",
+    "REST API design",
+    "Docker",
+    "Kafka",
+    "5+ years of backend development",
+    "Kubernetes",
+    "Terraform",
+    "Redis",
+    "Mentoring junior engineers",
+    "BSc in Computer Science or a related field"
+   ]
+  ],
+  [
+   "backend_python/cv_single_column",
+   "Backend engineer with Python experience on logistics and billing systems. Built REST APIs with FastAPI and PostgreSQL, and migrated a billing service to Kubernetes.",
    [
     "Python",
     "Built REST APIs with FastAPI and PostgreSQL serving 2.3 million requests a day.",
@@ -142,7 +159,7 @@
   ],
   [
    "backend_python/cv_single_column",
-   "Used Kafka for internal tools for the team at Northwind Logistics.",
+   "Used Kafka for internal tools for the team.",
    [
     "internal tools for the team",
     "Northwind Logistics",
@@ -162,7 +179,7 @@
   ],
   [
    "data_analyst/cv_layout_table",
-   "Used Tableau or Power BI for internal tools for the team at Meadow Health.",
+   "Used Tableau or Power BI for internal tools for the team.",
    [
     "internal tools for the team",
     "Meadow Health",
@@ -192,19 +209,28 @@
   ],
   [
    "devops_platform/cv_textbox_sidebar",
-   "Used CI/CD with Jenkins for internal tools for the team.",
+   "Used Prometheus for internal tools for the team.",
    [
     "internal tools for the team",
     "Lantern Systems",
-    "CI/CD with Jenkins",
+    "Prometheus",
+    "Platform Engineer, Lantern Systems, May 2021 to Present"
+   ]
+  ],
+  [
+   "devops_platform/cv_textbox_sidebar",
+   "Prometheus",
+   [
+    "internal tools for the team",
+    "Lantern Systems",
+    "Prometheus",
     "Platform Engineer, Lantern Systems, May 2021 to Present"
    ]
   ],
   [
    "eng_manager/cv_word_template_sdt",
-   "Frontend Developer focused on building fast web applications, utilizing React and TypeScript. Experience includes rebuilding course players and improving accessibility scores.",
+   "Frontend Developer focused on building fast web applications, including rebuilding the course player in React and TypeScript, and improving accessibility scores.",
    [
-    "Frontend Developer, Orchid Learning, Mar 2021 to Present",
     "Rebuilt the course player in React and TypeScript.",
     "Raised the Lighthouse accessibility score from 62 to 98.",
     "React",
@@ -223,7 +249,7 @@
   ],
   [
    "frontend_react/cv_single_column",
-   "Used React for internal tools for the team.",
+   "Used React for internal tools for the team at Northwind Logistics.",
    [
     "internal tools for the team",
     "Northwind Logistics",
@@ -239,6 +265,17 @@
     "Northwind Logistics",
     "React",
     "Senior Backend Engineer, Northwind Logistics, Mar 2021 to Present"
+   ]
+  ],
+  [
+   "frontend_react/cv_single_column",
+   "Backend engineer with experience in Python, working on logistics and billing systems.",
+   [
+    "Python",
+    "Senior Backend Engineer, Northwind Logistics, Mar 2021 to Present",
+    "Built REST APIs with FastAPI and PostgreSQL serving 2.3 million requests a day.",
+    "Maintained the Django reporting service and its PostgreSQL warehouse.",
+    "Migrated the billing service to Kubernetes, cutting deploy time by 60%."
    ]
   ],
   [
@@ -263,21 +300,11 @@
   ],
   [
    "ml_engineer/cv_data_tables",
-   "Used PyTorch for internal tools for the team.",
+   "Used PyTorch or TensorFlow for internal tools for the team.",
    [
     "internal tools for the team",
     "Coral Payments",
-    "PyTorch",
-    "Data Engineer, Coral Payments, Apr 2021 to Present"
-   ]
-  ],
-  [
-   "ml_engineer/cv_data_tables",
-   "PyTorch",
-   [
-    "internal tools for the team",
-    "Coral Payments",
-    "PyTorch",
+    "PyTorch or TensorFlow",
     "Data Engineer, Coral Payments, Apr 2021 to Present"
    ]
   ],
@@ -303,14 +330,14 @@
   ],
   [
    "sre/cv_word_template_sdt",
-   "Frontend Developer experienced in React and TypeScript, focused on building web applications. Experience includes rebuilding course players, improving accessibility scores, and optimizing bundle size.",
+   "Frontend Developer focused on building web applications using React and TypeScript, with experience in improving accessibility and performance.",
    [
     "Frontend Developer, Orchid Learning, Mar 2021 to Present",
     "Rebuilt the course player in React and TypeScript.",
-    "Raised the Lighthouse accessibility score from 62 to 98.",
-    "Cut bundle size by 40% with code splitting.",
     "React",
-    "TypeScript"
+    "TypeScript",
+    "Raised the Lighthouse accessibility score from 62 to 98.",
+    "Cut bundle size by 40% with code splitting."
    ]
   ],
   [

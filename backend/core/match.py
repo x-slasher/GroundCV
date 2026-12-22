@@ -30,7 +30,7 @@ from core.aio import together
 from core.budget import estimate_messages, estimate_tokens
 from core.config import Settings, get_settings
 from core.keys import VENDOR_PREFIXES, skill_key
-from core.llm import LLMClient, build_messages, load_prompt
+from core.llm import READING_TEMPERATURE, LLMClient, build_messages, load_prompt
 from core.qualities import is_quality
 from core.retrieval.bm25 import BM25Index
 from core.retrieval.dense import DenseIndex, EmbeddingCache
@@ -147,7 +147,7 @@ def _quote(requirement: Requirement, fact: Fact) -> str:
 _OR = re.compile(r"\s*,?\s+or\s+(?!(?:more|several|two|better|higher|above)\b)", re.I)
 
 
-def _alternatives(text: str) -> list[str]:
+def alternatives(text: str) -> list[str]:
     """A requirement like "Python or Go" is met by either alternative, and "Python, Go or
     Java" by any of the three when the list holds known skills only. A part that names
     nothing by itself ("or similar technologies") is left out."""
@@ -192,7 +192,7 @@ def exact_match(requirement: Requirement, bank: FactBank) -> Match | None:
     names the skill (synonyms allowed). Only for skill requirements."""
     if requirement.category != "skill":
         return None
-    for alternative in _alternatives(requirement.text):
+    for alternative in alternatives(requirement.text):
         key = skill_key(alternative)
         if not key or not (is_known(key) or len(key.split()) <= 3):
             continue
@@ -240,6 +240,7 @@ def list_match(requirement: Requirement, bank: FactBank) -> Match | None:
         evidence=next(iter(found.values())).evidence,
         note="" if enough else note,
         method="list",
+        shown=[*found],
     )
 
 
@@ -251,7 +252,7 @@ def kind_match(requirement: Requirement, bank: FactBank) -> Match | None:
     """Matched when the requirement asks for a kind of skill and the CV names a member."""
     if requirement.category != "skill":
         return None
-    for alternative in _alternatives(requirement.text):
+    for alternative in alternatives(requirement.text):
         fact = kind_fact(alternative, bank)
         if fact is not None:
             return _found(requirement, fact, "kind")
@@ -269,6 +270,9 @@ def describes_something(requirement: Requirement) -> bool:
         return False  # "Kafka", "Adobe Photoshop"
     if kind_of(text) is not None:
         return False  # the CV names no member: `kind_match` already looked
+    parts = alternatives(text)
+    if len(parts) > 1 and all(find_terms(p, in_list=True) or kind_of(p) for p in parts):
+        return False  # "LlamaIndex or other AI frameworks": a tool or a kind, each looked for
     return len(text.split()) > 1 and bool(core_words(text))
 
 
@@ -443,7 +447,11 @@ async def judge(
             "match_judge", {"requirements": requirements, "cv_text": candidates}
         )
         reply = await llm.chat(
-            "match_judge", messages, JudgeReply, 0.1, max_output_tokens=JUDGE_OUTPUT_TOKENS
+            "match_judge",
+            messages,
+            JudgeReply,
+            READING_TEMPERATURE,
+            max_output_tokens=JUDGE_OUTPUT_TOKENS,
         )
         assert isinstance(reply, JudgeReply)
         return reply

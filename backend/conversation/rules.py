@@ -40,16 +40,6 @@ TRACKED_NO = (
     "OK, I won't accept the tracked changes, so I'll leave your file as it is. The score and "
     "gaps still apply, and I can write a cover letter or an email."
 )
-MAX_CONFIRM = 2  # more partial items than this get one message, not a question each
-
-
-def partial_items(numbers: list[int]) -> str:
-    listed = ", ".join(map(str, numbers[:-1])) + f" and {numbers[-1]}"
-    return (
-        f"Items {listed} are partly in your CV; the line I found is quoted next to each. If it "
-        f'covers the item, say so, for example "{numbers[0]} yes". What you did and where is '
-        "even better."
-    )
 
 
 _REFUSAL = re.compile(r"\b(don'?t|do not|no)\b", re.I)
@@ -72,3 +62,33 @@ def is_title_change(text: str) -> bool:
     return bool(_TITLE.search(text)) and bool(
         re.search(r"\b(change|rename|make|call|was|is)\b", text, re.I)
     )
+
+
+_LETTER = r"(?:the|my|that|this)\s+(?:cover\s+)?(?:letter|e-?mail)\b"
+_LETTER_EDIT = re.compile(
+    rf"\b(?:change|edit|shorten|lengthen|reword|tweak|adjust|fix|improve|soften)\s+{_LETTER}"
+    rf"|\bmake\s+{_LETTER}\s+(?:sound\s+)?(?:a\s+(?:bit|little)\s+)?(?:more|less|better|\w+er)\b",
+    re.I,
+)
+
+
+def is_letter_edit(text: str) -> bool:
+    """ "make the cover letter warmer": a change to a letter, which the app can't do yet. Writing
+    a new one instead would look like the change was made."""
+    return bool(_LETTER_EDIT.search(text))
+
+
+HOW_TO_EDIT = (
+    'I haven\'t changed anything yet. Say "change 1 to ..." or "remove 1", with the number of the '
+    'line, or "approve" if they\'re fine.'
+)
+_EXPERIENCE = re.compile(
+    r"\bi(?:'ve| have)?\s+(?:also\s+)?"
+    r"(?:used|worked|built|led|ran|wrote|managed|did|done|know|set up)\b",
+    re.I,
+)
+
+
+def tells_experience(text: str) -> bool:
+    """ "I also used Splunk at Company A": new experience, not a change to the lines shown."""
+    return bool(_EXPERIENCE.search(text))

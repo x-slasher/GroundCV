@@ -30,7 +30,7 @@ from core.docx_package import MAIN_PART
 from core.ingest.region_map import RegionMap, section_for
 from core.ingest.tables import grid_values, header_key
 from core.jd import strip_invisible
-from core.llm import LLMClient, build_messages, load_prompt
+from core.llm import READING_TEMPERATURE, LLMClient, build_messages, load_prompt
 from core.schemas import Fact, FactBank, Region, UncertainItem
 from core.synonyms import normalise
 from core.years import parse_month
@@ -138,7 +138,11 @@ class _Builder:
                 "extract_cv", {"section": section, "cv_text": "\n".join(part)}
             )
             reply = await self.llm.chat(
-                "extract_cv", messages, ExtractReply, 0.1, max_output_tokens=EXTRACT_OUTPUT_TOKENS
+                "extract_cv",
+                messages,
+                ExtractReply,
+                READING_TEMPERATURE,
+                max_output_tokens=EXTRACT_OUTPUT_TOKENS,
             )
             self.calls += 1
             assert isinstance(reply, ExtractReply)

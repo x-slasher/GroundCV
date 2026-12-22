@@ -148,6 +148,7 @@ class Match(BaseModel):
     evidence: str = ""  # short CV excerpt (up to 12 words)
     note: str = ""  # what is short, for partial items; how years were counted
     method: str = ""  # exact, synonym, kind, location, years, rerank, judge, degree
+    shown: list[str] = Field(default_factory=list)  # names of the requirement's list in the CV
 
 
 class ScoreResult(BaseModel):
@@ -171,6 +172,23 @@ class ResultItem(BaseModel):
     status: MatchStatus
     evidence: str = ""
     note: str = ""
+    listed: list[str] = Field(default_factory=list)  # names in "tools such as A, B and C"
+    absent: list[str] = Field(default_factory=list)  # those the CV doesn't show
+    led_line: str = ""  # leadership items: the start of a CV line that says "Led ..."
+    led_where: str = ""  # and the company of that line
+
+
+class GapQuestion(BaseModel):
+    """One question asked after the results. `tool`: the items ask for the same thing. `list`:
+    which of `names` were used. `lead`: how many people were led. `confirm`: a `list` asked
+    again as "have you used them", so a yes is about every name."""
+
+    text: str
+    items: list[int]
+    kind: Literal["tool", "list", "lead", "open", "confirm"]
+    names: list[str] = Field(default_factory=list)
+    where: str = ""  # the company the question is about
+    answered: bool = False
 
 
 class ResultsView(BaseModel):
@@ -210,12 +228,17 @@ class Answer(BaseModel):
     when: str = ""
     level: AnswerLevel | None = None
     text: str = ""  # the user's own words for this item
+    # When the requirement names several tools: the ones the user named (`named`), what a CV line
+    # may call it (`about`), and the options to choose from when none was named (`choices`).
+    named: list[str] = Field(default_factory=list)
+    about: str = ""
+    choices: list[str] = Field(default_factory=list)
 
     def needs(self) -> list[str]:
         """Fields still missing before a CV line can be written (follow-ups ask for these)."""
         if self.status != "yes":
             return []
-        missing = []
+        missing = ["which"] if self.choices and not self.named else []
         if self.level is None:
             missing.append("level")
         elif self.level != "familiar" and self.kind == "work" and not self.where.strip():

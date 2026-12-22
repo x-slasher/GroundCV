@@ -7,7 +7,8 @@
   "recall_at_5": 0.9130434782608695,
   "schema_errors": 0.0,
   "judge_calls": 6.0,
-  "median_seconds_per_jd": 0.519159171499723
+  "median_seconds_per_jd": 58.14796739749909,
+  "median_prompt_eval_seconds": 5.22719
  },
  "pairs": [
   {
@@ -16,7 +17,7 @@
    "agreed": 11,
    "total": 11,
    "judge_calls": 1,
-   "seconds": 0.63,
+   "seconds": 57.12,
    "error": "",
    "rows": [
     {
@@ -126,7 +127,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 1,
-   "seconds": 0.45,
+   "seconds": 59.17,
    "error": "",
    "rows": [
     {
@@ -218,7 +219,7 @@
    "agreed": 8,
    "total": 10,
    "judge_calls": 1,
-   "seconds": 0.61,
+   "seconds": 67.16,
    "error": "",
    "rows": [
     {
@@ -319,7 +320,7 @@
    "agreed": 6,
    "total": 8,
    "judge_calls": 1,
-   "seconds": 0.55,
+   "seconds": 62.52,
    "error": "",
    "rows": [
     {
@@ -402,7 +403,7 @@
    "agreed": 9,
    "total": 9,
    "judge_calls": 1,
-   "seconds": 0.49,
+   "seconds": 51.92,
    "error": "",
    "rows": [
     {
@@ -494,7 +495,7 @@
    "agreed": 11,
    "total": 11,
    "judge_calls": 1,
-   "seconds": 0.3,
+   "seconds": 46.52,
    "error": "",
    "rows": [
     {

@@ -24,7 +24,7 @@ from pydantic import BaseModel
 
 import core.tracing as tracing
 from conversation import reply as replies
-from conversation import rules
+from conversation import rules, wording
 from conversation.agent import AGENT_STATES, AgentResult, can_build, run_loop
 from conversation.context import add_turn, rewrite_references
 from conversation.router import Intent, route
@@ -32,7 +32,14 @@ from conversation.states import State
 from core.budget import ContextTooLarge
 from core.llm import LLMError
 from core.store.session import SessionState
-from core.tools import PreconditionFailed, ToolContext, call_tool
+from core.tools import (
+    PreconditionFailed,
+    ToolContext,
+    bare_reply,
+    call_tool,
+    declines,
+    plain_name,
+)
 
 log = logging.getLogger(__name__)
 
@@ -41,7 +48,9 @@ STOPPED_REPLY = "Stopped. Want me to try again?"
 FAILED_REPLY = "I couldn't reach the language model just now. Say \"try again\" when you're ready."
 TOO_LONG_REPLY = "That message is too long for me to read in one go. Could you send it in parts?"
 ERROR_REPLY = 'Something went wrong on my side. Your work is saved; say "try again" to retry.'
-GAP_QUICK = ["Yes, I'll explain", "No", "Skip"]
+COUNT_QUICK = "Count them"
+NONE_QUICK = "I have none of the missing ones"
+BUILD_QUICK = "Go ahead"
 _DROP = re.compile(r"\b(?:drop|remove|delete)\s+bullet\s+(\d+)", re.I)
 _FORMAT = re.compile(r"\b(pdf|docx|word)\b", re.I)
 
@@ -220,6 +229,8 @@ class Engine:
                 span.set(intents=len(intents))
             if state.conv_state == State.PAUSED and not any(i.intent == "retry" for i in intents):
                 self._move(state, State(state.paused_from or State.WAIT_INPUT))  # R54
+            if not any(i.intent in ("answer", "skip") for i in intents):
+                state.asked, state.asked_items = "", []  # a later "yes" answers something else
             self._has_jd = any(i.intent == "new_jd" for i in intents)
             for intent in intents:
                 await self._dispatch(intent, state, message, emit)
@@ -329,27 +340,39 @@ class Engine:
         state.jd_waiting = None
         state.interrupted = None
         self._move(state, State.SHOW_RESULT)
-        add_turn(state, "assistant", out.text[:300])
-        view = out.view.model_dump(mode="json") if out.view else None
-        emit(Event(type="reply", text=out.text, kind="results", data=view))
-        confirm = [q for q in out.questions if "Does that cover" in q]
-        if len(confirm) > rules.MAX_CONFIRM:
-            confirm = [rules.partial_items([int(q.split(".", 1)[0]) for q in confirm])]
-        extra = out.not_in_profile + confirm + out.conflicts
+        # The card shows the score and the list. What it means and what to do next follow as a
+        # message, so the questions are not repeated in the card.
+        assert out.view is not None
+        card = out.view.model_copy(update={"other_question": "", "closing": ""})
+        emit(Event(type="reply", text=out.card, kind="results", data=card.model_dump(mode="json")))
         if out.analysis_only:
             state.analysis_only = True
-            extra.append(rules.ANALYSIS_ONLY)
-        if extra:
-            emit(Event(type="reply", text="\n".join(extra), kind="results"))
-        gaps = (
-            [i.number for i in out.view.items if i.group in ("partial", "missing")]
-            if out.view
-            else []
+        talk, state.questions = wording.opening(
+            out.view,
+            out.told_no,
+            can_build=not out.analysis_only,
         )
+        others = bool(out.view.group("other"))
+        extra = [*out.conflicts, talk, *([rules.ANALYSIS_ONLY] if out.analysis_only else [])]
+        talk = "\n\n".join(e for e in extra if e)
+        add_turn(state, "assistant", talk)
+        emit(Event(type="reply", text=talk, kind="results"))
+        asked = [n for q in state.questions for n in q.items]
+        missing = [n for n in asked if n in {i.number for i in out.view.group("missing")}]
+        state.asked = "count" if others else "experience" if missing else ""
+        state.asked_items = missing  # a plain "no" is about these, never a partial match
+        state.asked_before = asked
+        gaps = [i.number for i in out.view.items if i.group in ("partial", "missing")]
         state.last_numbers = gaps
         if gaps:
             self._move(state, State.GAP_QA)
-            emit(Event(type="quick_replies", options=GAP_QUICK))
+        options = [COUNT_QUICK] if others else []
+        if any(i.group == "missing" and i.number not in out.told_no for i in out.view.items):
+            options.append(NONE_QUICK)
+        if not out.analysis_only:
+            options.append(BUILD_QUICK)
+        if options:
+            emit(Event(type="quick_replies", options=options))
 
     # -- gap answers ------------------------------------------------------------
 
@@ -377,26 +400,28 @@ class Engine:
         state.interrupted = None
         state.skipped = sorted(set(state.skipped) | set(out.skipped))
         parts = []
-        if out.saved:
-            parts.append(
-                f"Got it, noted {len(out.saved)} answer" + ("s." if len(out.saved) != 1 else ".")
-            )
+        names = {i.number: plain_name(i.text) for i in state.view.items} if state.view else {}
+        skipped = [names[n] for n in out.skipped if n in names]
+        if said := wording.noted(out.noted, out.declined, skipped):
+            parts.append(said)
+        if out.count == "all" or (out.counted and not out.count):
+            parts.append(wording.counted(out.counted))
+        elif out.count == "none":
+            parts.append("OK, I'll leave them out of your score.")
         parts += out.conflicts
         if out.clarification:
             parts.append(out.clarification)
-        if out.score is not None:
-            parts.append(f"Your score is now {out.score:g}/10.")
-        if out.followup:
-            # The model phrases the acknowledgement only; the follow-up question is built in
-            # code and shown word for word (a rephrased question confused the live run).
+        if out.saved or out.count or out.counted:
+            parts.append(wording.score_line(out.score_before, out.score))
+        if out.unclear_yes:
             self._move(state, State.GAP_QA)
-            ack = " ".join(parts)
-            if ack:
-                ack = await replies.compose(self.ctx.llm, "answers", ack, ack)
-            text = f"{ack} {out.followup}".strip()
-            if ack and len(text.split()) > replies.WORD_LIMIT:
-                self._reply(emit, state, ack)  # the limit trims from the end: keep the question
-                text = out.followup
+            state.asked = "experience"
+            self._reply(emit, state, "Great. Which one, where did you use it, and what did you do?")
+            return
+        if out.followup:
+            # Built in code: a rephrased question or a chatty lead-in confused the live runs.
+            self._move(state, State.GAP_QA)
+            text = " ".join([*parts, out.followup])
             self._reply(emit, state, text)
             return
         if not out.remaining and not out.conflicts and not out.clarification:
@@ -404,11 +429,21 @@ class Engine:
             await self._propose(state, emit)
             return
         self._move(state, State.GAP_QA)
-        if out.remaining:
-            parts.append(
-                f"You can still answer {', '.join(map(str, out.remaining))}, or say go ahead."
+        # One question at a time: a conflict or an unclear part comes before the next step.
+        if out.remaining and not out.conflicts and not out.clarification:
+            assert state.view is not None
+            talk, question = wording.next_question(
+                state.view, out.remaining, state.asked_before, state.questions
             )
-        self._reply(emit, state, " ".join(parts))
+            parts.append(talk)
+            if question:
+                state.questions = [*state.questions, question]
+            asked = [n for q in state.questions if not q.answered for n in q.items]
+            missing = {i.number for i in state.view.group("missing")}
+            state.asked = "experience" if asked else ""
+            state.asked_items = [n for n in asked if n in missing]
+            state.asked_before = sorted({*state.asked_before, *asked})
+        self._reply(emit, state, " ".join(p for p in parts if p))
 
     _on_skip = _on_answer
 
@@ -509,7 +544,18 @@ class Engine:
     ) -> None:
         current = State(state.conv_state)
         if current == State.PROPOSE_ADDITIONS:
+            before = [(i.number, i.text) for i in state.proposals]
             out = await self._tool(state, "approve_additions", {"message": text})
+            same = [(i.number, i.text) for i in out.items] == before
+            if same and not out.approved and not out.problems:
+                if not rules.tells_experience(text):
+                    self._reply(emit, state, rules.HOW_TO_EDIT)
+                    return
+                known = list(state.answers)  # something new, not a change to these lines
+                await self._on_answer(intent, state, text, emit)
+                if state.answers == known and state.conv_state == State.GAP_QA:
+                    self._move(state, State.PROPOSE_ADDITIONS)  # these lines still wait
+                return
             lines = out.problems + [f'  {i.number}. {i.location}: "{i.text}"' for i in out.items]
             if out.approved:
                 await self._build(state, emit)
@@ -658,9 +704,18 @@ class Engine:
         self._move(state, State.DELIVERED)
         state.pending = None
         pages = "page" if out.pages == 1 else "pages"
-        note = " ".join(out.notes)
-        done = f"Done. Still {out.pages} {pages}. {note}".strip()
-        self._reply(emit, state, f"{done} Want a cover letter or an email for this job?")
+        if out.base_pages and out.pages != out.base_pages:
+            way = "down" if out.pages < out.base_pages else "up"
+            done = [f"Done. {out.pages} {pages}, {way} from {out.base_pages}."]
+        else:
+            done = [f"Done. Still {out.pages} {pages}."]
+        if out.change_list or not state.approved:
+            done.append(wording.built(out.change_list))
+        done += out.notes
+        if len(out.change_list) > 1:
+            done.append('Ask "what did you change?" to see each one.')
+        done.append("Want a cover letter or an email for this job?")
+        self._reply(emit, state, " ".join(done))
         if out.preview:
             emit(Event(type="preview", path=out.preview))
         for path in (out.docx, out.pdf):
@@ -714,28 +769,58 @@ class Engine:
     # -- letters ----------------------------------------------------------------
 
     async def _letter(self, state: SessionState, which: str, emit: Emit, company: str = "") -> None:
-        emit(
-            Event(
-                type="progress",
-                text=f"Writing the {'cover letter' if which == 'cover_letter' else 'email'}...",
-            )
-        )
-        out = await self._tool(state, which, {"company": company})
+        pending = state.pending or {}
+        suggested = pending.get("suggested", "") if pending.get("kind") == "letter" else ""
+        if pending.get("kind") == "letter" and declines(company):
+            if suggested and bare_reply(company) == "no" and len(company.split()) == 1:
+                state.pending = {"kind": "letter", "which": which, "suggested": ""}
+                self._reply(emit, state, 'Which company is it, then? Say "skip" to leave it out.')
+                return
+            state.pending = None
+            self._reply(emit, state, "OK, I'll leave it. Ask me any time if you change your mind.")
+            return
+        if bare := bare_reply(company):  # "yes" to the company offered with the question
+            company = suggested if bare == "yes" else ""
+        label = "cover letter" if which == "cover_letter" else "email"
+        emit(Event(type="progress", text=f"Writing the {label}..."))
+        out = await self._tool(state, which, {"company": company, "suggested": suggested})
         if not out.ok:
-            state.pending = {"kind": "letter", "which": which}
+            state.pending = {"kind": "letter", "which": which, "suggested": out.suggested}
             self._reply(emit, state, out.question)
+            if out.suggested:
+                emit(Event(type="quick_replies", options=[out.suggested]))
             return
         state.pending = None
         emit(Event(type="reply", text=out.text, kind=which))
         if out.file:
             emit(Event(type="file", path=out.file))
+        whom = f" for {out.company}" if out.company else ""
+        if which not in state.letters:
+            state.letters.append(which)
+        other_kind = "email" if which == "cover_letter" else "cover_letter"
+        other = other_kind.replace("_", " ")
+        offer = "" if other_kind in state.letters else f" Want the {other} too?"
+        self._reply(
+            emit,
+            state,
+            f"That's your {label}{whom}. It only uses what your CV and your answers show, so read "
+            f"it through and add your own touch.{offer}",
+        )
+        if offer:
+            emit(Event(type="quick_replies", options=[other.capitalize()]))
 
     async def _on_cover_letter(
         self, intent: Intent, state: SessionState, text: str, emit: Emit
     ) -> None:
+        if rules.is_letter_edit(text):
+            self._reply(emit, state, rules.OUT_OF_SCOPE_REPLY)
+            return
         await self._letter(state, "cover_letter", emit, company=intent.option)
 
     async def _on_email(self, intent: Intent, state: SessionState, text: str, emit: Emit) -> None:
+        if rules.is_letter_edit(text):
+            self._reply(emit, state, rules.OUT_OF_SCOPE_REPLY)
+            return
         await self._letter(state, "email", emit, company=intent.option)
 
     # -- profile ----------------------------------------------------------------
@@ -804,9 +889,22 @@ class Engine:
 
     # -- other ------------------------------------------------------------------
 
+    async def _on_thanks(self, intent: Intent, state: SessionState, text: str, emit: Emit) -> None:
+        if State(state.conv_state) == State.DELIVERED:
+            nudge = "Good luck with it. I can write a cover letter or an email if you'd like one."
+        elif state.view is not None:
+            nudge = "When you're ready, say \"go ahead\" and I'll tailor your CV."
+        else:
+            nudge = "Send me your CV and a job post whenever you're ready."
+        self._reply(emit, state, f"You're welcome. {nudge}")
+
     async def _on_question(
         self, intent: Intent, state: SessionState, text: str, emit: Emit
     ) -> None:
+        if state.view is not None and wording.SCORE_QUESTION.search(text):
+            told_no = [a.item_number for a in state.answers if a.status == "no" and a.item_number]
+            self._reply(emit, state, wording.explain_score(state.view, told_no))
+            return
         out = await self._tool(state, "career", {"question": text})
         answer = out.text or "I'd need to know more about your experience to answer that well."
         add_turn(state, "assistant", answer[:300])

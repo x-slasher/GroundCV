@@ -20,9 +20,10 @@ from pydantic import BaseModel
 from core.jd import sanitise
 from core.keys import requirement_key, skill_key
 from core.llm import LLMClient, build_messages
+from core.match import alternatives
 from core.placement import find_role
 from core.schemas import Answer, FactBank, Match, Requirement, ResultItem, ResultsView
-from core.synonyms import mentions, normalise
+from core.synonyms import is_known, mentions, normalise
 from core.years import parse_month
 
 log = logging.getLogger(__name__)
@@ -47,6 +48,46 @@ def short_name(text: str) -> str:
     """A requirement as it reads inside a question: "Solid knowledge of X concepts" -> "X"."""
     name = re.sub(r"\s+concepts$", "", _WORDING.sub("", text)).strip()
     return name or text
+
+
+_LEAD_IN = re.compile(
+    r"^(?:(?:strong|solid|good|proven|demonstrated)\s+)?(?:experience|exposure to|background in|"
+    r"familiarity with|proficiency (?:in|with))\s+(?=\S+\s+\S)",
+    re.I,
+)
+_DETAIL = re.compile(
+    r"\s*\([^)]*\)|,?\s+(?:such as|for example|e\.g\.|including)\s.*$|,\s+with (?:a|an|the)\s.*$",
+    re.I | re.S,
+)
+_BARE_KIND = re.compile(
+    r"^(?:the\s+)?(?:tools?|technolog(?:y|ies)|frameworks?|languages?|platforms?|databases?|"
+    r"skills?|solutions?|standards?|systems?)$",
+    re.I,
+)
+# Ordinary words that start a requirement with a capital letter; names keep theirs.
+_ORDINARY = frozenset(
+    {"ability", "academic", "basic", "bachelor's", "clear", "communication", "degree", "experience"}
+    | {"familiarity", "good", "knowledge", "leading", "managing", "mentoring", "people"}
+    | {"proficiency", "project", "relevant", "strong", "team", "technical", "understanding"}
+    | {"bug", "codebase", "feature", "performance", "algorithms", "debugging", "refactoring"}
+    | {"working", "written", "data", "cloud", "database", "integration", "software", "system"}
+)
+
+
+_ONE_WORD = frozenset({"algorithms", "debugging", "refactoring"})
+
+
+def plain_name(text: str) -> str:
+    """A requirement as it reads inside a sentence: "Strong proficiency in Java or Kotlin" ->
+    "Java or Kotlin"; "iPaaS (...) solutions such as N8N and Zapier" -> "iPaaS solutions"."""
+    name = short_name(" ".join(text.split()).rstrip(" ."))
+    name = _LEAD_IN.sub("", name)
+    cut = _DETAIL.sub("", name).strip(" ,;:")
+    if cut and not _BARE_KIND.match(cut):
+        name = cut
+    first, _, rest = name.partition(" ")
+    lower = first.lower() in (_ORDINARY if rest else _ONE_WORD)
+    return f"{first.lower()} {rest}".strip() if lower else name
 
 
 @dataclass
@@ -95,6 +136,96 @@ def gap_items(
 
 
 # ---------------------------------------------------------------------------
+# Which of the named tools the user means
+
+_SEGMENT = re.compile(r"[.;\n]+(?=\s|$)|\bbut\b", re.I)
+
+
+def options(requirement: Requirement) -> list[str]:
+    """The names a requirement lets you choose from: "Java or Kotlin", "tools such as A and B"."""
+    if requirement.listed:
+        return list(requirement.listed)
+    if requirement.category != "skill":
+        return []
+    parts = alternatives(plain_name(requirement.text))
+    return parts if len(parts) > 1 and all(is_known(p) for p in parts) else []
+
+
+_CLAUSE = re.compile(r",|(?<=\byes)\s+(?=\w)", re.I)
+_YES_WORD = re.compile(r"\b(?:yes|yeah|yep)\b", re.I)
+_NOT_THIS = re.compile(
+    r"\b(?:no|nope|nah|none|never|not|neither|nor|without|except|excluding|apart\s+from"
+    r"|other\s+than|cannot|(?:do|does|have|has|did|had|ca|is|was)n['’]?t)\b",
+    re.I,
+)
+# After a no: words that say nothing new, so the no is about what came before ("SOAP not yet").
+_AFTER_NO = re.compile(
+    r"(?:\W|\b(?:i|have|had|used?|tried|touched|done|worked|with|really|yet|ever|at\s+all|it|that"
+    r"|one|them|sorry|experience|any)\b)*",
+    re.I,
+)
+
+
+def names_said(names: Sequence[str], text: str) -> list[str]:
+    """The names the text claims. A no covers what follows it ("SOAP at Company A, not SFTP") or,
+    at the end of a clause, what stands before it ("REST yes, SOAP no"). When a list ends in a
+    no ("REST, SOAP no"), it is unclear which ones it is about, so none is claimed."""
+    claimed: list[str] = []
+
+    def named(part: str) -> list[str]:
+        return [n for n in names if mentions(part, n, in_list=True)]
+
+    for segment in _SEGMENT.split(text):
+        refusing = False
+        bare: list[str] = []  # names only listed so far, with nothing said about them
+        for clause in _CLAUSE.split(segment):
+            no = _NOT_THIS.search(clause)
+            if no is None:
+                if _YES_WORD.search(clause):
+                    refusing = False
+                if refusing:
+                    continue
+                found = named(clause)
+                rest = normalise(clause)
+                for name in found:
+                    rest = rest.replace(normalise(name), " ")
+                if re.search(r"\w", re.sub(r"\b(?:and|or)\b", " ", rest)):
+                    claimed += bare + found
+                    bare = []
+                else:
+                    bare += found
+                continue
+            before = named(clause[: no.start()])
+            if before and _AFTER_NO.fullmatch(clause[no.end() :]):
+                bare = []  # "SOAP no": about the names before it, and only those
+                refusing = False
+                continue
+            if not _YES_WORD.search(clause[no.end() :]) and not refusing:
+                claimed += bare + before
+            bare = []
+            refusing = True
+        claimed += bare
+    return [n for n in names if n in claimed]
+
+
+def with_names(answer: Answer, requirement: Requirement) -> Answer:
+    """The answer with the tools the user named, so a yes to one name of a list is never taken
+    as a yes to the others."""
+    names = options(requirement)
+    if not names or answer.status != "yes":
+        return answer
+    named = names_said(names, f"{answer.text}\n{answer.what}")
+    if named:
+        return answer.model_copy(update={"named": named, "about": ", ".join(named), "choices": []})
+    if not requirement.listed:  # "Java or Kotlin": which one is not known yet
+        return answer.model_copy(update={"choices": names})
+    kind = plain_name(requirement.text)  # "tools such as A and B": a similar tool is fine
+    if names_said(names, kind):
+        return answer.model_copy(update={"choices": names})
+    return answer.model_copy(update={"about": kind})
+
+
+# ---------------------------------------------------------------------------
 # Parsing answers
 
 
@@ -117,6 +248,84 @@ class ParseReply(BaseModel):
     count_all: bool = False
 
 
+# Whole messages (or whole clauses) that code reads itself, so a plain reply such as "count
+# them" is never handed back as an answer nobody understood.
+_POLITE = r"(?:(?:ok(?:ay)?|yes|yeah|yep|sure|please|and|just|then|no|nope)\W+)*"
+_THEM = (
+    r"(?:them|those|these|everything|both|all|(?:(?:all|both|any|either)\s+)?(?:of\s+)?"
+    r"(?:them|those|these|the\s+(?:others?|rest)))(?:\s+(?:all|both|two|three|four|five))?"
+)
+_ONE = r"(?:it|that|this)"
+_TAIL = r"(?:\s+(?:as\s+well|too|also|please|now|then))*"
+_SCORE = r"(?:\s+(?:in|into|to|towards?|for)\s+(?:my|the)\s+score)"
+_COUNT_ALL = re.compile(
+    rf"^\W*{_POLITE}(?:you\s+(?:can|should)\s+)?(?:count\s+{_THEM}{_SCORE}?"
+    rf"|(?:include|add)\s+{_THEM}{_SCORE}){_TAIL}\W*$",
+    re.I,
+)
+_COUNT_NONE = re.compile(
+    rf"^\W*{_POLITE}(?:(?:don'?t|do\s+not)\s+count\s+(?:{_THEM}|any(?:\s+of\s+(?:them|those|these))?)"
+    rf"{_SCORE}?|leave\s+{_THEM}\s+out\s+of\s+(?:my|the)\s+score"
+    rf"|count\s+none(?:\s+of\s+(?:them|those|these))?){_TAIL}\W*$",
+    re.I,
+)
+# Shorter forms that only mean the score right after "Should I count them?".
+_ASKED_ALL = re.compile(
+    rf"^\W*{_POLITE}(?:count|include|add)\s+(?:{_THEM}|{_ONE}){_SCORE}?{_TAIL}\W*$", re.I
+)
+_ASKED_NONE = re.compile(
+    rf"^\W*{_POLITE}(?:(?:don'?t|do\s+not)(?:\s+(?:count|include|add)\s+(?:{_THEM}|{_ONE}|any))?"
+    rf"|(?:leave|keep)\s+(?:{_THEM}|{_ONE})\s+out){_SCORE}?{_TAIL}\W*$",
+    re.I,
+)
+_NONE_OF_THEM = re.compile(
+    r"^\W*(?:(?:no|nope|sorry|ok(?:ay)?)\W+)*(?:"
+    r"(?:i\s+(?:have|know|did|do|(?:have\s+)?used?)\s+|i'?ve\s+(?:used|got|done)\s+)?none(?:\s+of\s+"
+    r"(?:them|these|those|the\s+missing\s+(?:ones|items)|the\s+(?:others|rest)))?"
+    r"|i\s+(?:don'?t|do\s+not)\s+(?:have|know)\s+any(?:\s+of\s+(?:them|these|those|the\s+missing\s+"
+    r"(?:ones|items)|the\s+(?:others|rest)))?"
+    r"|no\s+to\s+(?:all|the\s+rest|everything)(?:\s+of\s+(?:them|these|those))?)\W*$",
+    re.I,
+)
+_YES = re.compile(
+    r"^\W*(?:yes|yeah|yep|yup|sure|ok(?:ay)?|please(?:\s+do)?|yes\W+please|of\s+course|"
+    r"yes,?\s+i'?ll\s+explain)\W*$",
+    re.I,
+)
+_NO = re.compile(r"^\W*(?:no|nope|nah|not\s+really|no\W+(?:thanks|thank\s+you|sorry))\W*$", re.I)
+
+
+def count_choice(text: str, asked: bool = False) -> Literal["all", "none"] | None:
+    """ "count them" -> all; "don't count them" -> none; anything else (also "count 13") -> None.
+    `asked`: the last message asked whether to count them, so "include it" is an answer too."""
+    if _COUNT_NONE.match(text) or (asked and _ASKED_NONE.match(text)):
+        return "none"
+    return "all" if _COUNT_ALL.match(text) or (asked and _ASKED_ALL.match(text)) else None
+
+
+def none_of_them(text: str) -> bool:
+    """ "none of them", "no to all": a no to every missing item."""
+    return bool(_NONE_OF_THEM.match(text))
+
+
+def bare_reply(text: str) -> Literal["yes", "no"] | None:
+    """A message that is only a yes or a no."""
+    if _YES.match(text):
+        return "yes"
+    return "no" if _NO.match(text) else None
+
+
+_DECLINED = re.compile(
+    r"^\W*(?:no|nope|nah|no\W+(?:thanks|thank\s+you)|not\s+(?:right\s+)?now|(?:maybe\s+)?later)\W*$",
+    re.I,
+)
+
+
+def declines(text: str) -> bool:
+    """ "no thanks", "not now": no letter after all, not the name of a company."""
+    return bool(_DECLINED.match(text))
+
+
 @dataclass
 class ParsedBatch:
     answers: list[Answer] = field(default_factory=list)
@@ -124,12 +333,16 @@ class ParsedBatch:
     unmapped: list[str] = field(default_factory=list)
     count_ids: list[str] = field(default_factory=list)
     count_all: bool = False
+    count_none: bool = False
 
     def clarification(self) -> str:
         if not self.unmapped:
             return ""
-        quoted = "; ".join(f'"{u}"' for u in self.unmapped)
-        return f"I wasn't sure which item this is about: {quoted}. Which number does it answer?"
+        quoted = " and ".join(f'"{u}"' for u in self.unmapped)
+        return (
+            f"{quoted} {'is' if len(self.unmapped) == 1 else 'are'}n't on this job's list, so it "
+            "won't change your score. Which number is it about, if you meant something on the list?"
+        )
 
 
 def _render_items(items: Sequence[GapItem], others: Sequence[ResultItem]) -> str:
@@ -189,18 +402,21 @@ async def parse_answers(
         requirement = item.requirement
         level = level_for(parsed.level, parsed.text, message)
         batch.answers.append(
-            Answer(
-                key=requirement.key or requirement_key(requirement),
-                requirement_text=requirement.text,
-                item_number=parsed.item,
-                status=status_for(parsed.status, level, parsed.text, message),
-                kind=parsed.kind,
-                where=parsed.where.strip(),
-                what=parsed.what.strip(),
-                scale=parsed.scale.strip(),
-                when=parsed.when.strip(),
-                level=level,
-                text=parsed.text.strip(),
+            with_names(
+                Answer(
+                    key=requirement.key or requirement_key(requirement),
+                    requirement_text=requirement.text,
+                    item_number=parsed.item,
+                    status=status_for(parsed.status, level, parsed.text, message),
+                    kind=parsed.kind,
+                    where=parsed.where.strip(),
+                    what=parsed.what.strip(),
+                    scale=parsed.scale.strip(),
+                    when=parsed.when.strip(),
+                    level=level,
+                    text=parsed.text.strip(),
+                ),
+                requirement,
             )
         )
     for item in open_items:  # a bare "6 no" or "GraphQL no" the model left out
@@ -224,7 +440,32 @@ async def parse_answers(
             )
         )
     batch.count_ids = [others[n].requirement_id for n in reply.count if n in others]
+    # "count them" in the message is a choice about the score, never an unclear answer.
+    choices = {count_choice(part) for part in _CLAUSE_END.split(sanitise(message))} - {None}
+    if choices:
+        batch.unmapped = [
+            u for u in batch.unmapped if count_choice(u) is None and bare_reply(u) is None
+        ]
+        batch.count_none = choices == {"none"}
+        batch.count_all = not batch.count_none
+        if batch.count_none:
+            batch.count_ids = []
     return batch
+
+
+def no_answers(items: Sequence[GapItem], message: str) -> list[Answer]:
+    """A no for each of these items, in the user's own words."""
+    return [
+        Answer(
+            key=i.requirement.key or requirement_key(i.requirement),
+            requirement_text=i.requirement.text,
+            item_number=i.number,
+            status="no",
+            kind="skill",
+            text=" ".join(message.split()),
+        )
+        for i in items
+    ]
 
 
 _LED_WORDS = re.compile(r"\b(led|lead|leading|managed|managing)\b", re.I)
@@ -370,6 +611,8 @@ def mentioned(item: GapItem, message: str) -> bool:
     text = item.requirement.text
     if mentions(message, skill_key(text)) or mentions(message, text):
         return True
+    if any(mentions(message, n, in_list=True) for n in item.requirement.listed):
+        return True
     words = [
         w
         for w in re.findall(r"[A-Za-z][A-Za-z+#.-]{3,}", text)
@@ -382,6 +625,7 @@ def mentioned(item: GapItem, message: str) -> bool:
 # Follow-ups
 
 FOLLOWUP = {
+    "which": "Which one have you used: {options}?",
     "where": "Where did you use {skill}? Name the company or the project.",
     "level": (
         "How did you use {skill}: just tried it, used it in your work, ran it in production, "
@@ -390,13 +634,37 @@ FOLLOWUP = {
 }
 
 
+def said_together(answer: Answer, answers: Sequence[Answer]) -> list[Answer]:
+    """Other answers from the same reply that miss the same thing: "both" is asked "where" once."""
+    missing = answer.needs()[:1]
+    if not answer.text or missing in ([], ["which"]):
+        return []
+    return [
+        a
+        for a in answers
+        if a.key != answer.key and a.text == answer.text and a.needs()[:1] == missing
+    ]
+
+
 def next_followup(answers: Sequence[Answer]) -> tuple[Answer, str, str] | None:
     """The single next follow-up (answer, field, question), or None. One at a time."""
     for answer in answers:
         missing = answer.needs()
         if missing:
             name = missing[0]
-            return answer, name, FOLLOWUP[name].format(skill=answer.requirement_text)
+            group = [answer, *said_together(answer, answers)]
+            names = [a.about or plain_name(a.requirement_text) for a in group]
+            together = f"{', '.join(names[:-1])} and {names[-1]}"
+            return (
+                answer,
+                name,
+                FOLLOWUP[name].format(
+                    skill=together if len(group) > 1 else answer.about or answer.requirement_text,
+                    options=" or ".join(answer.choices)
+                    if len(answer.choices) < 3
+                    else f"{', '.join(answer.choices[:-1])} or {answer.choices[-1]}",
+                ),
+            )
     return None
 
 
@@ -535,7 +803,9 @@ def required_level(requirement: Requirement) -> str:
     return "used"
 
 
-def status_from_answer(requirement: Requirement, answer: Answer) -> str | None:
+def status_from_answer(
+    requirement: Requirement, answer: Answer, shown: Sequence[str] = ()
+) -> str | None:
     """matched when the answer's level meets the requirement's depth, partial when weaker,
     missing for "no", None when the answer gives no level yet."""
     if answer.status == "no":
@@ -543,7 +813,24 @@ def status_from_answer(requirement: Requirement, answer: Answer) -> str | None:
     if answer.status != "yes" or answer.level is None:
         return None
     needed = LEVEL_ORDER[required_level(requirement)]
-    return "matched" if LEVEL_ORDER[answer.level] >= needed else "partial"
+    if LEVEL_ORDER[answer.level] < needed or not _years_met(requirement, answer):
+        return "partial"
+    if answer.named and requirement.listed:  # the same rule as for the CV: half of the names
+        have = {*shown, *answer.named}
+        return "matched" if len(have) * 2 >= len(requirement.listed) else "partial"
+    return "matched"
+
+
+_YEARS_OF = re.compile(r"\b(\d{1,2})\s*\+?\s*(?:-\s*\d+\s*)?(?:years?|yrs?)\b(?!\s+ago\b)", re.I)
+
+
+def _years_met(requirement: Requirement, answer: Answer) -> bool:
+    """ "5+ years with X" needs more than a yes: the user has to say how long."""
+    asked = _YEARS_OF.search(requirement.text)
+    if not asked:
+        return True
+    said = [int(n) for n in _YEARS_OF.findall(f"{answer.text} {answer.when} {answer.scale}")]
+    return max(said, default=0) >= int(asked.group(1))
 
 
 def apply_answers(
@@ -559,8 +846,9 @@ def apply_answers(
     for requirement, match in zip(requirements, matches, strict=True):
         key = requirement.key or requirement_key(requirement)
         answer = by_key.get(key) or by_key.get(skill_key(requirement.text))
-        status = status_from_answer(requirement, answer) if answer else None
-        if status is None or match.status == "matched" or status == match.status:
+        status = status_from_answer(requirement, answer, match.shown) if answer else None
+        kept = status == "missing" and bool(match.shown)  # a no is about the names not shown
+        if status is None or match.status == "matched" or status == match.status or kept:
             out.append(match)  # an answer never lowers what the CV already shows
             continue
         out.append(match.model_copy(update={"status": status, "method": "answer", "note": ""}))

@@ -1,16 +1,17 @@
 {
  "config": "configured",
  "metrics": {
-  "label_agreement": 0.9408163265306122,
-  "label_agreement/cv_data_tables": 0.9387755102040817,
-  "label_agreement/cv_layout_table": 0.9081632653061225,
-  "label_agreement/cv_single_column": 0.9693877551020408,
-  "label_agreement/cv_textbox_sidebar": 0.9285714285714286,
-  "label_agreement/cv_word_template_sdt": 0.9591836734693877,
+  "label_agreement": 0.9306122448979591,
+  "label_agreement/cv_data_tables": 0.9285714285714286,
+  "label_agreement/cv_layout_table": 0.8979591836734694,
+  "label_agreement/cv_single_column": 0.9591836734693877,
+  "label_agreement/cv_textbox_sidebar": 0.9183673469387755,
+  "label_agreement/cv_word_template_sdt": 0.9489795918367347,
   "recall_at_5": 0.9912280701754386,
   "schema_errors": 0.0,
   "judge_calls": 22.0,
-  "median_seconds_per_jd": 0.23906618449973394
+  "median_seconds_per_jd": 26.38147726799798,
+  "median_prompt_eval_seconds": 2.083494
  },
  "pairs": [
   {
@@ -19,7 +20,7 @@
    "agreed": 9,
    "total": 11,
    "judge_calls": 1,
-   "seconds": 0.41,
+   "seconds": 36.24,
    "error": "",
    "rows": [
     {
@@ -129,7 +130,7 @@
    "agreed": 10,
    "total": 11,
    "judge_calls": 1,
-   "seconds": 0.32,
+   "seconds": 30.98,
    "error": "",
    "rows": [
     {
@@ -239,7 +240,7 @@
    "agreed": 11,
    "total": 11,
    "judge_calls": 1,
-   "seconds": 0.39,
+   "seconds": 32.16,
    "error": "",
    "rows": [
     {
@@ -349,7 +350,7 @@
    "agreed": 9,
    "total": 11,
    "judge_calls": 1,
-   "seconds": 0.35,
+   "seconds": 32.58,
    "error": "",
    "rows": [
     {
@@ -436,7 +437,7 @@
     {
      "phrase": "Mentoring junior engineers",
      "expected": "partial",
-     "got": "matched",
+     "got": "missing",
      "requirement": "Mentoring junior engineers",
      "method": "judge",
      "recall_hit": true,
@@ -459,7 +460,7 @@
    "agreed": 10,
    "total": 11,
    "judge_calls": 1,
-   "seconds": 0.43,
+   "seconds": 31.34,
    "error": "",
    "rows": [
     {
@@ -569,7 +570,7 @@
    "agreed": 7,
    "total": 9,
    "judge_calls": 1,
-   "seconds": 0.15,
+   "seconds": 30.1,
    "error": "",
    "rows": [
     {
@@ -661,7 +662,7 @@
    "agreed": 7,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 0.25,
+   "seconds": 25.07,
    "error": "",
    "rows": [
     {
@@ -753,7 +754,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 0.29,
+   "seconds": 25.15,
    "error": "",
    "rows": [
     {
@@ -845,7 +846,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 1,
-   "seconds": 0.22,
+   "seconds": 28.54,
    "error": "",
    "rows": [
     {
@@ -937,7 +938,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 0.28,
+   "seconds": 25.17,
    "error": "",
    "rows": [
     {
@@ -1029,7 +1030,7 @@
    "agreed": 10,
    "total": 11,
    "judge_calls": 0,
-   "seconds": 0.15,
+   "seconds": 25.9,
    "error": "",
    "rows": [
     {
@@ -1139,7 +1140,7 @@
    "agreed": 10,
    "total": 11,
    "judge_calls": 0,
-   "seconds": 0.23,
+   "seconds": 25.58,
    "error": "",
    "rows": [
     {
@@ -1249,7 +1250,7 @@
    "agreed": 10,
    "total": 11,
    "judge_calls": 0,
-   "seconds": 0.33,
+   "seconds": 25.61,
    "error": "",
    "rows": [
     {
@@ -1359,7 +1360,7 @@
    "agreed": 10,
    "total": 11,
    "judge_calls": 0,
-   "seconds": 0.27,
+   "seconds": 25.51,
    "error": "",
    "rows": [
     {
@@ -1469,7 +1470,7 @@
    "agreed": 11,
    "total": 11,
    "judge_calls": 0,
-   "seconds": 0.28,
+   "seconds": 25.57,
    "error": "",
    "rows": [
     {
@@ -1579,7 +1580,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 0.28,
+   "seconds": 29.42,
    "error": "",
    "rows": [
     {
@@ -1680,7 +1681,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 0.25,
+   "seconds": 28.4,
    "error": "",
    "rows": [
     {
@@ -1781,7 +1782,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 0.33,
+   "seconds": 28.43,
    "error": "",
    "rows": [
     {
@@ -1882,7 +1883,7 @@
    "agreed": 9,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 0.12,
+   "seconds": 28.22,
    "error": "",
    "rows": [
     {
@@ -1983,7 +1984,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 0.29,
+   "seconds": 28.36,
    "error": "",
    "rows": [
     {
@@ -2081,10 +2082,10 @@
   {
    "jd": "eng_manager",
    "cv": "cv_data_tables",
-   "agreed": 10,
+   "agreed": 9,
    "total": 10,
    "judge_calls": 1,
-   "seconds": 0.24,
+   "seconds": 40.57,
    "error": "",
    "rows": [
     {
@@ -2153,11 +2154,11 @@
     {
      "phrase": "Based in London or able to come to the London office twice a week",
      "expected": "missing",
-     "got": "missing",
-     "requirement": "Able to come to the London office twice a week",
-     "method": "rerank",
+     "got": "unparsed",
+     "requirement": "",
+     "method": "",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": ""
     },
     {
      "phrase": "Python",
@@ -2166,7 +2167,7 @@
      "requirement": "Python",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "AWS",
@@ -2175,17 +2176,17 @@
      "requirement": "AWS",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     }
    ]
   },
   {
    "jd": "eng_manager",
    "cv": "cv_layout_table",
-   "agreed": 8,
+   "agreed": 7,
    "total": 10,
    "judge_calls": 1,
-   "seconds": 0.2,
+   "seconds": 40.73,
    "error": "",
    "rows": [
     {
@@ -2254,11 +2255,11 @@
     {
      "phrase": "Based in London or able to come to the London office twice a week",
      "expected": "missing",
-     "got": "missing",
-     "requirement": "Able to come to the London office twice a week",
-     "method": "rerank",
+     "got": "unparsed",
+     "requirement": "",
+     "method": "",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": ""
     },
     {
      "phrase": "Python",
@@ -2267,7 +2268,7 @@
      "requirement": "Python",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "AWS",
@@ -2276,17 +2277,17 @@
      "requirement": "AWS",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     }
    ]
   },
   {
    "jd": "eng_manager",
    "cv": "cv_single_column",
-   "agreed": 10,
+   "agreed": 9,
    "total": 10,
    "judge_calls": 1,
-   "seconds": 0.27,
+   "seconds": 36.56,
    "error": "",
    "rows": [
     {
@@ -2355,11 +2356,11 @@
     {
      "phrase": "Based in London or able to come to the London office twice a week",
      "expected": "missing",
-     "got": "missing",
-     "requirement": "Able to come to the London office twice a week",
-     "method": "rerank",
+     "got": "unparsed",
+     "requirement": "",
+     "method": "",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": ""
     },
     {
      "phrase": "Python",
@@ -2368,7 +2369,7 @@
      "requirement": "Python",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "AWS",
@@ -2377,17 +2378,17 @@
      "requirement": "AWS",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     }
    ]
   },
   {
    "jd": "eng_manager",
    "cv": "cv_textbox_sidebar",
-   "agreed": 9,
+   "agreed": 8,
    "total": 10,
    "judge_calls": 1,
-   "seconds": 0.22,
+   "seconds": 38.65,
    "error": "",
    "rows": [
     {
@@ -2456,11 +2457,11 @@
     {
      "phrase": "Based in London or able to come to the London office twice a week",
      "expected": "missing",
-     "got": "missing",
-     "requirement": "Able to come to the London office twice a week",
-     "method": "rerank",
+     "got": "unparsed",
+     "requirement": "",
+     "method": "",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": ""
     },
     {
      "phrase": "Python",
@@ -2469,7 +2470,7 @@
      "requirement": "Python",
      "method": "exact",
      "recall_hit": true,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "AWS",
@@ -2478,17 +2479,17 @@
      "requirement": "AWS",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     }
    ]
   },
   {
    "jd": "eng_manager",
    "cv": "cv_word_template_sdt",
-   "agreed": 10,
+   "agreed": 9,
    "total": 10,
    "judge_calls": 1,
-   "seconds": 0.21,
+   "seconds": 39.9,
    "error": "",
    "rows": [
     {
@@ -2557,11 +2558,11 @@
     {
      "phrase": "Based in London or able to come to the London office twice a week",
      "expected": "missing",
-     "got": "missing",
-     "requirement": "Able to come to the London office twice a week",
-     "method": "rerank",
+     "got": "unparsed",
+     "requirement": "",
+     "method": "",
      "recall_hit": null,
-     "requirement_id": "R9"
+     "requirement_id": ""
     },
     {
      "phrase": "Python",
@@ -2570,7 +2571,7 @@
      "requirement": "Python",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R10"
+     "requirement_id": "R9"
     },
     {
      "phrase": "AWS",
@@ -2579,7 +2580,7 @@
      "requirement": "AWS",
      "method": "rerank",
      "recall_hit": null,
-     "requirement_id": "R11"
+     "requirement_id": "R10"
     }
    ]
   },
@@ -2589,7 +2590,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 1,
-   "seconds": 0.29,
+   "seconds": 36.93,
    "error": "",
    "rows": [
     {
@@ -2690,7 +2691,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 1,
-   "seconds": 0.25,
+   "seconds": 32.25,
    "error": "",
    "rows": [
     {
@@ -2791,7 +2792,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 1,
-   "seconds": 0.32,
+   "seconds": 30.06,
    "error": "",
    "rows": [
     {
@@ -2892,7 +2893,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 1,
-   "seconds": 0.23,
+   "seconds": 32.28,
    "error": "",
    "rows": [
     {
@@ -2993,7 +2994,7 @@
    "agreed": 9,
    "total": 10,
    "judge_calls": 1,
-   "seconds": 0.15,
+   "seconds": 32.49,
    "error": "",
    "rows": [
     {
@@ -3094,7 +3095,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 0.23,
+   "seconds": 24.87,
    "error": "",
    "rows": [
     {
@@ -3195,7 +3196,7 @@
    "agreed": 9,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 0.12,
+   "seconds": 24.12,
    "error": "",
    "rows": [
     {
@@ -3296,7 +3297,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 0.22,
+   "seconds": 24.17,
    "error": "",
    "rows": [
     {
@@ -3397,7 +3398,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 0.18,
+   "seconds": 24.16,
    "error": "",
    "rows": [
     {
@@ -3498,7 +3499,7 @@
    "agreed": 10,
    "total": 10,
    "judge_calls": 0,
-   "seconds": 0.2,
+   "seconds": 24.18,
    "error": "",
    "rows": [
     {
@@ -3599,7 +3600,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 0.21,
+   "seconds": 24.61,
    "error": "",
    "rows": [
     {
@@ -3691,7 +3692,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 0.18,
+   "seconds": 24.12,
    "error": "",
    "rows": [
     {
@@ -3783,7 +3784,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 0.24,
+   "seconds": 24.13,
    "error": "",
    "rows": [
     {
@@ -3875,7 +3876,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 0.18,
+   "seconds": 24.11,
    "error": "",
    "rows": [
     {
@@ -3967,7 +3968,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 0.29,
+   "seconds": 24.13,
    "error": "",
    "rows": [
     {
@@ -4059,7 +4060,7 @@
    "agreed": 9,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 0.3,
+   "seconds": 22.55,
    "error": "",
    "rows": [
     {
@@ -4151,7 +4152,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 0.23,
+   "seconds": 21.66,
    "error": "",
    "rows": [
     {
@@ -4243,7 +4244,7 @@
    "agreed": 9,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 0.29,
+   "seconds": 21.61,
    "error": "",
    "rows": [
     {
@@ -4335,7 +4336,7 @@
    "agreed": 9,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 0.19,
+   "seconds": 21.51,
    "error": "",
    "rows": [
     {
@@ -4427,7 +4428,7 @@
    "agreed": 9,
    "total": 9,
    "judge_calls": 0,
-   "seconds": 0.24,
+   "seconds": 21.57,
    "error": "",
    "rows": [
     {
@@ -4519,7 +4520,7 @@
    "agreed": 9,
    "total": 9,
    "judge_calls": 1,
-   "seconds": 0.24,
+   "seconds": 27.33,
    "error": "",
    "rows": [
     {
@@ -4611,7 +4612,7 @@
    "agreed": 9,
    "total": 9,
    "judge_calls": 1,
-   "seconds": 0.21,
+   "seconds": 26.39,
    "error": "",
    "rows": [
     {
@@ -4703,7 +4704,7 @@
    "agreed": 9,
    "total": 9,
    "judge_calls": 1,
-   "seconds": 0.29,
+   "seconds": 26.88,
    "error": "",
    "rows": [
     {
@@ -4795,7 +4796,7 @@
    "agreed": 9,
    "total": 9,
    "judge_calls": 1,
-   "seconds": 0.16,
+   "seconds": 25.83,
    "error": "",
    "rows": [
     {
@@ -4887,7 +4888,7 @@
    "agreed": 9,
    "total": 9,
    "judge_calls": 1,
-   "seconds": 0.23,
+   "seconds": 26.37,
    "error": "",
    "rows": [
     {

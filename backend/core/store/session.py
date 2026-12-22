@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 
 from core.schemas import (
     Answer,
+    GapQuestion,
     Match,
     ProposedAddition,
     Requirement,
@@ -34,11 +35,24 @@ class CorrectionRecord(BaseModel):
     printed: bool
 
 
+class Reading(BaseModel):
+    """A finished analysis before any answer, kept so that the same CV and post give the same
+    score again (core/reuse.py). Job data: deleted with the session, replaced by a new JD."""
+
+    job_key: str
+    match_key: str
+    requirements: list[Requirement]
+    matches: list[Match]
+    score: float | None = None
+    reason: str = ""
+
+
 class SessionState(BaseModel):
     session_id: str = "default"
     cv_path: str | None = None  # working copy inside the session folder
     jd_text: str | None = None
     company: str | None = None  # from the JD, for output file names
+    reading: Reading | None = None
     requirements: list[Requirement] = Field(default_factory=list)
     original_matches: list[Match] = Field(default_factory=list)  # before any answer
     matches: list[Match] = Field(default_factory=list)
@@ -49,6 +63,13 @@ class SessionState(BaseModel):
     count_ids: list[str] = Field(default_factory=list)
     answers: list[Answer] = Field(default_factory=list)  # this session's answers
     pending_followup: str | None = None  # requirement key awaiting a follow-up answer
+    # What the last message asked, so a plain "yes" or "no" has a meaning: "count" (the extra
+    # requirements) or "experience" (`asked_items`). Every item asked about is in `asked_before`.
+    asked: str = ""
+    asked_items: list[int] = Field(default_factory=list)
+    asked_before: list[int] = Field(default_factory=list)
+    questions: list[GapQuestion] = Field(default_factory=list)  # as numbered on screen
+    focus: GapQuestion | None = None  # the question asked again after an unclear reply
     corrections: list[CorrectionRecord] = Field(default_factory=list)
     proposals: list[ProposedAddition] = Field(default_factory=list)
     approved: list[ProposedAddition] = Field(default_factory=list)
@@ -73,6 +94,7 @@ class SessionState(BaseModel):
     # of approved lines ({"number", "old", "new"}). Both reset when lines are proposed again.
     removed_additions: list[int] = Field(default_factory=list)
     revisions: list[dict] = Field(default_factory=list)
+    letters: list[str] = Field(default_factory=list)  # cover_letter, email: written for this job
 
     @property
     def analyzed(self) -> bool:
@@ -98,6 +120,8 @@ class SessionStore(Protocol):
 
     def clear(self, session_id: str = "default") -> None: ...
 
+    def readings(self, max_age_s: float) -> list[Reading]: ...
+
 
 class MemorySessionStore:
     """One process, one active session per install (R41)."""
@@ -113,6 +137,9 @@ class MemorySessionStore:
 
     def clear(self, session_id: str = "default") -> None:
         self._states.pop(session_id, None)
+
+    def readings(self, max_age_s: float) -> list[Reading]:
+        return [s.reading for s in self._states.values() if s.reading is not None]
 
 
 STATE_FILE = "state.json"
@@ -148,6 +175,23 @@ class FileSessionStore:
 
     def clear(self, session_id: str = "default") -> None:
         shutil.rmtree(self.root / session_id, ignore_errors=True)
+
+    def readings(self, max_age_s: float) -> list[Reading]:
+        """Finished readings in sessions that have not expired, newest first. Looking at one
+        does not count as activity, so it never lives longer because of this."""
+        now = time.time()
+        found: list[tuple[float, Reading]] = []
+        for state_file in self.root.glob(f"*/{STATE_FILE}"):
+            at = last_activity(state_file.parent)
+            if now - at > max_age_s:
+                continue  # expired, waiting for the next cleanup
+            try:
+                raw = json.loads(state_file.read_text(encoding="utf-8")).get("reading")
+                if raw:
+                    found.append((at, Reading.model_validate(raw)))
+            except (OSError, ValueError, AttributeError):
+                continue  # deleted a moment ago, or from an older version
+        return [r for _, r in sorted(found, key=lambda x: x[0], reverse=True)]
 
     def clear_job(self, session_id: str = "default") -> None:
         """A new JD: remove everything about the previous job but keep the session."""

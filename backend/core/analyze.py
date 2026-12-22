@@ -23,7 +23,7 @@ from core.match import MatchConfig, MatchRun, match_requirements
 from core.results import build_view
 from core.retrieval.dense import EmbeddingCache
 from core.retrieval.rerank import Reranker, load_reranker
-from core.schemas import FactBank, Requirement, ResultsView, ScoreResult
+from core.schemas import FactBank, Match, Requirement, ResultsView, ScoreResult
 from core.score import compute_score, score_reason
 
 log = logging.getLogger(__name__)
@@ -113,7 +113,11 @@ async def analyze(
     requirements: list[Requirement] | None = None,
     today: date | None = None,
     with_reason: bool = True,
+    matches: list[Match] | None = None,
+    reasons: Mapping[float | None, str] | None = None,
 ) -> Analysis:
+    """`requirements` and `matches`: from an earlier reading of the same post and CV, so no model
+    reads them again. `reasons`: the reason written then, by the score it was written for."""
     settings = settings or get_settings()
     cache = cache or EmbeddingCache()
     timings: dict[str, float] = {}
@@ -163,13 +167,18 @@ async def analyze(
     if today is not None:
         config.today = today
     t = time.monotonic()
-    run = await match_requirements(requirements, bank, llm, config, settings, cache)
+    if matches is not None:
+        run = MatchRun(matches)
+    else:
+        run = await match_requirements(requirements, bank, llm, config, settings, cache)
     timings["match_s"] = time.monotonic() - t
 
     score = compute_score(requirements, run.matches, count_other, count_ids)
     if with_reason:
         t = time.monotonic()
-        score.reason = await score_reason(llm, score, requirements, run.matches)
+        score.reason = (reasons or {}).get(score.score) or await score_reason(
+            llm, score, requirements, run.matches
+        )
         timings["reason_s"] = time.monotonic() - t
     view = build_view(
         requirements,

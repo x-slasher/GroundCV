@@ -16,23 +16,25 @@ from dataclasses import dataclass, field
 from core.keys import requirement_key
 from core.schemas import Requirement
 from core.skill_kinds import CONCEPTS, GENERAL_WORDS, core_words
-from core.synonyms import find_terms, is_known, unify
+from core.synonyms import STOPWORDS, find_terms, is_known, tokens, unify
 
 log = logging.getLogger(__name__)
 
 SAME_LINE = 0.6  # share of a requirement's words its line must hold
 MIN_WORDS = 4
 MAX_CHARS = 160
+MAX_TITLE_WORDS = 10  # a heading on its own between blank lines
 
 _ASKING = re.compile(
     r"\b(?:requirements?|qualifications?|must[\s-]haves?|nice[\s-]to[\s-]haves?|preferred|bonus|"
     r"desirable|essential|skills|you have|you must|you bring|you need|we need|who you are|"
-    r"about you|looking for|helps if|good to have|advantage|ideally)\b|^(?:education|experience)\b",
+    r"about you|looking for|helps if|good to have|advantage|ideally|ideal candidate|at minimum|"
+    r"minimum qualifications|we (?:also )?value)\b|^(?:education|experience)\b",
     re.I,
 )
 _OPTIONAL = re.compile(
     r"\b(?:nice[\s-]to[\s-]haves?|preferred|bonus|desirable|plus|helps if|"
-    r"good to have|advantage|ideally)\b",
+    r"good to have|advantage|ideally|also value)\b",
     re.I,
 )
 _DUTIES = re.compile(
@@ -59,7 +61,7 @@ _HEAD = re.compile(
     r".*(?:,\s*(?:(?:and|or)\s+)?|\b(?:and|using|with|in|various|such\s+as|like)\s+)", re.I
 )
 _ASKED_HEAD = re.compile(r".*(?:,\s*(?:(?:and|or)\s+)?|\band\s+)", re.I)
-_SLASH = re.compile(r"\b([A-Z][\w+#.]*)/([A-Z][\w+#.]*)")
+_SLASH = re.compile(r"\b[A-Z][\w+#.]*(?:\s?/\s?[A-Z][\w+#.]*)+")
 _YEARS_HEAD = re.compile(
     r"^\d[\d+\s-]*(?:years?|yrs?)\b(?:\s+of)?(?:\s+\w+)?\s+experience\s+(?:with|in|of|using)\s+|"
     r"^\d[\d+\s-]*(?:years?|yrs?)\s+(?:with|in|of|using)\s+",
@@ -68,6 +70,8 @@ _YEARS_HEAD = re.compile(
 MAX_NAME_WORDS = 3
 MIN_ASKING = 3  # lines a requirements section needs before the duties count for less
 _YEARS = re.compile(r"\d|\b(?:years?|yrs?)\b", re.I)
+# "3+ years of ..." is the years check's; "3rd party systems" is not
+_YEARS_ASKED = re.compile(r"\d\s*(?:\+|-|to|\u2013)?\s*\d*\+?\s*(?:years?|yrs?)\b", re.I)
 _CONTRAST = re.compile(r",?\s+(?:rather than|instead of|as opposed to)\b.*$", re.I)
 
 
@@ -77,34 +81,52 @@ class _Line:
     asking: bool
     optional: bool
     duty: bool
+    intro: bool  # before the first section of duties or requirements
     words: frozenset[str]
     members: list[Requirement] = field(default_factory=list)
 
 
-def _is_heading(line: str) -> bool:
-    return len(line.split()) <= 6 and not line.endswith((".", ",", ";")) and line[:1].isalnum()
+def _is_heading(line: str, max_words: int = 6) -> bool:
+    words = len(line.split())
+    return words <= max_words and not line.endswith((".", ",", ";")) and line[:1].isalnum()
+
+
+def _is_title(line: str, above: str, below: str) -> bool:
+    """A section heading. A short line that touches another line is a list item ("Python"
+    under "C#", a post pasted without its bullets) unless it says what the section is
+    ("Nice to have", "Requirements:"). A line on its own between blank lines may be longer
+    ("What Every Applicant Should Bring On Day One")."""
+    if not above and not below:
+        return _is_heading(line, MAX_TITLE_WORDS)
+    if not _is_heading(line) or _STARTS.match(line):
+        return False
+    return line.endswith(":") or any(p.search(line) for p in (_ASKING, _DUTIES, _COMPANY))
 
 
 def _lines(post: str) -> list[_Line]:
     out: list[_Line] = []
     asking = optional = duty = False
-    for raw in post.splitlines():
-        line = unify(raw).strip()
+    intro = True
+    raws = [unify(raw).strip() for raw in post.splitlines()]
+    for at, line in enumerate(raws):
+        above = raws[at - 1] if at else ""
+        below = raws[at + 1] if at + 1 < len(raws) else ""
         # "... in the company.Duties and responsibilities:" ends a paragraph with a heading
         tail = re.split(r"[.!?]", line)[-1].strip()
-        title = line if _is_heading(line) else tail if tail.endswith(":") else ""
-        if not _is_heading(title) or (asking and _STARTS.match(title)):
+        title = line if _is_title(line, above, below) else tail if tail.endswith(":") else ""
+        if not _is_heading(title, MAX_TITLE_WORDS) or (asking and _STARTS.match(title)):
             title = ""
         if line and title != line:
             for sentence in re.split(r"(?<=[.;])\s+(?=[A-Z])", line.lstrip("-*•· ")):
                 text = sentence.strip().rstrip(".;")
-                out.append(_Line(text, asking, optional, duty, _words(text)))
+                out.append(_Line(text, asking, optional, duty, intro, _words(text)))
         if title:
             asking = _ASKING.search(title) is not None
             optional = _OPTIONAL.search(title) is not None
             # a heading inside the duties ("Growth of the team") does not end them
             ends = asking or _COMPANY.search(title) is not None
             duty = not ends and (duty or _DUTIES.search(title) is not None)
+            intro = intro and not asking and not duty
     return out
 
 
@@ -112,6 +134,107 @@ def _words(text: str) -> frozenset[str]:
     """The words that tell lines apart; all words when only general ones are there."""
     words = core_words(text)
     return frozenset(w for w in words if w not in GENERAL_WORDS) or words
+
+
+# One ability in different words: (words that name it, words that may stand next to them).
+_ABILITIES = (
+    (
+        frozenset(
+            [
+                "bug",
+                "bugs",
+                "bugfixing",
+                "debug",
+                "debugging",
+                "troubleshoot",
+                "troubleshooting",
+            ]
+        ),
+        frozenset(
+            [
+                "fix",
+                "fixing",
+                "fixes",
+                "resolve",
+                "resolving",
+                "resolution",
+                "find",
+                "finding",
+                "track",
+                "tracking",
+            ]
+        ),
+    ),
+    (
+        frozenset(["refactor", "refactoring"]),
+        frozenset(["codebase", "codebases", "existing"]),
+    ),
+    (
+        frozenset(
+            [
+                "optimization",
+                "optimizations",
+                "optimisation",
+                "optimisations",
+                "optimize",
+                "optimise",
+            ]
+        ),
+        frozenset(["performance", "deliver", "delivering", "effective"]),
+    ),
+)
+_BESIDE = frozenset(
+    [
+        "ability",
+        "proven",
+        "complex",
+        "difficult",
+        "subtle",
+        "large",
+        "big",
+        "code",
+        "software",
+        "system",
+        "systems",
+        "application",
+        "applications",
+        "issue",
+        "issues",
+        "problem",
+        "problems",
+        "production",
+    ]
+)
+# "Global, fully remote", "Remote (worldwide)": a place that rules nobody out.
+_ANYWHERE = re.compile(
+    r"(?:\b(?:fully?|100%|global(?:ly)?|worldwide|world|international|anywhere|remote(?:ly)?"
+    r"|fully?remote|location|work(?:ing)?|from|in|the|role|position|or|and|home)\b|[\W\d_])+",
+    re.I,
+)
+
+
+def _ability(requirement: Requirement) -> int | None:
+    if requirement.category not in ("skill", "soft") or requirement.listed:
+        return None
+    words = {w for w in tokens(requirement.text) if w not in STOPWORDS and w not in GENERAL_WORDS}
+    for number, (names, around) in enumerate(_ABILITIES):
+        if words & names and words <= names | around | _BESIDE:
+            return number
+    return None
+
+
+def _join_abilities(out: list[Requirement]) -> None:
+    """ "Debugging", "troubleshoot applications" and "fixing bugs" are one thing to show, not three
+    gaps. A must-have wording is kept before a nice to have, else the first."""
+    kept: dict[int, Requirement] = {}
+    for requirement in sorted(out, key=lambda r: r.type != "must"):
+        number = _ability(requirement)
+        if number is None:
+            continue
+        if number in kept:
+            _remove(out, requirement)
+        else:
+            kept[number] = requirement
 
 
 def settle(requirements: Sequence[Requirement], post: str) -> list[Requirement]:
@@ -133,14 +256,20 @@ def settle(requirements: Sequence[Requirement], post: str) -> list[Requirement]:
     ranked = sum(line.asking and not line.optional for line in lines) >= MIN_ASKING
     if ranked:
         _rank(lines, out)
+    for requirement in [r for r in out if r.category == "location"]:
+        if re.search(r"remote|anywhere|worldwide", requirement.text, re.I) and _ANYWHERE.fullmatch(
+            requirement.text
+        ):
+            _remove(out, requirement)
     before = len(out)
     for line in sorted(lines, key=lambda x: (not x.asking, x.optional)):  # must-haves first
         _join_slash(line, out)
         _join_examples(line, out, ranked)
         _join(line, out)
-    joined = before - len(out)
     added = [r for line in lines if (r := _skipped(line)) is not None]
     out += added
+    _join_abilities(out)
+    joined = before + len(added) - len(out)
     for number, requirement in enumerate(out, start=1):
         requirement.id = f"R{number}"
     if joined or added:
@@ -156,7 +285,11 @@ def _rank(lines: list[_Line], out: list[Requirement]) -> None:
         asking = [line for line in sources if line.asking]
         if not sources or requirement.category in ("education", "language", "location"):
             continue
-        if not asking and not all(line.duty for line in sources):
+        if all(line.intro for line in sources) and requirement.category in ("skill", "soft"):
+            if not find_terms(requirement.text, in_list=True) - CONCEPTS:
+                _remove(out, requirement)  # "overseeing the design of ...": what the job is
+            continue
+        if not asking and not all(line.duty or line.intro for line in sources):
             continue
         if all(line.optional for line in asking):
             requirement.type = "nice"
@@ -192,14 +325,17 @@ def _replace(
 
 
 def _join_slash(line: _Line, out: list[Requirement]) -> None:
-    """ "Java/Kotlin" split into two requirements is "Java or Kotlin"."""
-    for a, b in _SLASH.findall(line.text):
-        members = [m for m in _open(line, out) if _words(m.text) & _words(f"{a} {b}")]
-        first = next((m for m in members if _words(a) <= _words(m.text)), None)
-        if first is None or len(members) != 2 or b in first.text:
+    """ "Java/Kotlin" or "Redis / RabbitMQ / Celery" split into one requirement per name is
+    one requirement: any of them is enough."""
+    for found in _SLASH.finditer(line.text):
+        names = [n.strip() for n in found.group().split("/")]
+        members = [m for m in _open(line, out) if _words(m.text) & _words(" ".join(names))]
+        first = next((m for m in members if _words(names[0]) <= _words(m.text)), None)
+        if first is None or len(members) != len(names) or names[1] in first.text:
             continue
         ordered = [first, *(m for m in members if m is not first)]
-        text = first.text.replace(a, f"{a} or {b}")
+        either = f"{', '.join(names[:-1])} or {names[-1]}"
+        text = first.text.replace(names[0], either)
         _replace(out, ordered, text, [], all(m.type == "nice" for m in members))
 
 
@@ -272,7 +408,7 @@ def _skipped(line: _Line) -> Requirement | None:
     if line.members or not line.asking or not _STARTS.match(line.text):
         return None
     text = _CONTRAST.sub("", line.text)
-    if len(text.split()) < MIN_WORDS or len(text) > MAX_CHARS or re.search(r"\d", text):
+    if len(text.split()) < MIN_WORDS or len(text) > MAX_CHARS or _YEARS_ASKED.search(text):
         return None
     found = Requirement(
         id="", text=text, type="nice" if line.optional else "must", category="skill"

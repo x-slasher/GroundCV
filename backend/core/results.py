@@ -9,6 +9,7 @@ an invitation to answer the gaps.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Collection, Mapping, Sequence
 
 from core.qualities import is_quality
@@ -21,6 +22,7 @@ from core.schemas import (
     ScoreResult,
 )
 from core.score import is_counted
+from core.skill_signs import areas_asked
 
 GROUP_TITLES = {"matched": "Matched", "partial": "Partial", "missing": "Missing"}
 QUALITIES_NOTE = "A CV can't show these, so they don't change your score."
@@ -39,6 +41,26 @@ def _numbers(numbers: Sequence[int]) -> str:
     if len(numbers) == 1:
         return str(numbers[0])
     return ", ".join(str(n) for n in numbers[:-1]) + f" and {numbers[-1]}"
+
+
+_LED = re.compile(r"^(?:led|managed|headed)\b", re.I)
+LED_WORDS = 9
+
+
+def _led(bank: FactBank) -> tuple[str, str]:
+    """The first CV line that starts with "Led", cut at its first comma, and its company: the
+    line a question about leading people should name."""
+    for fact in bank.facts:
+        if fact.kind == "bullet" and fact.source != "user_answer" and _LED.match(fact.text):
+            role = bank.get(fact.role_id) if fact.role_id else None
+            words = fact.text.split(",")[0].rstrip(" .").split()
+            line = " ".join(words[:LED_WORDS]) + ("..." if len(words) > LED_WORDS else "")
+            return line, (role.company or "") if role else ""
+    return "", ""
+
+
+def _asks_leading(requirement: Requirement) -> bool:
+    return any(a.name == "leadership" for a in areas_asked(requirement.text))
 
 
 def build_view(
@@ -69,6 +91,7 @@ def build_view(
         status = by_id[requirement.id].status if requirement.id in by_id else "missing"
         groups[status].append(requirement)
 
+    led_line, led_where = _led(bank)
     items: list[ResultItem] = []
     for group, members in (*groups.items(), ("other", other), ("quality", qualities)):
         if numbers:
@@ -87,6 +110,14 @@ def build_view(
                     status=match.status if match else "missing",
                     evidence=match.evidence if match else "",
                     note=match.note if match else "",
+                    listed=requirement.listed,
+                    absent=[
+                        n for n in requirement.listed if n not in (match.shown if match else [])
+                    ]
+                    if group in ("partial", "missing")
+                    else [],
+                    led_line=led_line if _asks_leading(requirement) else "",
+                    led_where=led_where if _asks_leading(requirement) else "",
                 )
             )
 
@@ -137,7 +168,8 @@ def render(view: ResultsView) -> str:
             quote = f'"{item.evidence}"' if item.evidence else STATUS_WORDS[item.status]
             detail = item.note or quote
             lines.append(f"  {item.number}. {item.text} ({detail})")
-        lines.append(view.other_question)
+        if view.other_question:
+            lines.append(view.other_question)
     qualities = view.group("quality")
     if qualities:
         lines.append("")

@@ -1,0 +1,23 @@
+{
+ "fixed_sha256": "82104c8fa9f092bd3b4f5dc1b6e24878b1bd3f00e462ae063612e882f1708aee",
+ "prompt_name": "extract_cv",
+ "response": {
+  "facts": [
+   {
+    "address": "body/sdt[2]/p[6]",
+    "company": "Saltmarsh Media",
+    "degree": "",
+    "end": "Feb 2021",
+    "institute": "",
+    "kind": "role",
+    "name": "",
+    "result": "",
+    "start": "Jun 2019",
+    "title": "Web Developer",
+    "year": ""
+   }
+  ]
+ },
+ "schema": "ExtractReply",
+ "variables_sha256": "597c1dbf8a04c0a99cacba1eefcda4ae11a43b54c722be1e78d9e81008f73cbf"
+}

@@ -216,7 +216,11 @@ async def test_s11_t06_stop_cancels_both_branches_and_saves_nothing(tmp_path, cv
         call_tool(
             "analyze",
             ctx,
-            {"jd_text": jd_text(cv_fixtures), "cv_path": str(cv_fixtures.path("cv_long"))},
+            # another post: the same one again would not be read a second time (DECISIONS 45)
+            {
+                "jd_text": jd_text(cv_fixtures) + "\nThis is the second post.\n",
+                "cv_path": str(cv_fixtures.path("cv_long")),
+            },
         )
     )
     await asyncio.sleep(0.15)

@@ -1,0 +1,14 @@
+{
+ "fixed_sha256": "e505f780cabbc17c34c6ed6b61712fa4d1157749b17ea3fa34016dffed2556bd",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [],
+  "count": [],
+  "count_all": false,
+  "unmapped": [
+   "add that I managed a team of 20"
+  ]
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "2e246135eb318cf6680146264d54c848bd9ac10fbe1a24590fa4ff1a8c3f97f8"
+}

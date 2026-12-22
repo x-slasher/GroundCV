@@ -44,3 +44,19 @@ frontend frameworks:
 backend frameworks:
   phrases: [backend frameworks, back-end frameworks, web frameworks]
   members: [django, django rest framework, flask, fastapi, spring boot, laravel, express, nestjs, ruby on rails, asp.net]
+
+# "AI/ML" as a broad area. "Machine learning" alone is a named skill and stays strict.
+ai:
+  phrases: [AI/ML, AI, artificial intelligence, AI and machine learning, AI technologies]
+  members: [machine learning, deep learning, large language models, AI models, federated learning, neural networks, computer vision, natural language processing, pytorch, tensorflow, scikit-learn]
+# Generative AI as an area: building with a large language model shows it (owner's real-post
+# check, 2026-12-22). RAG and "LangChain or similar" stay strict: the CV must name them.
+generative ai:
+  phrases: [generative AI, GenAI, gen AI, generative artificial intelligence]
+  members: [large language models, langchain, llamaindex, hugging face transformers, diffusion models]
+agentic ai:
+  phrases: [agentic AI, AI agents, agentic systems, agentic workflows, LLM agents]
+  members: [langgraph, crewai, autogen, model context protocol]
+ai frameworks:
+  phrases: [AI frameworks, LLM frameworks, generative AI frameworks, agent frameworks]
+  members: [langchain, llamaindex, haystack, semantic kernel, dspy, langgraph, crewai, autogen]

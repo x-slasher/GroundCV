@@ -1,0 +1,23 @@
+{
+ "fixed_sha256": "82104c8fa9f092bd3b4f5dc1b6e24878b1bd3f00e462ae063612e882f1708aee",
+ "prompt_name": "extract_cv",
+ "response": {
+  "facts": [
+   {
+    "address": "body/p[16]",
+    "company": "Harbor Web Studio",
+    "degree": "",
+    "end": "May 2018",
+    "institute": "",
+    "kind": "role",
+    "name": "",
+    "result": "",
+    "start": "Jul 2016",
+    "title": "Junior Developer",
+    "year": ""
+   }
+  ]
+ },
+ "schema": "ExtractReply",
+ "variables_sha256": "4b726ba0987504cf4c933ac528ce6b8a4127240c724cf721efb8904cc3a842c4"
+}

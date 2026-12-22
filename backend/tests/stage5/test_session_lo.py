@@ -138,7 +138,10 @@ async def test_s5_t22_page_budget_question(cv_fixtures, tmp_path, monkeypatch) -
 
     monkeypatch.setattr(build, "_render", render)
     monkeypatch.setattr(build, "drop_candidates", lambda *a, **k: [])
-    for choice, expect_pages in (("keep the extra page", 2), ("remove 1", 1)):
+    for choice, expect in (
+        ("keep the extra page", "2 pages, up from 1"),
+        ("remove 1", "Still 1 page"),
+    ):
         engine = make_engine(tmp_path / choice.replace(" ", "_"))
         await say(engine, _jd(cv_fixtures), [str(cv_fixtures.path("cv_reference"))])
         engine.ctx.llm.queue(
@@ -160,7 +163,7 @@ async def test_s5_t22_page_budget_question(cv_fixtures, tmp_path, monkeypatch) -
         assert quick and quick[-1].options[0] == "Keep the extra page"
         events = await say(engine, choice)
         assert state_of(engine).conv_state == State.DELIVERED
-        assert f"Still {expect_pages} page" in replies(events)[-1]
+        assert f"Done. {expect}." in replies(events)[-1]
 
 
 @pytest.mark.live

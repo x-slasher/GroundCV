@@ -9,6 +9,7 @@ import { Progress } from "./components/Progress";
 import { QuickReplies } from "./components/QuickReplies";
 import { RichText } from "./components/RichText";
 import { ScoreCard } from "./components/ScoreCard";
+import { Typing } from "./components/Typing";
 import { saveTheme, storedTheme, systemTheme, applyTheme, type Theme } from "./theme";
 import type { Health, ProposedLine, ResultsView, ServerEvent } from "./types";
 
@@ -56,7 +57,7 @@ export default function App() {
   useEffect(() => {
     const smooth = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     bottom.current?.scrollIntoView?.({ behavior: smooth ? "smooth" : "auto" });
-  }, [messages]);
+  }, [messages, running]);
 
   useEffect(() => {
     const box = textBox.current;
@@ -193,7 +194,7 @@ export default function App() {
       <main className="chat" hidden={showData} aria-live="polite" aria-label="Conversation">
         {messages.length === 0 && <EmptyState onAttach={() => fileInput.current?.click()} />}
         {messages.map((m) =>
-          m.role === "progress" ? (
+          m.role === "progress" && m.done && (m.steps ?? []).length < 2 ? null : m.role === "progress" ? (
             <div key={m.id} className="bubble progress">
               <Progress steps={m.steps ?? []} done={!!m.done} startedAt={m.startedAt ?? Date.now()} />
             </div>
@@ -219,6 +220,7 @@ export default function App() {
             </div>
           ),
         )}
+        {running && !messages.some((m) => m.role === "progress" && !m.done) && <Typing />}
         <div ref={bottom} />
       </main>
       {!showData && <QuickReplies options={options} onPick={send} disabled={running} />}
