@@ -30,7 +30,6 @@ import contextlib
 import json
 import logging
 import secrets
-import shutil
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
@@ -44,6 +43,7 @@ from sse_starlette.sse import EventSourceResponse
 
 from api.guard import LocalOnly
 from conversation.engine import BUSY_REPLY, Engine
+from core import programs
 from core.app_context import AppContext, build_app_context
 from core.config import Settings, get_settings
 from core.logging import setup_logging
@@ -158,7 +158,7 @@ def health_report(settings: Settings) -> dict[str, Any]:
         for s in load_registry()
         if s.name in (settings.reranker, settings.nli_model)
     }
-    libreoffice = shutil.which("soffice") is not None or shutil.which("libreoffice") is not None
+    libreoffice = programs.libreoffice() is not None
     problems = []
     if not reachable:
         problems.append("Ollama is not running. Start it with `ollama serve`.")

@@ -19,6 +19,8 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 HOME_DIR="${GROUNDCV_HOME:-$HOME/.groundcv}"
 SERVICE="$HOME/.config/systemd/user/groundcv.service"
 LAUNCHER="$HOME/.local/bin/groundcv-app"
+AGENT="com.groundcv.app"
+AGENT_FILE="$HOME/Library/LaunchAgents/$AGENT.plist"
 
 run() {
   printf '  $ %s\n' "$*"
@@ -26,7 +28,20 @@ run() {
 }
 
 echo "== Service and launcher"
-if [[ -f "$SERVICE" ]]; then
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  if launchctl print "gui/$(id -u)/$AGENT" >/dev/null 2>&1; then
+    run launchctl bootout "gui/$(id -u)/$AGENT" || true
+    # Wait until the app has stopped, so that it writes nothing after its files are removed.
+    waited=0
+    while [[ $DRY -eq 0 && $waited -lt 30 ]] \
+      && launchctl print "gui/$(id -u)/$AGENT" >/dev/null 2>&1; do
+      sleep 1
+      waited=$((waited + 1))
+    done
+  fi
+  [[ -f "$AGENT_FILE" ]] && run rm -f "$AGENT_FILE"
+  [[ -f "$HOME_DIR/server.log" ]] && run rm -f "$HOME_DIR/server.log"
+elif [[ -f "$SERVICE" ]]; then
   if command -v systemctl >/dev/null 2>&1; then
     run systemctl --user disable --now groundcv.service || true
   fi
@@ -46,10 +61,14 @@ if [[ -d "$HOME_DIR" ]]; then
   if [[ "$reply" =~ ^[Yy]([Ee][Ss])?$ ]]; then
     run rm -rf "$HOME_DIR"
   else
-    echo "  Kept. Delete it later with: rm -rf $HOME_DIR"
+    echo "  Kept. Delete it later with: rm -rf \"$HOME_DIR\""
   fi
 fi
 
 echo "== Ollama"
 echo "  Ollama and its models were left in place. To remove the models:"
 echo "    ollama rm gemma4:e4b qwen3-embedding:0.6b"
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  echo "== Homebrew"
+  echo "  LibreOffice, Node.js and uv (with the Python it downloaded) were left in place too."
+fi

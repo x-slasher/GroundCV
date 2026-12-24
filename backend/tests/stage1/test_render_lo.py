@@ -11,6 +11,7 @@ import pytest
 from pypdf import PdfReader
 
 from core.docx_package import DocxPackage
+from core.render import soffice_path
 
 pytestmark = pytest.mark.needs_lo
 
@@ -19,7 +20,7 @@ def _convert(files: list[Path], out_dir: Path, profile: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     subprocess.run(
         [
-            shutil.which("soffice") or "soffice",
+            soffice_path(),
             f"-env:UserInstallation=file://{profile}",
             "--headless",
             "--norestore",

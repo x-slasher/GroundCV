@@ -5,8 +5,8 @@ from __future__ import annotations
 import ipaddress
 import json
 import os
-import shutil
 import socket
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -17,7 +17,7 @@ from core.llm_fake import FakeCall, FakeLLM, UnqueuedPrompt, hash_vector
 __all__ = ["FakeCall", "FakeLLM", "UnqueuedPrompt", "hash_vector"]
 
 ROOT = Path(__file__).resolve().parent.parent
-MARKERS = ("live", "needs_lo", "needs_models", "needs_training", "needs_mcp")
+MARKERS = ("live", "needs_lo", "needs_models", "needs_training", "needs_mcp", "needs_mac")
 
 
 # ---------------------------------------------------------------------------
@@ -33,8 +33,9 @@ def _live_enabled(config: pytest.Config) -> bool:
 
 
 def _lo_missing() -> str | None:
-    missing = [tool for tool in ("soffice", "pdftoppm") if shutil.which(tool) is None]
-    return f"needs {' and '.join(missing)} on PATH" if missing else None
+    from core.programs import libreoffice
+
+    return None if libreoffice() else "needs LibreOffice"
 
 
 def _models_missing() -> str | None:
@@ -77,6 +78,8 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             item.add_marker(pytest.mark.skip(reason="live test: pass --live or GROUNDCV_LIVE=1"))
         if "needs_lo" in item.keywords and lo_reason:
             item.add_marker(pytest.mark.skip(reason=lo_reason))
+        if "needs_mac" in item.keywords and sys.platform != "darwin":
+            item.add_marker(pytest.mark.skip(reason="needs a Mac"))
         if "needs_training" in item.keywords and _training_missing():
             item.add_marker(pytest.mark.skip(reason=_training_missing()))
         if "needs_mcp" in item.keywords and _mcp_missing():

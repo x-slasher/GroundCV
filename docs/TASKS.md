@@ -75,7 +75,8 @@ Done when: the numbers show whether a change of default model is worth the time 
 ## Smaller open items
 
 - [x] Review the 58 draft labels in `backend/tests/eval/described/labels/` and set `draft: false`.
-- [x] (labels set to partial; the model still says matched) Decide on the two `cv_student` rows (0.931 against 1.0): are the labels or the model wrong?
+- [x] Decide on the two `cv_student` rows (0.931 against 1.0). Decided 2026-12-24: the labels are right
+      (partial), the model is a little generous, and 0.931 is the accepted baseline.
 - [x] First answer takes over a minute, and over 4 minutes for a long post: find where the time goes.
       Found 2026-12-24 from saved timings (short test CV and post): checking and reading the post is 40 of
       the 60 s analysis; reading the CV is another 51 s. About two thirds of model time is writing the

@@ -64,8 +64,8 @@ flowchart LR
 
         ollama["Ollama<br/>127.0.0.1:11434<br/>chat + embedding models"]
         onnx["ONNX models<br/>reranker + NLI"]
-        lo["LibreOffice + Poppler<br/>DOCX to PDF, page images"]
-        store[("~/.groundcv<br/>profile + sessions")]
+        lo["LibreOffice<br/>DOCX to PDF"]
+        store[("~/.groundcv<br/>profile, saved chats, sessions")]
     end
 
     browser -- "HTTP + server-sent events" --> api
@@ -122,7 +122,7 @@ flowchart TB
         prompts["prompts/*.md"]
         models["models/<br/>ONNX loading"]
         docx["docx_package.py"]
-        st["store/<br/>profile, session, cleanup"]
+        st["store/<br/>profile, history, session, cleanup"]
     end
 
     web --> apiL --> eng
@@ -149,7 +149,7 @@ calls the tools directly, which is safe because the rules live inside the tools.
 | `backend/api/` | FastAPI app. It also serves the built web app from `frontend/dist/` |
 | `backend/mcp_server/` | The optional MCP server |
 | `backend/evals/` | Metrics, eval runners, `baseline.json` and `accept.py` |
-| `backend/tests/` | Tests per stage (`stage0/` to `stage13/`), synthetic fixtures, eval sets and recorded model replies |
+| `backend/tests/` | Tests per stage (`stage0/` to `stage15/`), synthetic fixtures, eval sets and recorded model replies |
 | `backend/scripts/` | `gate.sh`, benchmarks, model downloads, licence check |
 | `backend/optimize/`, `backend/training/` | Developer experiments: prompt tuning with DSPy and helper-model fine-tuning |
 | `frontend/` | The web app |
@@ -430,7 +430,12 @@ on 30 held-out requests, with no rule broken. `GROUNDCV_AGENT=off` turns it off.
 | Reranker | `jina-reranker-v1-tiny-en` | ONNX Runtime | Scores the top 10 candidate facts per requirement |
 | NLI model | `nli-deberta-v3-small` | ONNX Runtime | First check that a source supports a new line |
 | LibreOffice | system package | separate process | DOCX to PDF, page count |
-| Poppler (`pdftoppm`) | system package | separate process | Page images for the preview and the layout check |
+| `pypdfium2` (PDFium) | Python package | in process, worker thread | Page images for the preview and the layout check |
+
+`core/programs.py` finds the outside programs on both systems: on PATH and, on a Mac, also in
+Homebrew's folder and the Applications folders. `core/fonts.py` checks whether the CV's fonts are
+installed: it asks `fc-match` on Linux and reads the font files on a Mac, where LibreOffice does not
+use fontconfig. The installer sets up a systemd user service on Linux and a launchd agent on a Mac.
 
 All model calls go through `core/llm.py`. JSON calls pass the schema in Ollama's `format`
 field, with thinking turned off. Extraction, routing, answer reading and verification use
@@ -445,6 +450,7 @@ flowchart LR
     subgraph keep["Kept until the user deletes it"]
         prof[("profile.db<br/>facts, answers incl. 'no',<br/>settings, embedding cache")]
         base["profile/<br/>cleaned base CV + region map"]
+        hist[("history.db + history/<br/>saved chats, job posts,<br/>delivered files")]
     end
     subgraph job["About one job: deleted after 24 h idle<br/>or when a new job post arrives"]
         sess["sessions/&lt;id&gt;/<br/>job post, results, drafts,<br/>generated files, render folders"]
@@ -453,9 +459,14 @@ flowchart LR
 
     upload["User's file"] -.->|copied, never modified| sess
     sess -- "facts and answers" --> prof
+    sess -- "messages, results, files<br/>(can be turned off)" --> hist
 ```
 
-`core/store/cleanup.py` deletes idle sessions at startup and every 30 minutes. Logs never
+Chats are saved by the engine (`core/store/history.py`), so the web app and the terminal chat both save.
+One chat is live at a time; older ones can be read, renamed, deleted or started again as a new chat.
+Replies marked good or wrong can be downloaded as examples; nothing is sent or trained by itself.
+
+`core/store/cleanup.py` deletes idle sessions at startup and every 30 minutes; saved chats stay. Logs never
 contain CV or job text. The developer timing trace (`--trace`) is off by default and also
 records step names, counts and timings only.
 
@@ -478,12 +489,14 @@ the variable parts last, so Ollama can reuse its cache for the shared beginning.
 ## Speed
 
 On a 6-core laptop CPU with no GPU, the first analysis of the synthetic reference CV took
-about 40 seconds in the Stage 11 live gate (82 seconds in Stage 7). Three changes made the
-difference:
+about 40 seconds in the Stage 11 live gate and again in Stage 14 (82 seconds in Stage 7). These
+changes made the difference:
 
 - The JD check runs first; then CV extraction and job post parsing run at the same time.
 - An unchanged CV reuses its stored facts (65 seconds down to 23 seconds in that step).
 - Chat requests keep the model loaded for 30 minutes (`keep_alive`).
+- Each CV section asks the model only for its own fields (26% faster on 13 synthetic CVs).
+- A long job post is checked by its outline (up to 34 seconds down to 5 to 11).
 
 Running two model requests at once was measured too, and it did not help on this CPU, so the
 default stays at one. [PERFORMANCE.md](PERFORMANCE.md) has the model and quantization study,
@@ -513,5 +526,7 @@ flowchart LR
   Two experiments were measured and not adopted: DSPy prompt tuning (no gain over the current
   prompts) and a fine-tuned 0.6B helper model (faster, but less accurate). The reports are in
   [PROMPT-OPTIMIZATION.md](PROMPT-OPTIMIZATION.md) and [FINETUNE.md](FINETUNE.md).
+- **Two systems.** CI runs the tests on Linux and on a Mac with an Apple chip, against the same
+  baseline.
 - **Stage gates.** `scripts/gate.sh N` runs lint and every test from stage 0 to N, so a change
   in one stage cannot quietly break an earlier one. `--live` adds the tests that need Ollama.

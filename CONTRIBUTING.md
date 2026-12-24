@@ -26,12 +26,36 @@ and `scripts/` command and every Python path below is relative to it. The web ap
 cd backend
 uv sync --extra optimize --extra training       # Stage 8 (DSPy) and Stage 9 (torch) tests
 uv run pytest -m "not live and not needs_lo"   # fast tests, no Ollama, no LibreOffice
-uv run pytest -m needs_lo                       # needs LibreOffice and pdftoppm
+uv run pytest -m needs_lo                       # needs LibreOffice
 uv run pytest -m live --live                    # needs Ollama and the models
 uv run ruff check . && uv run ruff format --check .
-scripts/gate.sh 13                              # lint + every stage's tests
+scripts/gate.sh 15                              # lint + every stage's tests
 cd ../frontend && npm ci && npm test && npm run build   # web app
 ```
+
+CI runs these tests on Linux and on a Mac with an Apple chip. Tests marked `needs_mac` run only on a
+Mac and are skipped elsewhere. Look programs up through `core/programs.py`, never with a fixed path,
+and keep `install.sh` and `uninstall.sh` working in bash 3.2, the version that comes with macOS.
+
+### Testing on a Mac
+
+Mac support is experimental until someone has checked it on a real Mac (Apple chip, macOS 14 or
+newer). If you have one, this helps most:
+
+1. Follow "Install on a Mac" in the [README](README.md#install-on-a-mac) and note every step that was
+   unclear or failed. `./install.sh --dry-run` shows the steps first without changing anything.
+2. Tailor a CV and open the DOCX in Word or Pages and the PDF in Preview. Are the fonts, the sidebar
+   and the page count right?
+3. Restart the Mac. Is <http://127.0.0.1:8080> there again?
+4. Note the seconds until the first score, your chip and your memory.
+5. Run `./uninstall.sh`. Is anything left that it did not mention?
+
+Open an issue with what went wrong, your macOS version (`sw_vers -productVersion`) and the message
+you saw. Known problems are in [docs/SETUP.md](docs/SETUP.md#mac-problems-and-fixes). Never attach
+your CV or a job post, and check screenshots for personal details.
+
+To run the tests on a Mac, use `uv sync --extra optimize --extra mcp`, as CI does there; the
+`training` extra is not tested on a Mac.
 
 Performance work (Stage 7): `uv run groundcv --trace chat` (or `GROUNDCV_TRACE=1`) writes
 step timings, never content, to the session folder; `uv run groundcv trace report` summarises

@@ -12,16 +12,17 @@ is killed. The layout check has three parts:
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 import re
-import shutil
 import tempfile
+import threading
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from core import tracing
+from core import programs, tracing
 from core.config import Settings, get_settings
 
 log = logging.getLogger(__name__)
@@ -30,6 +31,7 @@ PIXEL_TOLERANCE = 0.002  # share of differing pixels allowed in a compared area
 X_TOLERANCE = 1.5  # points
 HEADER_BAND = 0.07  # top and bottom share of the page treated as header and footer
 DPI = 50
+_PDFIUM_LOCK = threading.Lock()  # PDFium is not thread-safe
 
 
 class RenderError(Exception):
@@ -37,7 +39,7 @@ class RenderError(Exception):
 
 
 def soffice_path() -> str:
-    path = shutil.which("soffice") or shutil.which("libreoffice")
+    path = programs.libreoffice()
     if not path:
         raise RenderError("LibreOffice is not installed, so I can't make a PDF.")
     return path
@@ -87,19 +89,31 @@ def page_count(pdf: Path) -> int:
     return len(PdfReader(str(pdf)).pages)
 
 
+def _draw_pages(pdf: Path, out_dir: Path, dpi: int) -> list[Path]:
+    import pypdfium2
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    paths: list[Path] = []
+    with _PDFIUM_LOCK:
+        try:
+            with pypdfium2.PdfDocument(pdf) as doc:
+                digits = len(str(len(doc)))
+                for number in range(len(doc)):
+                    path = out_dir / f"page-{number + 1:0{digits}d}.png"
+                    with (
+                        contextlib.closing(doc[number]) as page,
+                        contextlib.closing(page.render(scale=dpi / 72)) as bitmap,
+                    ):
+                        bitmap.to_pil().save(path)
+                    paths.append(path)
+        except (pypdfium2.PdfiumError, OSError) as exc:
+            raise RenderError("The pages of the PDF could not be drawn.") from exc
+    return paths
+
+
 async def page_images(pdf: Path, out_dir: Path, dpi: int = DPI) -> list[Path]:
-    """One PNG per page (pdftoppm)."""
-    tool = shutil.which("pdftoppm")
-    if not tool:
-        raise RenderError("pdftoppm is not installed.")
-    out_dir.mkdir(parents=True, exist_ok=True)  # noqa: ASYNC240
-    prefix = out_dir / "page"
-    process = await asyncio.create_subprocess_exec(
-        tool, "-png", "-r", str(dpi), str(pdf), str(prefix),
-        stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL,
-    )  # fmt: skip
-    await process.wait()
-    return sorted(out_dir.glob("page*.png"))  # noqa: ASYNC240
+    """One PNG per page, in page order (PDFium, in a worker thread; DECISIONS 52)."""
+    return await asyncio.to_thread(_draw_pages, pdf, out_dir, dpi)
 
 
 @dataclass
@@ -301,11 +315,16 @@ async def layout_check(
     boxes: Sequence[Box] = (),
     work_dir: Path,
 ) -> LayoutReport:
-    base_words, edited_words = pdf_words(base_pdf), pdf_words(edited_pdf)
-    report = LayoutReport(check_paragraphs(base_words, edited_words, unedited))
+    # Reading and comparing pages takes up to a second, so it stays off the event loop (R43).
+    base_words = await asyncio.to_thread(pdf_words, base_pdf)
+    edited_words = await asyncio.to_thread(pdf_words, edited_pdf)
+    report = LayoutReport(
+        await asyncio.to_thread(check_paragraphs, base_words, edited_words, unedited)
+    )
     base_pages = await page_images(base_pdf, work_dir / "base")
     edited_pages = await page_images(edited_pdf, work_dir / "edited")
-    report.problems += check_pixels(
+    report.problems += await asyncio.to_thread(
+        check_pixels,
         base_pages,
         edited_pages,
         page_size(base_pdf),

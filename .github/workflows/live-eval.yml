@@ -36,7 +36,7 @@ jobs:
           journalctl -u ollama --no-pager -n 50 || true
       - run: |
           sudo apt-get update
-          sudo apt-get install -y libreoffice-writer poppler-utils fonts-crosextra-carlito \
+          sudo apt-get install -y libreoffice-writer fonts-crosextra-carlito \
             fonts-crosextra-caladea fonts-liberation
       - run: uv sync && uv run python scripts/download_models.py --yes --all
       - name: Live answer-mapping and grounding evals (small subset)

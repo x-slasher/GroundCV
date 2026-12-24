@@ -14,8 +14,8 @@ informational and never gate (R48); quality metrics are compared with
 
 | Tag | Quant | Label agreement | Recall@5 | Answer mapping | Schema errors | s per JD | Prompt-eval s | Prompt tok/s | Output tok/s | Model memory GB | Runner peak GB | Gates |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `gemma4:e4b` | Q4_K_M | 0.943 | 0.991 | 1 | 0 | 33.6 | 2.56 | 293 | 15.5 | 1.97 | 7.12 | pass |
-| `gemma4:e4b-it-q8_0` | Q8_0 | 0.945 | 0.992 | 1 | 0 | 110 | 3.11 | 235 | 3.7 | 8.33 | 8.97 | pass |
+| `gemma4:e4b` | Q4_K_M | 0.943 | 0.991 | 1 | 0 | 36 | 2.57 | 281 | 14.9 | 1.97 | 7.1 | pass |
+| `gemma4:e4b-it-q8_0` | Q8_0 | 0.945 | 0.992 | 1 | 0 | 117 | 3.14 | 240 | 3.7 | 8.33 | 9.29 | pass |
 
 ## Recommendation
 
@@ -30,7 +30,7 @@ Model `OpenVINO__gemma-4-E4B-it-int4-ov` on CPU (load 6 s), same eval as above.
 
 | Backend | Label agreement | Recall@5 | Answer mapping | s per JD | Output tok/s |
 |---|---|---|---|---|---|
-| Ollama `gemma4:e4b` | 0.943 | 0.991 | 1.00 | 33.6 | |
+| Ollama `gemma4:e4b` | 0.943 | 0.991 | 1.00 | 36.0 | |
 | OpenVINO | 0.000 | 0.000 | 1.00 | 16.2 | 6.3 |
 
 **Decision: not adopted.** label_agreement: baseline 0.9408, now 0 (tolerance 0.02); label_agreement/cv_data_tables: baseline 0.9388, now 0 (tolerance 0.02); label_agreement/cv_layout_table: baseline 0.9082, now 0 (tolerance 0.02); label_agreement/cv_single_column: baseline 0.9694, now 0 (tolerance 0.02); label_agreement/cv_textbox_sidebar: baseline 0.9286, now 0 (tolerance 0.02); label_agreement/cv_word_template_sdt: baseline 0.9592, now 0 (tolerance 0.02); recall_at_5: baseline 0.9912, now missing (tolerance 0.02).

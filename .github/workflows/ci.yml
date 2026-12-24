@@ -19,7 +19,7 @@ jobs:
       - name: System packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y libreoffice-writer poppler-utils fonts-crosextra-carlito \
+          sudo apt-get install -y libreoffice-writer fonts-crosextra-carlito \
             fonts-crosextra-caladea fonts-liberation fontconfig
       - run: uv sync --extra optimize --extra training --extra mcp  # training: CPU torch for S9-T08
       - name: Lint
@@ -42,6 +42,71 @@ jobs:
       - name: Model tests
         run: uv run pytest -m "needs_models and not live" -q
       - name: Replay and offline evals (compared with evals/baseline.json)
+        run: uv run python scripts/ci_evals.py
+
+  python-mac:  # Stage 15: Apple silicon. The training extra is not installed here.
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          working-directory: backend
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: LibreOffice
+        run: |
+          brew install --cask libreoffice
+          test -x /Applications/LibreOffice.app/Contents/MacOS/soffice
+      - run: uv sync --extra optimize --extra mcp
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Fast tests
+        env:
+          GROUNDCV_GATE_SUMMARY: ${{ runner.temp }}/summary-fast.json
+        run: uv run pytest -m "not live and not needs_lo and not needs_models" -q -rs
+      - name: LibreOffice tests
+        if: ${{ !cancelled() }}
+        env:
+          GROUNDCV_GATE_SUMMARY: ${{ runner.temp }}/summary-libreoffice.json
+        run: uv run pytest -m "needs_lo and not live" -q -rs
+      - name: ONNX model cache
+        if: ${{ !cancelled() }}
+        uses: actions/cache@v5
+        with:
+          path: ~/.groundcv/models
+          key: onnx-${{ hashFiles('backend/core/models/registry.yaml') }}
+      - name: Download ONNX models
+        if: ${{ !cancelled() }}
+        run: uv run python scripts/download_models.py --yes --all
+      - name: Model tests
+        if: ${{ !cancelled() }}
+        env:
+          GROUNDCV_GATE_SUMMARY: ${{ runner.temp }}/summary-models.json
+        run: uv run pytest -m "needs_models and not live" -q -rs
+      # A needs_mac test that also needs LibreOffice is counted under needs_lo, so no marker may
+      # have skips here. Only the training extra is left out on purpose.
+      - name: No Mac test was skipped
+        if: ${{ !cancelled() }}
+        run: |
+          uv run python - "$RUNNER_TEMP" <<'PY'
+          import json, sys
+          from pathlib import Path
+
+          bad, ran = [], 0
+          for part in ("fast", "libreoffice", "models"):
+              data = json.loads((Path(sys.argv[1]) / f"summary-{part}.json").read_text())
+              ran += data["outcomes"].get("needs_mac", {}).get("passed", 0)
+              for marker in ("needs_mac", "needs_lo", "needs_models", "needs_mcp"):
+                  bad += data["skipped"].get(marker, [])
+          print(f"needs_mac tests passed: {ran}; skipped tests that must run here: {bad}")
+          sys.exit(1 if bad or not ran else 0)
+          PY
+      - name: Replay and offline evals (same baseline as Linux)
+        if: ${{ !cancelled() }}
         run: uv run python scripts/ci_evals.py
 
   web:

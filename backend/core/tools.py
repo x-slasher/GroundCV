@@ -1082,6 +1082,18 @@ def load_configured_nli(settings: Settings) -> Any:
         return None
 
 
+async def _preview(pdf: Path, out_dir: Path) -> str | None:
+    """The first page as a picture. The CV is already made, so a failed picture is left out."""
+    from core.render import RenderError, page_images
+
+    try:
+        pages = await page_images(pdf, out_dir, dpi=60)
+    except RenderError:
+        log.warning("preview image could not be made")
+        return None
+    return str(pages[0]) if pages else None
+
+
 @register
 class BuildCvTool(Tool):
     """Verification, render checks and the page budget always run inside (hard rule 12)."""
@@ -1132,12 +1144,7 @@ class BuildCvTool(Tool):
             today=ctx.today,
         )
         docx = str(result.docx) if result.docx and data.format in ("docx", "both") else None
-        preview = None
-        if result.pdf is not None:
-            from core.render import page_images
-
-            pages = await page_images(result.pdf, work / "preview", dpi=60)
-            preview = str(pages[0]) if pages else None
+        preview = await _preview(result.pdf, work / "preview") if result.pdf else None
         change_list = describe_change_list(result.applied, _bank(ctx))
         live = {i.number for i in state.approved} - set(data.remove)
         change_list += [

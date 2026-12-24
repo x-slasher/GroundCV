@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import os
+import re
 import signal
 import tempfile
 from collections.abc import Callable, Iterator
@@ -14,6 +15,7 @@ from typing import Annotated
 
 import typer
 
+from core import programs
 from core.app_context import build_app_context
 from core.config import get_settings
 from core.llm import LLMError, build_messages
@@ -390,6 +392,15 @@ def tailor_command(
     raise typer.Exit(code)
 
 
+def _typed_path(text: str) -> str:
+    """The path after /upload. A file dropped on a Mac terminal arrives with a backslash before
+    each space or special character; Linux terminals put the path in quotes."""
+    path = text.strip()
+    quoted = path[:1] in ("'", '"')
+    path = path.strip("'\"")
+    return re.sub(r"\\(.)", r"\1", path) if programs.is_mac() and not quoted else path
+
+
 @app.command("chat")
 def chat_command() -> None:
     """Chat with GroundCV in the terminal. /upload PATH attaches a file, /quit leaves.
@@ -433,7 +444,7 @@ def chat_command() -> None:
                     break
                 attachments: list[str] = []
                 if line.startswith("/upload "):
-                    attachments = [line[8:].strip().strip("'\"")]
+                    attachments = [_typed_path(line[8:])]
                     line = ""
                 elif line.isdigit() and 1 <= int(line) <= len(options):
                     line = options[int(line) - 1]
