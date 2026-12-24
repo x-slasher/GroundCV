@@ -432,10 +432,13 @@ on 30 held-out requests, with no rule broken. `GROUNDCV_AGENT=off` turns it off.
 | LibreOffice | system package | separate process | DOCX to PDF, page count |
 | `pypdfium2` (PDFium) | Python package | in process, worker thread | Page images for the preview and the layout check |
 
-`core/programs.py` finds the outside programs on both systems: on PATH and, on a Mac, also in
-Homebrew's folder and the Applications folders. `core/fonts.py` checks whether the CV's fonts are
-installed: it asks `fc-match` on Linux and reads the font files on a Mac, where LibreOffice does not
-use fontconfig. The installer sets up a systemd user service on Linux and a launchd agent on a Mac.
+`core/programs.py` finds the outside programs on every system: on PATH, on a Mac also in
+Homebrew's folder and the Applications folders, and on Windows in Program Files. `core/fonts.py` checks whether the CV's fonts are
+installed: it asks `fc-match` on Linux and reads the font files on a Mac and on
+Windows, where LibreOffice does not use fontconfig. `core/files.py` holds the file operations that
+Windows does differently: locks, and files that another program has open. The installer sets up a
+systemd user service on Linux, a launchd agent on a Mac, and on Windows a Startup shortcut to
+`core/background.py`, which runs the web app without a window.
 
 All model calls go through `core/llm.py`. JSON calls pass the schema in Ollama's `format`
 field, with thinking turned off. Extraction, routing, answer reading and verification use
@@ -526,7 +529,7 @@ flowchart LR
   Two experiments were measured and not adopted: DSPy prompt tuning (no gain over the current
   prompts) and a fine-tuned 0.6B helper model (faster, but less accurate). The reports are in
   [PROMPT-OPTIMIZATION.md](PROMPT-OPTIMIZATION.md) and [FINETUNE.md](FINETUNE.md).
-- **Two systems.** CI runs the tests on Linux and on a Mac with an Apple chip, against the same
-  baseline.
+- **Three systems.** CI runs the tests on Linux, on a Mac with an Apple chip and on Windows, against
+  the same baseline.
 - **Stage gates.** `scripts/gate.sh N` runs lint and every test from stage 0 to N, so a change
   in one stage cannot quietly break an earlier one. `--live` adds the tests that need Ollama.

@@ -13,7 +13,6 @@ Needs the optional extra: `uv sync --extra mcp` (or `pip install 'groundcv[mcp]'
 
 from __future__ import annotations
 
-import fcntl
 import logging
 import os
 import shutil
@@ -29,6 +28,7 @@ from pydantic import BaseModel, ValidationError
 from core import programs
 from core.budget import ContextTooLarge
 from core.llm import LLMError
+from core.store.session import lock_session, unlock_session
 from core.tools import REGISTRY, PreconditionFailed, ToolContext, call_tool
 
 log = logging.getLogger(__name__)
@@ -114,6 +114,14 @@ def _without_system_link(path: Path) -> Path:
     return path
 
 
+def _has_link(given: Path, real: Path) -> bool:
+    """A link anywhere in the path. On Windows `real` also differs from a path with a short name
+    (`RUNNER~1`), so each step is checked for a symbolic link or a junction instead."""
+    if programs.is_windows():
+        return any(p.is_symlink() or p.is_junction() for p in (given, *given.parents))
+    return real != given
+
+
 class FileRefused(Exception):
     def __init__(self, reason: str) -> None:
         self.reason = reason
@@ -128,12 +136,14 @@ def copy_cv(path: str, ctx: ToolContext) -> str:
     given = _without_system_link(Path(os.path.abspath(os.path.expanduser(path))))
     if given.suffix.lower() != ".docx":
         raise FileRefused("Please give the path of a .docx file.")
+    if given.drive.startswith("\\\\"):  # Windows: opening it would contact another computer
+        raise FileRefused("Please copy the file to this computer first.")
     try:
         info = os.lstat(given)
         real = given.resolve(strict=True)
     except (OSError, RuntimeError):
         raise FileRefused("I can't find that file.") from None
-    if stat.S_ISLNK(info.st_mode) or real != given:
+    if stat.S_ISLNK(info.st_mode) or _has_link(given, real):
         raise FileRefused("Please give the file's real path, not a link to it.")
     if not stat.S_ISREG(info.st_mode):
         raise FileRefused("That path is not a regular file.")
@@ -185,10 +195,10 @@ def summary(name: str, out: Any) -> str:
     if name == "revise_addition":
         return f'Line {out.number} now reads "{out.new}".' if out.ok else out.reason
     if name == "build_cv":
-        files = [p for p in (out.docx, out.pdf) if p]
+        made = [p for p in (out.docx, out.pdf) if p]
         text = f"Status: {out.status}. Pages: {out.pages}."
-        if files:
-            text += " Files: " + ", ".join(files) + "."
+        if made:
+            text += " Files: " + ", ".join(made) + "."
         return " ".join([text, *out.notes, *out.options])
     if name in ("cover_letter", "email"):
         if not out.ok:
@@ -203,18 +213,10 @@ def summary(name: str, out: Any) -> str:
     return "Done."  # pragma: no cover
 
 
-def _busy_lock(ctx: ToolContext) -> IO[str] | None:
+def _busy_lock(ctx: ToolContext) -> IO[bytes] | None:
     """The session's busy lock, shared with the engine (conversation/engine.py); None when a
     step is running elsewhere."""
-    folder = ctx.settings.home_dir / "sessions" / SESSION
-    folder.mkdir(parents=True, exist_ok=True)
-    handle = (folder / ".busy").open("w")
-    try:
-        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        handle.close()
-        return None
-    return handle
+    return lock_session(ctx.settings.home_dir / "sessions" / SESSION)
 
 
 def _error(text: str) -> types.CallToolResult:
@@ -254,8 +256,7 @@ async def run_tool(ctx: ToolContext, name: str, arguments: dict[str, Any]) -> ty
         log.error("mcp tool failed name=%s kind=%s", name, type(exc).__name__)
         return _error("Something went wrong on GroundCV's side. Your work is saved.")
     finally:
-        fcntl.flock(lock, fcntl.LOCK_UN)
-        lock.close()
+        unlock_session(lock)
     log.info("mcp tool ok name=%s", name)
     return types.CallToolResult(
         content=[types.TextContent(type="text", text=summary(name, out))],

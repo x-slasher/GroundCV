@@ -66,6 +66,7 @@ cd ../frontend && npm test && npm run build   # web app
 | (none) | Nothing | Always. Uses `FakeLLM` for any LLM call |
 | `needs_lo` | LibreOffice | Gate runs them if LibreOffice is found (`core/programs.py`), otherwise reports them as skipped |
 | `needs_mac` | A real Mac | The `python-mac` CI job; skipped on Linux |
+| `needs_windows` | Windows | The `python-windows` CI job; skipped elsewhere (installer tests also run where `pwsh` is found) |
 | `live` | Ollama running with the configured model | Only with `--live` |
 | `needs_models` | ONNX reranker and NLI models downloaded | Gate runs them if the model files exist; CI downloads them |
 
@@ -107,7 +108,9 @@ groundcv/
       writer/            apply_edits, textbox, validate
       render.py          LibreOffice, page count, page images, visual diff
       fonts.py
-      programs.py        finds LibreOffice and fontconfig on Linux and Mac (Stage 15)
+      programs.py        finds LibreOffice and fontconfig on Linux, Mac and Windows (Stages 15, 16)
+      files.py           locks, replace and delete, also for Windows (Stage 16)
+      background.py      the web app without a window on Windows (Stage 16)
       letters.py         cover letter and email
       store/             profile.py (SQLite), history.py (saved chats), session.py, cleanup.py
       cli.py
@@ -124,11 +127,12 @@ groundcv/
       eval/              synthetic JDs and labels (nontech/ for the non-tech set)
       eval/grounding/    synthetic grounding pairs
       eval/replay/       recorded LLM outputs on synthetic data for CI
-      stage0/ ... stage15/
+      stage0/ ... stage16/
   frontend/            React + Vite + TypeScript web app (built into frontend/dist)
   docs/                PLAN.md, DECISIONS.md, FUTURE.md, PROGRESS.md, SETUP.md, stages/
   private/             real files, gitignored, never read into context
-  install.sh, uninstall.sh
+  install.sh, uninstall.sh      Linux and Mac
+  install.ps1, uninstall.ps1    Windows
 ```
 
 ## Conventions

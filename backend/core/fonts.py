@@ -2,7 +2,8 @@
 
 LibreOffice renders Calibri with Carlito, Cambria with Caladea, and Arial, Times New Roman and
 Courier New with the Liberation fonts. On Linux `fc-match` tells which installed font would be
-used. On a Mac LibreOffice does not use fontconfig, so the installed fonts are read instead.
+used. On a Mac and on Windows LibreOffice does not use fontconfig, so the installed fonts are
+read instead.
 """
 
 from __future__ import annotations
@@ -127,12 +128,27 @@ def _families(folders: tuple[Path, ...]) -> frozenset[str]:
     return frozenset(names)
 
 
-def mac_match(font: str) -> str:
-    """The font LibreOffice on this Mac would use for `font`: itself or its metric-compatible
-    substitute; empty if neither is installed."""
+def windows_font_dirs() -> list[Path]:
+    """The fonts of Windows, and those the user installed only for their own account."""
+    folders = [Path(os.environ.get("SYSTEMROOT", r"C:\Windows")) / "Fonts"]
+    if local := os.environ.get("LOCALAPPDATA"):
+        folders.append(Path(local) / "Microsoft/Windows/Fonts")
+    return folders
+
+
+def _font_folders() -> tuple[Path, ...]:
+    if programs.is_windows():
+        bundled = [f / "share/fonts" for f in programs.windows_libreoffice_folders()]
+        return (*windows_font_dirs(), *bundled)
     folders = [folder.expanduser() for folder in MAC_FONT_DIRS]
     folders += [app / "Contents/Resources/fonts" for app in programs.mac_libreoffice_apps()]
-    families = _families(tuple(folders))
+    return tuple(folders)
+
+
+def listed_match(font: str) -> str:
+    """The font LibreOffice would use for `font` on a Mac or Windows: itself or its
+    metric-compatible substitute; empty if neither is installed."""
+    families = _families(_font_folders())
     for name in (font, SUBSTITUTES.get(font.lower(), "")):
         if name.lower() in families:
             return name
@@ -141,7 +157,8 @@ def mac_match(font: str) -> str:
 
 def installed_match(font: str) -> str:
     """The installed font that would be used for `font` on this system."""
-    return mac_match(font) if programs.is_mac() else fc_match(font)
+    listed = programs.is_mac() or programs.is_windows()
+    return listed_match(font) if listed else fc_match(font)
 
 
 def missing_fonts(pkg: DocxPackage, matcher: Callable[[str], str] = installed_match) -> list[str]:

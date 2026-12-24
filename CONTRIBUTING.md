@@ -33,8 +33,11 @@ scripts/gate.sh 15                              # lint + every stage's tests
 cd ../frontend && npm ci && npm test && npm run build   # web app
 ```
 
-CI runs these tests on Linux and on a Mac with an Apple chip. Tests marked `needs_mac` run only on a
-Mac and are skipped elsewhere. Look programs up through `core/programs.py`, never with a fixed path,
+CI runs these tests on Linux, on a Mac with an Apple chip and on Windows. Tests marked `needs_mac` or
+`needs_windows` run only there and are skipped elsewhere; the installer tests for Windows also run
+where PowerShell (`pwsh`) is installed. Look programs up through `core/programs.py`, never with a
+fixed path, lock, replace and delete files through `core/files.py`, always name the encoding of a
+text file,
 and keep `install.sh` and `uninstall.sh` working in bash 3.2, the version that comes with macOS.
 
 ### Testing on a Mac
@@ -56,6 +59,19 @@ your CV or a job post, and check screenshots for personal details.
 
 To run the tests on a Mac, use `uv sync --extra optimize --extra mcp`, as CI does there; the
 `training` extra is not tested on a Mac.
+
+### Testing on Windows
+
+The same five steps with `install.ps1` and `uninstall.ps1` ([README](README.md#install-on-windows)); for
+step 3, sign out and in again. To run the tests there, in `backend`:
+
+```powershell
+$env:PYTHONUTF8 = "1"                              # only for the tests' own files
+uv sync --extra optimize --extra mcp
+uv run pytest -m "not live and not needs_lo"       # fast tests
+uv run pytest -m needs_lo                          # needs LibreOffice
+uv run pytest -m live --live                       # needs Ollama and the models; a few hours
+```
 
 Performance work (Stage 7): `uv run groundcv --trace chat` (or `GROUNDCV_TRACE=1`) writes
 step timings, never content, to the session folder; `uv run groundcv trace report` summarises

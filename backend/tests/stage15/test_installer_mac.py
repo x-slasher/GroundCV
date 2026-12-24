@@ -16,6 +16,10 @@ from pathlib import Path
 import pytest
 import yaml
 
+from tests.conftest import not_on_windows
+
+pytestmark = not_on_windows  # shell scripts stand in for the programs
+
 REPO = Path(__file__).resolve().parents[3]
 TOOLS = ("sh", "sed", "awk", "grep", "head", "tr", "cat", "mkdir", "chmod", "dirname", "rm",
          "sleep", "id")  # fmt: skip

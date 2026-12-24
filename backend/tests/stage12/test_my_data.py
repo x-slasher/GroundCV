@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import fcntl
 import json
 import logging
 
@@ -14,7 +13,7 @@ from conversation.rules import NEED_CV_REPLY
 from core.config import Settings
 from core.match import MatchConfig
 from core.schemas import Answer, Fact, FactBank, Region
-from core.store.session import SessionState
+from core.store.session import SessionState, lock_session, unlock_session
 from tests.stage5.helpers import make_engine
 
 LOCAL = "http://127.0.0.1:8080"
@@ -211,10 +210,10 @@ def test_s12_t07_refused_while_a_step_is_running(client) -> None:
     refused()
     engine._busy.discard("default")
 
-    lock = client.state.session_dir("default") / ".busy"  # the terminal chat
-    with lock.open("w") as other:
-        fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        refused()
+    other = lock_session(client.state.session_dir("default"))  # the terminal chat
+    assert other is not None
+    refused()
+    unlock_session(other)
     assert client.post("/api/my-data/forget", json={"key": "kafka"}).status_code == 200
     assert not engine.is_busy("default")
     assert client.post("/api/my-data/delete", json={"confirm": True}).status_code == 200

@@ -20,6 +20,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from core import files
 from core.config import Settings
 from core.jd import company_name, role_title
 from core.store.private import private_dir, private_file
@@ -225,14 +226,14 @@ class ChatHistory:
     def delete(self, chat_id: str) -> bool:
         if not self.exists(chat_id):
             return False
-        shutil.rmtree(self.files / chat_id, ignore_errors=True)
+        files.delete(self.files / chat_id)
         with self.conn:
             self.conn.execute("DELETE FROM chats WHERE id = ?", (chat_id,))
         log.info("chat deleted")
         return True
 
     def delete_all(self) -> None:
-        shutil.rmtree(self.files, ignore_errors=True)
+        files.delete(self.files)
         with self.conn:
             self.conn.execute("DELETE FROM chats")
         with contextlib.suppress(sqlite3.OperationalError):  # only frees space: secure_delete

@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import fcntl
 import logging
 import re
 import shutil
@@ -32,7 +31,7 @@ from conversation.router import Intent, route
 from conversation.states import State
 from core.budget import ContextTooLarge
 from core.llm import LLMError
-from core.store.session import SessionState
+from core.store.session import SessionState, lock_session, unlock_session
 from core.tools import (
     PreconditionFailed,
     ToolContext,
@@ -243,21 +242,12 @@ class Engine:
             yield True
         finally:
             self._busy.discard(session_id)
-            fcntl.flock(lock, fcntl.LOCK_UN)
-            lock.close()
+            unlock_session(lock)
 
-    def _lock(self, session_id: str) -> IO[str] | None:
+    def _lock(self, session_id: str) -> IO[bytes] | None:
         """A lock file in the session folder, so the terminal chat and the web server share
         one busy state (R41). None when another process holds it."""
-        folder = self.ctx.settings.home_dir / "sessions" / session_id
-        folder.mkdir(parents=True, exist_ok=True)
-        handle = (folder / ".busy").open("w")
-        try:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            handle.close()
-            return None
-        return handle
+        return lock_session(self.ctx.settings.home_dir / "sessions" / session_id)
 
     # -- state helpers ----------------------------------------------------------
 

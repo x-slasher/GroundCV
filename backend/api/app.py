@@ -29,6 +29,7 @@ import asyncio
 import contextlib
 import json
 import logging
+import mimetypes
 import secrets
 from collections.abc import AsyncIterator
 from pathlib import Path
@@ -386,5 +387,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return await asyncio.to_thread(health_report, st(request).settings)
 
     if WEB_DIST.is_dir():
+        # Windows takes file types from its registry, where another program may have changed the
+        # one for .js; a browser refuses to run a script that is sent as plain text.
+        mimetypes.add_type("text/javascript", ".js")
+        mimetypes.add_type("text/css", ".css")
         app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="web")
     return app

@@ -8,6 +8,9 @@ import pytest
 
 from core import programs
 from core.render import RenderError, soffice_path
+from tests.conftest import not_on_windows
+
+pytestmark = not_on_windows  # shell scripts stand in for the programs
 
 LAUNCHD_PATH = "/usr/bin:/bin:/usr/sbin:/sbin"
 

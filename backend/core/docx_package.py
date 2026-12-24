@@ -16,6 +16,7 @@ from pathlib import Path
 
 from lxml import etree
 
+from core import files
 from core.config import Settings
 from core.ingest.ooxml import NS
 from core.ingest.safe_unzip import UnsafeDocument, read_parts
@@ -83,7 +84,7 @@ class DocxPackage:
                 entry.comment = info.comment
                 archive.writestr(entry, self.raw(info.filename))
             archive.comment = self.comment
-        tmp.replace(target)
+        files.replace(tmp, target)
         return target
 
     # -- parts -------------------------------------------------------------

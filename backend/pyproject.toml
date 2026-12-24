@@ -77,6 +77,7 @@ markers = [
     "needs_training: needs the Stage 9 training extra (uv sync --extra training)",
     "needs_mcp: needs the Stage 10 MCP extra (uv sync --extra mcp)",
     "needs_mac: needs a real Mac (the python-mac CI job)",
+    "needs_windows: needs a real Windows computer (the python-windows CI job)",
 ]
 
 [tool.ruff]

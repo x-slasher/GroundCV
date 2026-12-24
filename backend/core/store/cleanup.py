@@ -6,10 +6,10 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import shutil
 import time
 from pathlib import Path
 
+from core import files
 from core.config import Settings, get_settings
 from core.store.session import last_activity
 
@@ -33,7 +33,7 @@ def cleanup(settings: Settings | None = None, now: float | None = None) -> list[
     removed = []
     for folder in root.iterdir():
         if folder.is_dir() and now - last_activity(folder) > limit:
-            shutil.rmtree(folder, ignore_errors=True)
+            files.delete(folder)
             removed.append(folder.name)
     if removed:
         log.info("sessions expired count=%d", len(removed))

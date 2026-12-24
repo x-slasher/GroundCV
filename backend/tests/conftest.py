@@ -5,6 +5,7 @@ from __future__ import annotations
 import ipaddress
 import json
 import os
+import shutil
 import socket
 import sys
 from collections import defaultdict
@@ -17,7 +18,20 @@ from core.llm_fake import FakeCall, FakeLLM, UnqueuedPrompt, hash_vector
 __all__ = ["FakeCall", "FakeLLM", "UnqueuedPrompt", "hash_vector"]
 
 ROOT = Path(__file__).resolve().parent.parent
-MARKERS = ("live", "needs_lo", "needs_models", "needs_training", "needs_mcp", "needs_mac")
+# The Linux and Mac file rights, shell scripts and links; Windows has its own tests (Stage 16).
+not_on_windows = pytest.mark.skipif(sys.platform == "win32", reason="Linux and Mac only")
+
+# A test with several markers is counted under the first one here, so a Mac or Windows test that
+# also needs LibreOffice counts as a Mac or Windows test.
+MARKERS = (
+    "live",
+    "needs_mac",
+    "needs_windows",
+    "needs_lo",
+    "needs_models",
+    "needs_training",
+    "needs_mcp",
+)
 
 
 # ---------------------------------------------------------------------------
@@ -80,6 +94,12 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             item.add_marker(pytest.mark.skip(reason=lo_reason))
         if "needs_mac" in item.keywords and sys.platform != "darwin":
             item.add_marker(pytest.mark.skip(reason="needs a Mac"))
+        windows = item.get_closest_marker("needs_windows")
+        if windows and sys.platform != "win32":
+            # The installer tests also run elsewhere where PowerShell (`pwsh`) is installed.
+            other = windows.kwargs.get("or_program")
+            if not (other and shutil.which(other)):
+                item.add_marker(pytest.mark.skip(reason="needs Windows"))
         if "needs_training" in item.keywords and _training_missing():
             item.add_marker(pytest.mark.skip(reason=_training_missing()))
         if "needs_mcp" in item.keywords and _mcp_missing():
@@ -158,7 +178,17 @@ def isolated_env(
         if live and (real_home / "models").is_dir():
             # Live tests use the installed ONNX models but never the real profile.
             home.mkdir(parents=True, exist_ok=True)
-            (home / "models").symlink_to(real_home / "models", target_is_directory=True)
+            _link_folder(home / "models", real_home / "models")
+
+
+def _link_folder(link: Path, target: Path) -> None:
+    """A symbolic link needs extra rights on Windows; a junction does the same without them."""
+    if sys.platform == "win32":
+        import _winapi
+
+        _winapi.CreateJunction(str(target), str(link))
+    else:
+        link.symlink_to(target, target_is_directory=True)
 
 
 class FixtureSet:

@@ -109,6 +109,59 @@ jobs:
         if: ${{ !cancelled() }}
         run: uv run python scripts/ci_evals.py
 
+  python-windows:  # Stage 16: Windows on Intel or AMD. The training extra is not installed here.
+    runs-on: windows-2025
+    defaults:
+      run:
+        working-directory: backend
+        shell: bash
+    env:
+      PYTHONUTF8: "1"  # for the tests' own files; S16-T15 checks that the app never relies on it
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          working-directory: backend
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: LibreOffice
+        run: |
+          choco install libreoffice-fresh -y --no-progress
+          test -f "$PROGRAMFILES/LibreOffice/program/soffice.exe"
+      - run: uv sync --extra optimize --extra mcp
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Fast tests
+        env:
+          GROUNDCV_GATE_SUMMARY: ${{ runner.temp }}/summary-fast.json
+        run: uv run pytest -m "not live and not needs_lo and not needs_models" -q -rs
+      - name: LibreOffice tests
+        if: ${{ !cancelled() }}
+        env:
+          GROUNDCV_GATE_SUMMARY: ${{ runner.temp }}/summary-libreoffice.json
+        run: uv run pytest -m "needs_lo and not live" -q -rs
+      - name: ONNX model cache
+        if: ${{ !cancelled() }}
+        uses: actions/cache@v5
+        with:
+          path: ~/.groundcv/models
+          key: onnx-windows-${{ hashFiles('backend/core/models/registry.yaml') }}
+      - name: Download ONNX models
+        if: ${{ !cancelled() }}
+        run: uv run python scripts/download_models.py --yes --all
+      - name: Model tests
+        if: ${{ !cancelled() }}
+        env:
+          GROUNDCV_GATE_SUMMARY: ${{ runner.temp }}/summary-models.json
+        run: uv run pytest -m "needs_models and not live" -q -rs
+      - name: No Windows test was skipped
+        if: ${{ !cancelled() }}
+        run: uv run python scripts/check_skips.py needs_windows "$RUNNER_TEMP"
+      - name: Replay and offline evals (same baseline as Linux)
+        if: ${{ !cancelled() }}
+        run: uv run python scripts/ci_evals.py
+
   web:
     runs-on: ubuntu-24.04
     defaults:

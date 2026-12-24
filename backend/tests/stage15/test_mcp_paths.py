@@ -10,8 +10,10 @@ import pytest
 
 from core import programs
 from core.config import Settings
+from tests.conftest import not_on_windows
 
-pytestmark = pytest.mark.needs_mcp  # mcp_server.server imports the mcp package
+# mcp_server.server imports the mcp package
+pytestmark = [pytest.mark.needs_mcp, not_on_windows]
 
 
 def _ctx(tmp_path: Path) -> SimpleNamespace:
