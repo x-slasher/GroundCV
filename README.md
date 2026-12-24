@@ -77,7 +77,7 @@ GroundCV stays honest even with a small model. The full design, with diagrams, i
 | System | Ubuntu or Debian | macOS 14 or newer on an Apple chip (M1 or newer). Intel Macs are not supported | Windows 11 on an Intel or AMD processor |
 | Free disk space | 12 GB, models included | 12 GB, models included | 12 GB, models included |
 | Memory | 16 GB (what it was built and tested on) | 16 GB recommended; with less it may be slow or the model may not start | 16 GB recommended |
-| Install first | [Ollama](https://ollama.com) | [Homebrew](https://brew.sh) and the [Ollama app](https://ollama.com/download) | [Git](https://git-scm.com/download/win) and the [Ollama app](https://ollama.com/download) |
+| Install first | [Ollama](https://ollama.com), and a newer [Node.js](https://nodejs.org) if your system offers one older than 20.19 | [Homebrew](https://brew.sh) and the [Ollama app](https://ollama.com/download) | [Git](https://git-scm.com/download/win) and the [Ollama app](https://ollama.com/download) |
 
 No GPU is needed. GroundCV was built and tested on a 6-core laptop CPU. Mac and
 Windows support has not been checked on a real computer yet.
@@ -152,8 +152,9 @@ describes skills ("understanding of concurrency") instead of naming tools takes 
 seconds more for every eight such items. A very long post can take a few minutes. These times are
 from Linux; none have been measured on a Mac or on Windows yet.
 
-GroundCV also works from a terminal. In the `backend/` folder, run `uv run groundcv chat` for
-the chat, or `uv run groundcv analyze CV.docx JD.txt` for a quick score.
+GroundCV also works from a terminal. In the `backend/` folder, run `uv run --no-sync groundcv chat`
+for the chat, or `uv run --no-sync groundcv analyze CV.docx JD.txt` for a quick score. Without
+`--no-sync`, uv may first download the developer packages.
 
 ### Change requests after delivery
 
@@ -173,8 +174,8 @@ GroundCV can also serve its tools to an assistant that speaks the Model Context 
 
 ```bash
 cd backend
-uv sync --extra mcp          # or answer yes to the MCP question in ./install.sh
-uv run groundcv mcp          # the command your assistant starts (from backend/)
+uv sync --no-dev --extra mcp      # or answer yes to the MCP question in the installer
+uv run --no-sync groundcv mcp     # the command your assistant starts (from backend/)
 ```
 
 Tools: `analyze` (a job post and the path of your .docx CV; GroundCV copies the file and never
@@ -208,10 +209,11 @@ opened only by your user account, and the app refuses requests that come from an
 To see or delete your data, open **My data** at the top of the page: it lists your answers and
 everything read from your CV, with a Forget button for each answer and a Delete everything
 button. You can also say "what do you know about me?", "forget Kafka" or "delete my profile" in
-the chat, or remove the folder with `rm -rf ~/.groundcv`. That folder also holds two small models
+the chat, or remove the folder with `rm -rf ~/.groundcv` (Windows:
+`Remove-Item -Recurse -Force ~\.groundcv`). That folder also holds two small models
 GroundCV uses, and on a Mac it must exist for GroundCV to start. So to keep using the app, run
-`./install.sh` again afterwards. `./uninstall.sh` removes the app and asks before deleting your
-profile.
+the installer again afterwards. `./uninstall.sh` (Windows: `uninstall.ps1`) removes the app and
+asks before deleting your profile and saved chats.
 
 ## Limitations (v1)
 
@@ -242,7 +244,8 @@ cd ../frontend && npm ci                   # web app dependencies
 ```
 
 LibreOffice is needed for rendering: `sudo apt install libreoffice-writer`, or
-`brew install --cask libreoffice` on a Mac. [docs/SETUP.md](docs/SETUP.md) has the full list,
+`brew install --cask libreoffice` on a Mac, or
+`winget install TheDocumentFoundation.LibreOffice` on Windows. [docs/SETUP.md](docs/SETUP.md) has the full list,
 including fonts and Ollama settings that make it faster.
 
 ### 2. Run it from source
@@ -263,7 +266,7 @@ uv run pytest -m "not live and not needs_lo"   # fast tests: no Ollama, no Libre
 uv run pytest -m needs_lo                      # rendering tests: need LibreOffice
 uv run pytest -m live --live                   # end-to-end tests: need Ollama and the models
 uv run ruff check . && uv run ruff format --check .
-scripts/gate.sh 15                             # lint + every test from every stage
+scripts/gate.sh 16                             # lint + every test from every stage
 cd ../frontend && npm test && npm run build
 ```
 
@@ -278,7 +281,7 @@ GPU or Ollama.
 | Add a skill synonym ("k8s" means "Kubernetes") | `backend/core/synonyms.yaml` |
 | Change how the score is calculated | `backend/core/score.py` |
 | Improve matching between the CV and the job post | `backend/core/match.py` and `backend/core/retrieval/` |
-| Change how gap answers are read | `backend/core/gaps.py` |
+| Change how gap answers are read | `backend/core/gaps.py` and `backend/core/questions.py` |
 | Change how messages are understood | `backend/conversation/router.py` |
 | Change the conversation flow or replies | `backend/conversation/engine.py` and `backend/conversation/rules.py` |
 | Support a new CV layout | `backend/core/ingest/` and a synthetic fixture in `backend/tests/fixtures/build_fixtures.py` |
@@ -297,6 +300,7 @@ cd backend
 uv run python scripts/ci_evals.py              # evals on recorded model replies, no Ollama needed;
                                                # fails if a metric is worse than evals/baseline.json
 uv run pytest -m live --live                   # live evals with Ollama; reports go to evals/reports/
+uv run python -m evals.conversations           # whole made-up chats with Ollama; prints a pass rate
 uv run python scripts/rerecord.py              # after a prompt change: record fresh replies
 uv run python -m evals.accept --reason "why"   # accept the new numbers as the baseline
 ```
@@ -338,7 +342,7 @@ benchmark `backend/scripts/bench_openvino.py`. The optional `optimize` extra (`d
 `optuna`, MIT) is used only for developer prompt tuning in `backend/optimize/` and is never
 installed by `install.sh`; it pulls in `orjson` (MPL-2.0 parts, used unmodified) and `regex`
 (Apache-2.0 and CNRI-Python). The optional `training` extra (`torch`, CPU build, BSD;
-`transformers`, `peft`, `trl`, `datasets`, Apache-2.0) is used only for developer fine-tuning
+`transformers`, `peft`, `sentencepiece`, Apache-2.0) is used only for developer fine-tuning
 in `backend/training/` ([docs/FINETUNE.md](docs/FINETUNE.md)) and is never installed by
 `install.sh`. Page images are made with `pypdfium2` (Apache-2.0 or BSD-3-Clause; it includes
 PDFium). LibreOffice, Ollama and the ONNX models run as separate programs or data files (see

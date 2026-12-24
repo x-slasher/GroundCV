@@ -8,4 +8,4 @@ labels: enhancement
 
 **What would you like to happen?**
 
-Please check `docs/FUTURE.md` first; some ideas are already planned for later.
+Please check "Limitations" in the README first; some limits are there on purpose.

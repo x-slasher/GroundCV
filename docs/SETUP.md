@@ -18,6 +18,21 @@ or newer and on Windows 11. `install.sh` (Windows: `install.ps1`) does all of th
 The Node.js package of some Ubuntu and Debian releases is too old. The installer then stops before it
 downloads any model. Install a newer one from <https://nodejs.org> and run `./install.sh` again.
 
+### Start, stop, update and remove on Linux
+
+GroundCV starts when you log in and starts again after a crash.
+
+| To | Run |
+|---|---|
+| Stop it until your next login | `systemctl --user stop groundcv` |
+| Start it again | `systemctl --user start groundcv` |
+| See whether it is running | `systemctl --user status groundcv` |
+| Read its log | `journalctl --user -u groundcv` (never holds text from your CV or a job post) |
+| Update | `git pull`, then `./install.sh` in the project folder |
+| Remove | `./uninstall.sh`. It asks before deleting your profile and saved chats, and leaves Ollama and the apt packages in place |
+
+Without a systemd user session, start it with `~/.local/bin/groundcv-app`.
+
 ## Mac
 
 Mac support is experimental: it has not been checked on a real Mac yet. You need an Apple chip (M1
@@ -55,7 +70,7 @@ GroundCV starts when you log in and starts again after a crash.
 
 The GroundCV that starts with your session does not see settings from your terminal, apart from the
 `GROUNDCV_HOME` it was installed with. To use others, stop it as above and run
-`uv run groundcv serve` in the `backend/` folder.
+`uv run --no-sync groundcv serve` in the `backend/` folder.
 
 ### Mac problems and fixes
 
@@ -121,7 +136,9 @@ It does not start again by itself after a crash.
 
 Python dependencies are installed with [uv](https://docs.astral.sh/uv/) from `pyproject.toml`. One of
 them, `pypdfium2`, draws the page images for the preview and the layout check. Only the installer
-downloads packages; starting GroundCV never does.
+downloads packages; the GroundCV that starts with your session never does. When you type a command
+yourself, use `uv run --no-sync groundcv ...`: without `--no-sync`, uv may first download the developer
+packages.
 
 ## Ollama
 
@@ -192,12 +209,12 @@ Settings added after release:
 
 ## Optional: MCP server
 
-`install.sh` asks whether to install it. By hand:
+The installer asks whether to install it. By hand:
 
 ```bash
 cd backend
-uv sync --extra mcp
-uv run groundcv mcp   # stdio only; your MCP assistant starts this command (from backend/)
+uv sync --no-dev --extra mcp
+uv run --no-sync groundcv mcp   # stdio only; your MCP assistant starts this command (from backend/)
 ```
 
 It uses the `mcp` Python SDK (MIT). Read the privacy note in the README first: whatever the

@@ -24,12 +24,12 @@ and `scripts/` command and every Python path below is relative to it. The web ap
 
 ```bash
 cd backend
-uv sync --extra optimize --extra training       # Stage 8 (DSPy) and Stage 9 (torch) tests
+uv sync --all-extras                            # or only the ones you need: optimize, training, mcp, openvino
 uv run pytest -m "not live and not needs_lo"   # fast tests, no Ollama, no LibreOffice
 uv run pytest -m needs_lo                       # needs LibreOffice
 uv run pytest -m live --live                    # needs Ollama and the models
 uv run ruff check . && uv run ruff format --check .
-scripts/gate.sh 15                              # lint + every stage's tests
+scripts/gate.sh 16                              # lint + every stage's tests
 cd ../frontend && npm ci && npm test && npm run build   # web app
 ```
 

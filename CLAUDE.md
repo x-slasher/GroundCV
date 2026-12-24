@@ -67,6 +67,7 @@ cd ../frontend && npm test && npm run build   # web app
 | `needs_lo` | LibreOffice | Gate runs them if LibreOffice is found (`core/programs.py`), otherwise reports them as skipped |
 | `needs_mac` | A real Mac | The `python-mac` CI job; skipped on Linux |
 | `needs_windows` | Windows | The `python-windows` CI job; skipped elsewhere (installer tests also run where `pwsh` is found) |
+| `needs_training`, `needs_mcp` | The `training` or `mcp` extra installed | Gate runs them if the extra is installed; the Linux CI job has both |
 | `live` | Ollama running with the configured model | Only with `--live` |
 | `needs_models` | ONNX reranker and NLI models downloaded | Gate runs them if the model files exist; CI downloads them |
 
@@ -96,15 +97,18 @@ groundcv/
       ingest/            safe_unzip, safe_xml, tracked_changes, comments, merge_runs,
                          region_map, tables
       extract.py         CV -> fact bank
-      jd.py              JD sanitising and parsing
+      jd.py, jd_lines.py JD sanitising and parsing; tracing requirements to their lines (Stage 13)
+      qualities.py, skill_kinds.*, skill_signs.*   fair matching of described skills (Stage 13)
       synonyms.yaml, synonyms.py
       retrieval/         bm25, dense (embeddings), fusion (RRF), rerank (ONNX)
       models/            ONNX model loading from ~/.groundcv/models, offline only
       match.py, score.py
       tools.py           tool registry: schemas, preconditions, run
       gaps.py            gap list, bulk answer parsing, follow-ups, conflicts, corrections
+      questions.py       reading a reply against the question that is open
       placement.py, additions.py
-      plan_edits.py, rewrite.py, verify.py
+      build.py, plan_edits.py, rewrite.py, verify.py
+      my_data.py         the "My data" screen (Stage 12)
       writer/            apply_edits, textbox, validate
       render.py          LibreOffice, page count, page images, visual diff
       fonts.py
@@ -114,7 +118,7 @@ groundcv/
       letters.py         cover letter and email
       store/             profile.py (SQLite), history.py (saved chats), session.py, cleanup.py
       cli.py
-    conversation/        states, router, context, reply, rules, agent (Stage 10)
+    conversation/        engine, states, router, context, reply, wording, rules, agent (Stage 10)
     api/                 FastAPI app (serves ../frontend/dist)
     mcp_server/          MCP stdio server (Stage 10, optional extra)
     evals/               metrics, runners, baseline.json, baseline_nontech.json, accept.py
@@ -126,10 +130,12 @@ groundcv/
       fixtures/          build_fixtures.py and generated files
       eval/              synthetic JDs and labels (nontech/ for the non-tech set)
       eval/grounding/    synthetic grounding pairs
+      eval/conversations/  whole made-up chats: dev.yaml, and held.yaml (never tune on it)
       eval/replay/       recorded LLM outputs on synthetic data for CI
       stage0/ ... stage16/
   frontend/            React + Vite + TypeScript web app (built into frontend/dist)
-  docs/                PLAN.md, DECISIONS.md, FUTURE.md, PROGRESS.md, SETUP.md, stages/
+  docs/                public: ARCHITECTURE, SETUP, PERFORMANCE, PROMPT-OPTIMIZATION, FINETUNE;
+                       on the owner's PC only (gitignored): PLAN, DECISIONS, PROGRESS, FUTURE, TASKS, stages/
   private/             real files, gitignored, never read into context
   install.sh, uninstall.sh      Linux and Mac
   install.ps1, uninstall.ps1    Windows
