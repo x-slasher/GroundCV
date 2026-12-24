@@ -2,26 +2,26 @@
  "host": "http://127.0.0.1:11434",
  "model": "gemma4:e4b",
  "runs": 3,
- "probe_single_s": 1.1238929069950245,
- "probe_pair_s": 2.349821771000279,
+ "probe_single_s": 1.2095999449993542,
+ "probe_pair_s": 2.4021611669995764,
  "server_parallel": false,
  "seconds": {
   "1": [
-   38.88,
-   38.85,
-   38.73
+   40.22,
+   41.07,
+   49.1
   ],
   "2": [
-   38.54,
-   38.85,
-   38.59
+   41.3,
+   46.6,
+   42.89
   ]
  },
  "median": {
-  "1": 38.85,
-  "2": 38.59
+  "1": 41.07,
+  "2": 42.89
  },
- "gain": 0.006692406692406672,
+ "gain": -0.044314584855125405,
  "decision": 1,
- "reason": "median 38.85 s with 1, 38.59 s with 2: +1% (rule: at least 15% faster to keep 2); probe: one request 1.1 s, two together 2.3 s"
+ "reason": "median 41.07 s with 1, 42.89 s with 2: -4% (rule: at least 15% faster to keep 2); probe: one request 1.2 s, two together 2.4 s"
 }

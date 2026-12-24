@@ -1,7 +1,7 @@
 {
  "device": "CPU",
  "model_dir": "OpenVINO__gemma-4-E4B-it-int4-ov",
- "load_seconds": 5.7,
+ "load_seconds": 5.6,
  "ollama": {
   "label_agreement": 0.9428571428571428,
   "label_agreement/cv_data_tables": 0.9387755102040817,
@@ -12,8 +12,8 @@
   "recall_at_5": 0.9912280701754386,
   "schema_errors": 0.0,
   "judge_calls": 72.0,
-  "median_seconds_per_jd": 33.582654260997515,
-  "median_prompt_eval_seconds": 2.562101,
+  "median_seconds_per_jd": 36.028934384000195,
+  "median_prompt_eval_seconds": 2.570015,
   "answer_mapping": 1.0
  },
  "openvino": {
@@ -25,12 +25,12 @@
   "label_agreement/cv_word_template_sdt": 0.0,
   "schema_errors": 0.0,
   "judge_calls": 50.0,
-  "median_seconds_per_jd": 16.210110890002397,
-  "median_prompt_eval_seconds": 3.941564208984375,
+  "median_seconds_per_jd": 16.19041695550004,
+  "median_prompt_eval_seconds": 3.880420166015625,
   "answer_mapping": 1.0
  },
  "openvino_error": "",
- "prompt_tps": 170.9,
+ "prompt_tps": 173.3,
  "eval_tps": 6.3,
  "adopt": false,
  "reasons": [
