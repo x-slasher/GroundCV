@@ -4,7 +4,7 @@ version = "0.0.1"
 description = "Local chat assistant that tailors a DOCX CV to a job description, grounded in your own facts."
 # No readme field: the README is at the repository root and hatchling only reads files inside backend/.
 license = "MIT"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.15"  # uv.lock has no onnxruntime build for 3.15
 dependencies = [
     "fastapi",
     "uvicorn",
@@ -72,7 +72,7 @@ asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 markers = [
     "live: needs Ollama running with the configured models",
-    "needs_lo: needs LibreOffice and pdftoppm",
+    "needs_lo: needs LibreOffice",
     "needs_models: needs the ONNX reranker and NLI models downloaded",
     "needs_training: needs the Stage 9 training extra (uv sync --extra training)",
     "needs_mcp: needs the Stage 10 MCP extra (uv sync --extra mcp)",
