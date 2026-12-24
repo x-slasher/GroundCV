@@ -59,6 +59,15 @@ model_size() {
   esac
 }
 
+real_folder() {
+  # The folder behind any links. The part of the path that does not exist yet stays as it is.
+  local path="${1%/}" rest=""
+  while [[ -n "$path" && ! -d "$path" ]]; do
+    rest="/${path##*/}$rest"
+    path="${path%/*}"
+  done
+  printf '%s%s' "$(cd "${path:-/}" && pwd -P)" "$rest"
+}
 lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
 check_mac_folder() {
   # macOS keeps programs started in the background out of these folders. Names are compared
@@ -97,8 +106,9 @@ check_mac() {
     echo "Run this as your normal user, without sudo." >&2
     exit 1
   fi
-  check_mac_folder "$(cd "$ROOT" && pwd -P)" "The project folder"
-  check_mac_folder "$HOME_DIR" "The GroundCV data folder"
+  [[ "$HOME_DIR" == /* ]] || HOME_DIR="$PWD/$HOME_DIR"  # launchd needs a full path
+  check_mac_folder "$(real_folder "$ROOT")" "The project folder"
+  check_mac_folder "$(real_folder "$HOME_DIR")" "The GroundCV data folder"
   memory="$(sysctl -n hw.memsize 2>/dev/null || true)"
   memory=$(( ${memory:-0} / 1024 / 1024 / 1024 ))
   if (( memory > 0 )); then
@@ -148,10 +158,17 @@ if [[ "$SYSTEM" == "Darwin" ]]; then
     exit 1
   fi
   echo "  Found: $(brew --version 2>/dev/null | head -1)"
+  export HOMEBREW_NO_ASK=1  # this script asks before each package, so brew need not ask again
 fi
 
 step "Ollama"
 if [[ "$SYSTEM" == "Darwin" ]]; then
+  # The app adds the ollama command to the PATH only if the user allows it.
+  for app in /Applications/Ollama.app "$HOME/Applications/Ollama.app"; do
+    if ! command -v ollama >/dev/null 2>&1 && [[ -x "$app/Contents/Resources/ollama" ]]; then
+      export PATH="$PATH:$app/Contents/Resources"
+    fi
+  done
   if ! command -v ollama >/dev/null 2>&1; then
     echo "  Ollama is not installed. Get it from its official page and open it once:"
     echo "    https://ollama.com/download"
@@ -160,6 +177,7 @@ if [[ "$SYSTEM" == "Darwin" ]]; then
   fi
   if ! ollama list >/dev/null 2>&1; then
     echo "  Ollama is not running. Open the Ollama app, then run this installer again."
+    echo "  (If Ollama came from Homebrew: brew services start ollama)"
     exit 1
   fi
 fi
@@ -197,7 +215,24 @@ apt_packages() {
     echo "  All present."
   fi
 }
+node_major_version() { node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0; }
 mac_packages() {
+  # Node.js first: without it the install stops here, before anything large is downloaded.
+  if command -v node >/dev/null 2>&1; then
+    if (( $(node_major_version) >= MIN_NODE )); then
+      echo "  Node.js: installed."
+    else
+      echo "  Your Node.js is too old or does not start. Version $MIN_NODE or newer is needed."
+      echo "  Update it (from Homebrew: brew upgrade node) and run this again."
+      [[ $DRY -eq 1 ]] || exit 1
+    fi
+  elif ask "Install Node.js with Homebrew? It builds the web app."; then
+    run brew install node
+    [[ $DRY -eq 1 ]] && NODE_PLANNED=1
+  else
+    echo "  GroundCV cannot be installed without Node.js."
+    [[ $DRY -eq 1 ]] || exit 1
+  fi
   if command -v soffice >/dev/null 2>&1 || [[ -d /Applications/LibreOffice.app ]] \
     || [[ -d "$HOME/Applications/LibreOffice.app" ]]; then
     echo "  LibreOffice: installed."
@@ -205,12 +240,6 @@ mac_packages() {
     run brew install --cask libreoffice
   else
     echo "  Skipped LibreOffice. Without it GroundCV cannot make PDFs or check the layout."
-  fi
-  if command -v node >/dev/null 2>&1; then
-    echo "  Node.js: installed."
-  elif ask "Install Node.js with Homebrew? It builds the web app."; then
-    run brew install node
-    [[ $DRY -eq 1 ]] && NODE_PLANNED=1
   fi
   return 0
 }
@@ -256,6 +285,9 @@ done
 
 step "Python dependencies"
 sync_args=(--project "$BACKEND" --no-dev)
+if [[ "$SYSTEM" == "Darwin" ]]; then
+  echo "  uv downloads its own copy of Python if this Mac has none from 3.12 to 3.14."
+fi
 echo "  Optional: the MCP server lets an MCP assistant use GroundCV (groundcv mcp)."
 echo "  Results it returns go to that assistant, which may run in the cloud."
 if [[ $YES -eq 0 ]] && ask "Install the optional MCP server?"; then
@@ -344,7 +376,7 @@ mac_service() {
     run launchctl bootout "$domain/$AGENT" || true
     # The old one may need a moment to stop; loading the new one before that fails.
     waited=0
-    while [[ $DRY -eq 0 && $waited -lt 20 ]] \
+    while [[ $DRY -eq 0 && $waited -lt 30 ]] \
       && launchctl print "$domain/$AGENT" >/dev/null 2>&1; do
       sleep 1
       waited=$((waited + 1))
@@ -358,7 +390,10 @@ mac_service() {
   fi
   if launchctl print "$domain" >/dev/null 2>&1; then
     run launchctl enable "$domain/$AGENT"
-    run launchctl bootstrap "$domain" "$plist"
+    if ! run launchctl bootstrap "$domain" "$plist"; then
+      echo "  macOS did not start GroundCV. Restart the Mac, or start it with: $LAUNCHER" >&2
+      exit 1
+    fi
     echo "  GroundCV starts with your session."
   else
     echo "  No desktop session here; start GroundCV with: $LAUNCHER"
@@ -399,8 +434,16 @@ if [[ "$SYSTEM" == "Darwin" ]]; then mac_service; else linux_service; fi
 step "Done"
 echo "  Open http://127.0.0.1:8080 in your browser."
 OPEN="xdg-open"
-[[ "$SYSTEM" == "Darwin" ]] && OPEN="open"
-if [[ $DRY -eq 0 ]] && command -v "$OPEN" >/dev/null 2>&1; then
+if [[ $DRY -eq 0 && "$SYSTEM" == "Darwin" ]]; then
+  # The first start can take longer than two seconds: wait until the page answers.
+  (
+    for ((i = 0; i < 30; i++)); do
+      curl -s -o /dev/null http://127.0.0.1:8080 && break
+      sleep 1
+    done
+    open "http://127.0.0.1:8080" >/dev/null 2>&1
+  ) &
+elif [[ $DRY -eq 0 ]] && command -v "$OPEN" >/dev/null 2>&1; then
   (sleep 2 && "$OPEN" "http://127.0.0.1:8080" >/dev/null 2>&1) &
 fi
 exit 0

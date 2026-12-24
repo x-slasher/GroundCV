@@ -31,6 +31,13 @@ echo "== Service and launcher"
 if [[ "$(uname -s)" == "Darwin" ]]; then
   if launchctl print "gui/$(id -u)/$AGENT" >/dev/null 2>&1; then
     run launchctl bootout "gui/$(id -u)/$AGENT" || true
+    # Wait until the app has stopped, so that it writes nothing after its files are removed.
+    waited=0
+    while [[ $DRY -eq 0 && $waited -lt 30 ]] \
+      && launchctl print "gui/$(id -u)/$AGENT" >/dev/null 2>&1; do
+      sleep 1
+      waited=$((waited + 1))
+    done
   fi
   [[ -f "$AGENT_FILE" ]] && run rm -f "$AGENT_FILE"
   [[ -f "$HOME_DIR/server.log" ]] && run rm -f "$HOME_DIR/server.log"
@@ -54,10 +61,14 @@ if [[ -d "$HOME_DIR" ]]; then
   if [[ "$reply" =~ ^[Yy]([Ee][Ss])?$ ]]; then
     run rm -rf "$HOME_DIR"
   else
-    echo "  Kept. Delete it later with: rm -rf $HOME_DIR"
+    echo "  Kept. Delete it later with: rm -rf \"$HOME_DIR\""
   fi
 fi
 
 echo "== Ollama"
 echo "  Ollama and its models were left in place. To remove the models:"
 echo "    ollama rm gemma4:e4b qwen3-embedding:0.6b"
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  echo "== Homebrew"
+  echo "  LibreOffice, Node.js and uv (with the Python it downloaded) were left in place too."
+fi

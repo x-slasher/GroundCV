@@ -93,8 +93,9 @@ cd groundcv
 home folder is fine). macOS stops background programs from reading those four.
 
 The installer checks your system and installs LibreOffice and the other packages, with apt on
-Linux and with Homebrew on a Mac. It asks before each model download and shows its size. Then it
-builds the web app and starts GroundCV at <http://127.0.0.1:8080>, now and each time you log in.
+Linux and with Homebrew on a Mac (after asking). It asks before each model download and shows its
+size. Then it builds the web app and starts GroundCV at <http://127.0.0.1:8080>, now and each time
+you log in.
 Run `./install.sh --dry-run` first to see every step. Details are in
 [docs/SETUP.md](docs/SETUP.md).
 
@@ -173,7 +174,10 @@ opened only by your user account, and the app refuses requests that come from an
 To see or delete your data, open **My data** at the top of the page: it lists your answers and
 everything read from your CV, with a Forget button for each answer and a Delete everything
 button. You can also say "what do you know about me?", "forget Kafka" or "delete my profile" in
-the chat, or remove the folder with `rm -rf ~/.groundcv`. `./uninstall.sh` removes the app and asks before deleting your profile.
+the chat, or remove the folder with `rm -rf ~/.groundcv`. That folder also holds two small models
+GroundCV uses, and on a Mac it must exist for GroundCV to start. So to keep using the app, run
+`./install.sh` again afterwards. `./uninstall.sh` removes the app and asks before deleting your
+profile.
 
 ## Limitations (v1)
 
@@ -196,7 +200,7 @@ Vite and TypeScript).
 ```bash
 git clone https://github.com/x-slasher/groundcv.git
 cd groundcv/backend
-uv sync --all-extras                       # Python 3.12+ and every dependency
+uv sync --all-extras                       # Python 3.12 to 3.14 and every dependency
 ollama pull gemma4:e4b                     # chat model
 ollama pull qwen3-embedding:0.6b           # embedding model
 uv run python scripts/download_models.py   # reranker and NLI models (asks first)
