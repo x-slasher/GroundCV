@@ -72,37 +72,55 @@ GroundCV stays honest even with a small model. The full design, with diagrams, i
 
 ### Requirements
 
-- Ubuntu or Debian, or (experimental) a Mac with an Apple chip (M1 or newer) and macOS 14 or
-  newer. Mac support has not been checked on a real Mac yet; Intel Macs are not supported
-- About 12 GB of free disk space (models included)
-- [Ollama](https://ollama.com) installed. Linux: `curl -fsSL https://ollama.com/install.sh | sh`.
-  Mac: the app from <https://ollama.com/download>
-- On a Mac also [Homebrew](https://brew.sh), and 16 GB of memory is recommended
+| | Linux | Mac (experimental) |
+|---|---|---|
+| System | Ubuntu or Debian | macOS 14 or newer on an Apple chip (M1 or newer). Intel Macs are not supported |
+| Free disk space | 12 GB, models included | 12 GB, models included |
+| Memory | 16 GB (what it was built and tested on) | 16 GB recommended; with less it may be slow or the model may not start |
+| Install first | [Ollama](https://ollama.com) | [Homebrew](https://brew.sh) and the [Ollama app](https://ollama.com/download) |
 
-No GPU is needed. GroundCV was built and tested on a 6-core laptop CPU.
+No GPU is needed. GroundCV was built and tested on a 6-core laptop CPU. Mac support has not been
+checked on a real Mac yet.
 
-### Install
+### Install on Linux
 
 ```bash
+curl -fsSL https://ollama.com/install.sh | sh    # only if you don't have Ollama yet
 git clone https://github.com/x-slasher/groundcv.git
 cd groundcv
 ./install.sh
 ```
 
-**On a Mac**, clone it to a folder outside Desktop, Documents, Downloads and iCloud Drive (your
-home folder is fine). macOS stops background programs from reading those four.
+### Install on a Mac
 
-The installer checks your system and installs LibreOffice and the other packages, with apt on
-Linux and with Homebrew on a Mac (after asking). It asks before each model download and shows its
-size. Then it builds the web app and starts GroundCV at <http://127.0.0.1:8080>, now and each time
-you log in.
-Run `./install.sh --dry-run` first to see every step. Details are in
-[docs/SETUP.md](docs/SETUP.md).
+1. Install [Homebrew](https://brew.sh).
+2. Install the [Ollama app](https://ollama.com/download), open it once and leave it running.
+3. Open Terminal and run:
+
+   ```bash
+   cd ~
+   git clone https://github.com/x-slasher/groundcv.git
+   cd groundcv
+   ./install.sh
+   ```
+
+Keep the folder out of Desktop, Documents, Downloads and iCloud Drive: macOS stops background
+programs from reading them, so the installer refuses to continue there. If something goes wrong,
+see [Mac problems and fixes](docs/SETUP.md#mac-problems-and-fixes).
 
 Do you have a Mac? Reports on how the install went are very welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md#testing-on-a-mac).
 
-To update, run `git pull` and then `./install.sh` again.
+### What the installer does
+
+It checks your system and installs LibreOffice and the other packages, with apt on Linux and with
+Homebrew on a Mac (after asking). It asks before each model download and shows its size; the
+models are about 8 GB in total. Then it builds the web app and starts GroundCV at
+<http://127.0.0.1:8080>, now and each time you log in. Run `./install.sh --dry-run` first to see
+every step without changing anything. Details are in [docs/SETUP.md](docs/SETUP.md).
+
+To update, run `git pull` and then `./install.sh` again. On Linux, then also run
+`systemctl --user restart groundcv` if GroundCV was already running.
 
 ## Using GroundCV
 
