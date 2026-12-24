@@ -31,7 +31,7 @@ from conversation.router import Intent, route
 from conversation.states import State
 from core.budget import ContextTooLarge
 from core.llm import LLMError
-from core.store.session import SessionState, lock_session, unlock_session
+from core.store.session import SessionState, StillOpen, lock_session, unlock_session
 from core.tools import (
     PreconditionFailed,
     ToolContext,
@@ -344,6 +344,8 @@ class Engine:
             emit(Event(type="quick_replies", options=["Try again"]))
         except PreconditionFailed as exc:
             self._reply(emit, state, exc.reason, "short")
+        except StillOpen as exc:
+            self._reply(emit, state, str(exc), "short")
         except ContextTooLarge:
             self._reply(emit, state, TOO_LONG_REPLY)
         except Exception as exc:  # R45: the turn never fails

@@ -37,7 +37,7 @@ from typing import Any
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
@@ -53,7 +53,7 @@ from core.my_data import MyData, my_data
 from core.store.cleanup import cleanup_loop
 from core.store.history import SAVE_SETTING, ChatHistory, Rating, SavedChat
 from core.store.profile import Profile
-from core.store.session import FileSessionStore
+from core.store.session import FileSessionStore, StillOpen
 from core.tools import ToolContext
 
 log = logging.getLogger(__name__)
@@ -288,6 +288,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def download(file_id: str, session: str, request: Request) -> FileResponse:
         path = st(request).lookup(active(session), file_id)
         return FileResponse(path, filename=path.name)
+
+    @app.exception_handler(StillOpen)
+    async def still_open(_: Request, exc: StillOpen) -> JSONResponse:
+        return JSONResponse({"detail": str(exc)}, status_code=409)
 
     async def change_data(request: Request, tool: str, payload: dict[str, Any]) -> Any:
         result = await st(request).engine.run_tool(ACTIVE_SESSION, tool, payload)

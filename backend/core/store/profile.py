@@ -23,6 +23,7 @@ from core import files
 from core.config import Settings, get_settings
 from core.schemas import Answer, Fact, FactBank, Region, TableInfo
 from core.store.private import private_dir, private_file
+from core.store.session import StillOpen
 
 log = logging.getLogger(__name__)
 
@@ -276,5 +277,5 @@ class Profile:
                 self.conn.execute(f"DELETE FROM {table}")  # noqa: S608 - fixed table names
         self.conn.execute("VACUUM")
         if self.files.exists() and not files.delete(self.files):
-            raise OSError("the stored CV could not be deleted")
+            raise StillOpen
         log.info("profile deleted")

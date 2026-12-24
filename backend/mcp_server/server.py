@@ -28,7 +28,7 @@ from pydantic import BaseModel, ValidationError
 from core import programs
 from core.budget import ContextTooLarge
 from core.llm import LLMError
-from core.store.session import lock_session, unlock_session
+from core.store.session import StillOpen, lock_session, unlock_session
 from core.tools import REGISTRY, PreconditionFailed, ToolContext, call_tool
 
 log = logging.getLogger(__name__)
@@ -246,6 +246,8 @@ async def run_tool(ctx: ToolContext, name: str, arguments: dict[str, Any]) -> ty
     except (PreconditionFailed, FileRefused) as exc:
         log.info("mcp tool refused name=%s", name)
         return _error(exc.reason)
+    except StillOpen as exc:
+        return _error(str(exc))
     except ContextTooLarge:
         log.info("mcp tool input too long name=%s", name)
         return _error("That text is too long for me to read in one go. Could you send it in parts?")

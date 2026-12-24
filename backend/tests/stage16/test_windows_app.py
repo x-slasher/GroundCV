@@ -17,6 +17,8 @@ import pytest
 
 from core import files, fonts, programs, render
 from core.store import private
+from tests.stage6.test_api import _client
+from tests.stage14.test_history import SEND
 from tests.stage15.test_mac_fonts import _missing, _pkg, _sfnt
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -326,3 +328,30 @@ def test_s16_t16_scripts_are_sent_as_scripts(tmp_path, monkeypatch) -> None:
         app.create_app(Settings(home=tmp_path / "home")), base_url="http://127.0.0.1:8080"
     ) as client:
         assert client.get("/a.js").headers["content-type"].startswith("text/javascript")
+
+
+@pytest.mark.parametrize("where", ["one chat", "page", "conversation"])
+def test_s16_t06_a_file_left_behind_is_not_called_deleted(tmp_path, monkeypatch, where) -> None:
+    """S16-T06: when another program holds a saved file open, the user is told, and what could
+    not be deleted stays listed for another try."""
+    client, state = _client(tmp_path)
+    history = state.history
+    made = tmp_path / "cv.docx"
+    made.write_bytes(b"x")
+    chat = history.start("a chat")
+    history.add_file(chat, "file", made)
+    with monkeypatch.context() as patch:
+        patch.setattr(files, "delete", lambda path: False)
+        if where == "conversation":
+            client.post(SEND, json={"text": "delete my profile"})
+            said = client.post(SEND, json={"text": "Yes, delete"}).text
+            assert "open in another program" in said and "is deleted" not in said
+        else:
+            url = f"/api/chats/{chat}/delete" if where == "one chat" else "/api/my-data/delete"
+            got = client.post(url, json={"confirm": True})
+            assert got.status_code == 409 and "open in another program" in got.json()["detail"]
+        assert history.exists(chat)
+    url = f"/api/chats/{chat}/delete"
+    assert client.post(url, json={"confirm": True}).status_code == 200
+    assert not history.exists(chat) and not list(history.files.rglob("*.docx"))
+    client.__exit__(None, None, None)

@@ -193,7 +193,7 @@ foreach ($model in @($ChatModel, $EmbedModel)) {
 
 Step 'Python dependencies'
 # Windows cannot replace files of a program that is running.
-$running = Get-GroundCV
+$running = @(Get-GroundCV)  # PowerShell 5.1 gives no count for a single result
 if ($running.Count) {
     Write-Output '  Stopping the GroundCV that is running.'
     if (-not $DryRun) { $running | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; Start-Sleep 2 }

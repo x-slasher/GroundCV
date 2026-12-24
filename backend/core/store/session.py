@@ -150,6 +150,16 @@ STATE_FILE = "state.json"
 BUSY_FILE = ".busy"
 
 
+class StillOpen(OSError):
+    """Stored data could not be deleted, because another program holds a file open."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "Not everything could be deleted: one of the files is open in another program. "
+            "Close it and try again."
+        )
+
+
 def lock_session(folder: Path) -> IO[bytes] | None:
     """Take the session's busy lock, shared by the web app, the terminal chat and the MCP server
     (R41). None while a step runs in another process."""
