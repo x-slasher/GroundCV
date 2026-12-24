@@ -26,6 +26,7 @@ import mcp_types as types
 from mcp.server import Server
 from pydantic import BaseModel, ValidationError
 
+from core import programs
 from core.budget import ContextTooLarge
 from core.llm import LLMError
 from core.tools import REGISTRY, PreconditionFailed, ToolContext, call_tool
@@ -95,6 +96,24 @@ def tool_list() -> list[types.Tool]:
 # Files (hard rule 4)
 
 
+# On a Mac these two folders are links made by the system, so every real file in them has one in
+# its path. No other link is accepted.
+MAC_SYSTEM_LINKS = {
+    Path("/tmp"): Path("/private/tmp"),
+    Path("/var"): Path("/private/var"),
+}
+
+
+def _without_system_link(path: Path) -> Path:
+    """`path` with a leading Mac system link replaced by the folder macOS points it to. Every
+    check then runs on the result, where any link still in the path was made by a user."""
+    if programs.is_mac():
+        for link, target in MAC_SYSTEM_LINKS.items():
+            if path.is_relative_to(link):
+                return target / path.relative_to(link)
+    return path
+
+
 class FileRefused(Exception):
     def __init__(self, reason: str) -> None:
         self.reason = reason
@@ -104,8 +123,9 @@ class FileRefused(Exception):
 def copy_cv(path: str, ctx: ToolContext) -> str:
     """Copy an uploaded CV into the session folder and return the copy's path. Only an
     existing regular .docx file under `max_upload_mb` with no symlink in its path is
-    accepted; the original is only ever opened for reading."""
-    given = Path(os.path.abspath(os.path.expanduser(path)))
+    accepted (the Mac's own /tmp and /var links aside); the original is only ever opened for
+    reading."""
+    given = _without_system_link(Path(os.path.abspath(os.path.expanduser(path))))
     if given.suffix.lower() != ".docx":
         raise FileRefused("Please give the path of a .docx file.")
     try:

@@ -19,6 +19,8 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 HOME_DIR="${GROUNDCV_HOME:-$HOME/.groundcv}"
 SERVICE="$HOME/.config/systemd/user/groundcv.service"
 LAUNCHER="$HOME/.local/bin/groundcv-app"
+AGENT="com.groundcv.app"
+AGENT_FILE="$HOME/Library/LaunchAgents/$AGENT.plist"
 
 run() {
   printf '  $ %s\n' "$*"
@@ -26,7 +28,13 @@ run() {
 }
 
 echo "== Service and launcher"
-if [[ -f "$SERVICE" ]]; then
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  if launchctl print "gui/$(id -u)/$AGENT" >/dev/null 2>&1; then
+    run launchctl bootout "gui/$(id -u)/$AGENT" || true
+  fi
+  [[ -f "$AGENT_FILE" ]] && run rm -f "$AGENT_FILE"
+  [[ -f "$HOME_DIR/server.log" ]] && run rm -f "$HOME_DIR/server.log"
+elif [[ -f "$SERVICE" ]]; then
   if command -v systemctl >/dev/null 2>&1; then
     run systemctl --user disable --now groundcv.service || true
   fi

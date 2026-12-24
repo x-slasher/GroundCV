@@ -1,16 +1,22 @@
 """Fonts used by a DOCX and whether a metric-compatible font is installed (PLAN 6.7).
 
 LibreOffice renders Calibri with Carlito, Cambria with Caladea, and Arial, Times New Roman and
-Courier New with the Liberation fonts. `fc-match` tells which installed font would be used.
+Courier New with the Liberation fonts. On Linux `fc-match` tells which installed font would be
+used. On a Mac LibreOffice does not use fontconfig, so the installed fonts are read instead.
 """
 
 from __future__ import annotations
 
+import functools
 import logging
-import shutil
+import os
 import subprocess
 from collections.abc import Callable
+from pathlib import Path
 
+from PIL import ImageFont
+
+from core import programs
 from core.docx_package import DocxPackage
 from core.ingest.ooxml import qn
 
@@ -24,6 +30,9 @@ SUBSTITUTES = {
     "times new roman": "liberation serif",
     "courier new": "liberation mono",
 }
+MAC_FONT_DIRS = (Path("/System/Library/Fonts"), Path("/Library/Fonts"), Path("~/Library/Fonts"))
+_FONT_FILES = (".ttf", ".otf", ".ttc", ".otc", ".dfont")
+_MAX_FACES = 256  # in one collection file; more means the file is broken
 _FONT_ATTRS = ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia")
 
 
@@ -73,15 +82,69 @@ def used_fonts(pkg: DocxPackage) -> set[str]:
 
 def fc_match(font: str) -> str:
     """The family fontconfig would use for `font` (empty if fc-match is missing)."""
-    if shutil.which("fc-match") is None:
+    tool = programs.find("fc-match")
+    if tool is None:
         return ""
     result = subprocess.run(  # noqa: ASYNC221 - short local call
-        ["fc-match", "-f", "%{family}", font], capture_output=True, text=True, timeout=10
+        [tool, "-f", "%{family}", font], capture_output=True, text=True, timeout=10
     )
     return result.stdout.split(",")[0].strip()
 
 
-def missing_fonts(pkg: DocxPackage, matcher: Callable[[str], str] = fc_match) -> list[str]:
+def _face_count(path: Path) -> int:
+    with path.open("rb") as handle:
+        header = handle.read(12)
+    return int.from_bytes(header[8:12], "big") if header[:4] == b"ttcf" else 1
+
+
+def _families_in(path: Path) -> set[str]:
+    """The family names in one font file, lower case; empty when it cannot be read."""
+    names: set[str] = set()
+    try:
+        faces = min(_face_count(path), _MAX_FACES)
+        for index in range(faces):
+            # The class, not ImageFont.truetype: that one searches the system folders for a
+            # font of the same name when a file is broken.
+            font = ImageFont.FreeTypeFont(
+                str(path), size=10, index=index, layout_engine=ImageFont.Layout.BASIC
+            )
+            names.add((font.getname()[0] or "").lower())
+    except (OSError, ValueError):
+        log.debug("skipped a font file that cannot be read")
+    return names - {""}
+
+
+@functools.lru_cache(maxsize=1)
+def _families(folders: tuple[Path, ...]) -> frozenset[str]:
+    """Family names of all fonts under `folders`. Read once: it opens every font file."""
+    names: set[str] = set()
+    for folder in folders:
+        for root, _, files in os.walk(folder):
+            for file in files:
+                if file.lower().endswith(_FONT_FILES):
+                    names |= _families_in(Path(root, file))
+    log.info("read installed fonts families=%d", len(names))
+    return frozenset(names)
+
+
+def mac_match(font: str) -> str:
+    """The font LibreOffice on this Mac would use for `font`: itself or its metric-compatible
+    substitute; empty if neither is installed."""
+    folders = [folder.expanduser() for folder in MAC_FONT_DIRS]
+    folders += [app / "Contents/Resources/fonts" for app in programs.mac_libreoffice_apps()]
+    families = _families(tuple(folders))
+    for name in (font, SUBSTITUTES.get(font.lower(), "")):
+        if name.lower() in families:
+            return name
+    return ""
+
+
+def installed_match(font: str) -> str:
+    """The installed font that would be used for `font` on this system."""
+    return mac_match(font) if programs.is_mac() else fc_match(font)
+
+
+def missing_fonts(pkg: DocxPackage, matcher: Callable[[str], str] = installed_match) -> list[str]:
     """Fonts with no installed match or metric-compatible substitute."""
     missing = []
     for font in sorted(used_fonts(pkg)):

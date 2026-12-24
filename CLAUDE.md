@@ -13,7 +13,7 @@ The full specification is in `docs/PLAN.md`. Decisions are in `docs/DECISIONS.md
 5. **Local only.** At run time the only network calls allowed are to Ollama on localhost. Model downloads happen only at install time, after asking. The API binds to 127.0.0.1. No telemetry.
 6. **Privacy.** The profile (base CV copy, fact bank, answers, settings) and the saved chats (messages and delivered files, DECISIONS 49) persist until the user deletes them; the user can turn saving off. The one other exception is the Stage 9 developer flag, off by default, writing only to `private/training/`. The working data of a job is deleted after 24 hours of inactivity or when a new JD arrives. Logs never contain CV or JD text; log IDs, counts and timings only.
 7. **No real personal data in the repo.** Test CVs and JDs must be synthetic. Real files go in `private/`, which is gitignored and must not be read into context. Scripts and tests that open files in `private/` print only metrics and pass/fail results, never file content. Claude Code never runs commands on files in `private/`; the owner runs those human checks.
-8. **MIT-compatible dependencies only.** LGPL is allowed only as an unmodified library dependency listed in the README. No AGPL or GPL Python libraries (for example PyMuPDF, pdf2docx). LibreOffice and Poppler are fine because they run as separate programs.
+8. **MIT-compatible dependencies only.** LGPL is allowed only as an unmodified library dependency listed in the README. No AGPL or GPL Python libraries (for example PyMuPDF, pdf2docx). LibreOffice is fine because it runs as a separate program.
 9. **Code decides, the LLM writes.** Code controls state, scoring, which edits happen and verification. The LLM extracts, classifies, parses answers and writes wording. Do not move decisions into prompts.
 10. **Never create new sections** in the CV, including a summary. Edit only sections that already exist.
 11. **Stay inside the context window.** Every LLM call must fit `num_ctx` (4096 by default). Use `core/budget.py` to chunk long inputs instead of truncating silently.
@@ -64,7 +64,8 @@ cd ../frontend && npm test && npm run build   # web app
 | Marker | Needs | When it runs |
 |---|---|---|
 | (none) | Nothing | Always. Uses `FakeLLM` for any LLM call |
-| `needs_lo` | LibreOffice + pdftoppm | Gate runs them if `soffice` is on PATH, otherwise reports them as skipped |
+| `needs_lo` | LibreOffice | Gate runs them if LibreOffice is found (`core/programs.py`), otherwise reports them as skipped |
+| `needs_mac` | A real Mac | The `python-mac` CI job; skipped on Linux |
 | `live` | Ollama running with the configured model | Only with `--live` |
 | `needs_models` | ONNX reranker and NLI models downloaded | Gate runs them if the model files exist; CI downloads them |
 
@@ -106,6 +107,7 @@ groundcv/
       writer/            apply_edits, textbox, validate
       render.py          LibreOffice, page count, page images, visual diff
       fonts.py
+      programs.py        finds LibreOffice and fontconfig on Linux and Mac (Stage 15)
       letters.py         cover letter and email
       store/             profile.py (SQLite), history.py (saved chats), session.py, cleanup.py
       cli.py
@@ -122,7 +124,7 @@ groundcv/
       eval/              synthetic JDs and labels (nontech/ for the non-tech set)
       eval/grounding/    synthetic grounding pairs
       eval/replay/       recorded LLM outputs on synthetic data for CI
-      stage0/ ... stage14/
+      stage0/ ... stage15/
   frontend/            React + Vite + TypeScript web app (built into frontend/dist)
   docs/                PLAN.md, DECISIONS.md, FUTURE.md, PROGRESS.md, SETUP.md, stages/
   private/             real files, gitignored, never read into context

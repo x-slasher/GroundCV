@@ -133,7 +133,7 @@ def test_s6_t06_health_reports(tmp_path, monkeypatch) -> None:
     got = client.get("/api/health").json()
     assert got["ollama"] is False and not got["ok"] and "ollama serve" in got["problems"][0]
     monkeypatch.setattr(api_app, "ollama_status", lambda s: (True, {state.settings.embed_model}))
-    monkeypatch.setattr(api_app.shutil, "which", lambda name: None)
+    monkeypatch.setattr(api_app.programs, "libreoffice", lambda: None)
     got = client.get("/api/health").json()
     assert got["missing_models"] == [state.settings.model]
     assert any(f"ollama pull {state.settings.model}" in p for p in got["problems"])

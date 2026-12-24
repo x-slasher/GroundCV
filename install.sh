@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GroundCV installer for Ubuntu and Debian (PLAN 9, DECISIONS 25 to 27).
+# GroundCV installer: Ubuntu, Debian and Macs with Apple silicon (DECISIONS 25 to 27, 50, 51).
 #
 #   ./install.sh            install, asking before every download
 #   ./install.sh --yes      answer yes to every download question
@@ -7,6 +7,7 @@
 #
 # Ollama must already be installed; if it is missing this script prints the official install
 # command and stops. Models are downloaded only after asking (shows the size first).
+# Keep this file working in bash 3.2, the version that comes with macOS.
 set -euo pipefail
 
 YES=0
@@ -15,21 +16,24 @@ for arg in "$@"; do
   case "$arg" in
     --yes) YES=1 ;;
     --dry-run) DRY=1 ;;
-    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg" >&2; exit 2 ;;
   esac
 done
 
+SYSTEM="$(uname -s)"
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 BACKEND="$ROOT/backend"    # Python project (uv)
 FRONTEND="$ROOT/frontend"  # web app (npm)
 HOME_DIR="${GROUNDCV_HOME:-$HOME/.groundcv}"
 CHAT_MODEL="${GROUNDCV_MODEL:-gemma4:e4b}"
 EMBED_MODEL="${GROUNDCV_EMBED_MODEL:-qwen3-embedding:0.6b}"
-APT_PACKAGES=(libreoffice-writer poppler-utils fonts-crosextra-carlito fonts-crosextra-caladea
+APT_PACKAGES=(libreoffice-writer fonts-crosextra-carlito fonts-crosextra-caladea
   fonts-liberation fontconfig nodejs npm curl)
 MIN_FREE_GB=12
 MIN_NODE=20
+MIN_MACOS=14
+GOOD_MEMORY_GB=16
 
 step() { printf '\n== %s\n' "$1"; }
 run() {
@@ -55,22 +59,76 @@ model_size() {
   esac
 }
 
-step "Checking the system"
-if [[ -r /etc/os-release ]]; then
-  # shellcheck disable=SC1091
-  . /etc/os-release
-fi
-if [[ "${ID:-}" != "ubuntu" && "${ID:-}" != "debian" && "${ID_LIKE:-}" != *debian* ]]; then
-  echo "GroundCV v1 supports Ubuntu and Debian only (found: ${ID:-unknown})." >&2
-  exit 1
-fi
-echo "  OS: ${PRETTY_NAME:-$ID}"
-SUDO=""
-if [[ $EUID -ne 0 ]]; then
-  if command -v sudo >/dev/null 2>&1; then SUDO="sudo"; else
-    echo "sudo is needed to install system packages." >&2; exit 1
+lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
+check_mac_folder() {
+  # macOS keeps programs started in the background out of these folders. Names are compared
+  # without upper and lower case, because the Mac's disk does not tell them apart.
+  local path home entry
+  path="$(lower "$1")/"
+  home="$(lower "$(cd "$HOME" && pwd -P)")"
+  for entry in Desktop Documents Downloads "Library/Mobile Documents"; do
+    if [[ "$path" == "$home/$(lower "$entry")/"* ]]; then
+      [[ "$entry" == Library/* ]] && entry="iCloud Drive"
+      echo "$2 is inside $entry. macOS does not let GroundCV read that folder when it" >&2
+      echo "starts with your session. Move it, for example to $HOME/groundcv, and run this again." >&2
+      exit 1
+    fi
+  done
+}
+check_mac() {
+  local chip version memory
+  chip="$(uname -m)"
+  if [[ "$chip" != "arm64" ]]; then
+    if [[ "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" == "1" ]]; then
+      echo "This terminal runs in Intel mode (Rosetta). Turn that off for the terminal app" >&2
+      echo "(Get Info in Finder), open it again and run this again." >&2
+    else
+      echo "GroundCV needs a Mac with Apple silicon, M1 or newer (found: $chip)." >&2
+    fi
+    exit 1
   fi
-fi
+  version="$(sw_vers -productVersion)"
+  if (( ${version%%.*} < MIN_MACOS )); then
+    echo "GroundCV needs macOS $MIN_MACOS or newer (found: $version)." >&2
+    exit 1
+  fi
+  echo "  OS: macOS $version ($chip)"
+  if [[ $EUID -eq 0 ]]; then
+    echo "Run this as your normal user, without sudo." >&2
+    exit 1
+  fi
+  check_mac_folder "$(cd "$ROOT" && pwd -P)" "The project folder"
+  check_mac_folder "$HOME_DIR" "The GroundCV data folder"
+  memory="$(sysctl -n hw.memsize 2>/dev/null || true)"
+  memory=$(( ${memory:-0} / 1024 / 1024 / 1024 ))
+  if (( memory > 0 )); then
+    echo "  Memory: ${memory} GB"
+    if (( memory < GOOD_MEMORY_GB )); then
+      echo "  Note: ${GOOD_MEMORY_GB} GB or more is recommended. With less, GroundCV may be slow or"
+      echo "  the language model may not start."
+    fi
+  fi
+}
+check_linux() {
+  if [[ -r /etc/os-release ]]; then
+    # shellcheck disable=SC1091
+    . /etc/os-release
+  fi
+  if [[ "${ID:-}" != "ubuntu" && "${ID:-}" != "debian" && "${ID_LIKE:-}" != *debian* ]]; then
+    echo "GroundCV supports Ubuntu, Debian and macOS only (found: ${ID:-unknown})." >&2
+    exit 1
+  fi
+  echo "  OS: ${PRETTY_NAME:-$ID}"
+  SUDO=""
+  if [[ $EUID -ne 0 ]]; then
+    if command -v sudo >/dev/null 2>&1; then SUDO="sudo"; else
+      echo "sudo is needed to install system packages." >&2; exit 1
+    fi
+  fi
+}
+
+step "Checking the system"
+if [[ "$SYSTEM" == "Darwin" ]]; then check_mac; else check_linux; fi
 free_gb=$(df -Pk "$HOME" | awk 'NR==2 {print int($4 / 1024 / 1024)}')
 echo "  Free disk space: ${free_gb} GB"
 if (( free_gb < MIN_FREE_GB )); then
@@ -78,7 +136,33 @@ if (( free_gb < MIN_FREE_GB )); then
   exit 1
 fi
 
+if [[ "$SYSTEM" == "Darwin" ]]; then
+  step "Homebrew"
+  if ! command -v brew >/dev/null 2>&1 && [[ -x /opt/homebrew/bin/brew ]]; then
+    export PATH="$PATH:/opt/homebrew/bin"
+  fi
+  if ! command -v brew >/dev/null 2>&1; then
+    echo "  Homebrew is not installed. Follow the steps on its official page:"
+    echo "    https://brew.sh"
+    echo "  Then run this installer again."
+    exit 1
+  fi
+  echo "  Found: $(brew --version 2>/dev/null | head -1)"
+fi
+
 step "Ollama"
+if [[ "$SYSTEM" == "Darwin" ]]; then
+  if ! command -v ollama >/dev/null 2>&1; then
+    echo "  Ollama is not installed. Get it from its official page and open it once:"
+    echo "    https://ollama.com/download"
+    echo "  Then run this installer again."
+    exit 1
+  fi
+  if ! ollama list >/dev/null 2>&1; then
+    echo "  Ollama is not running. Open the Ollama app, then run this installer again."
+    exit 1
+  fi
+fi
 if ! command -v ollama >/dev/null 2>&1; then
   echo "  Ollama is not installed. Install it first with the official command:"
   echo "    curl -fsSL https://ollama.com/install.sh | sh"
@@ -92,7 +176,6 @@ present() {
   # What each package provides, checked directly (the same tool may come from another package).
   case "$1" in
     libreoffice-writer) command -v soffice >/dev/null 2>&1 || command -v libreoffice >/dev/null 2>&1 ;;
-    poppler-utils) command -v pdftoppm >/dev/null 2>&1 ;;
     fonts-crosextra-carlito) fc-list 2>/dev/null | grep -i carlito >/dev/null ;;
     fonts-crosextra-caladea) fc-list 2>/dev/null | grep -i caladea >/dev/null ;;
     fonts-liberation) fc-list 2>/dev/null | grep -i liberation >/dev/null ;;
@@ -101,20 +184,49 @@ present() {
     *) command -v "$1" >/dev/null 2>&1 || dpkg -s "$1" >/dev/null 2>&1 ;;
   esac
 }
-missing_pkgs=()
-for pkg in "${APT_PACKAGES[@]}"; do
-  present "$pkg" || missing_pkgs+=("$pkg")
-done
-if (( ${#missing_pkgs[@]} )); then
-  run $SUDO apt-get update
-  run $SUDO apt-get install -y "${missing_pkgs[@]}"
-else
-  echo "  All present."
-fi
+apt_packages() {
+  local pkg missing_pkgs
+  missing_pkgs=()
+  for pkg in "${APT_PACKAGES[@]}"; do
+    present "$pkg" || missing_pkgs+=("$pkg")
+  done
+  if (( ${#missing_pkgs[@]} )); then
+    run $SUDO apt-get update
+    run $SUDO apt-get install -y "${missing_pkgs[@]}"
+  else
+    echo "  All present."
+  fi
+}
+mac_packages() {
+  if command -v soffice >/dev/null 2>&1 || [[ -d /Applications/LibreOffice.app ]] \
+    || [[ -d "$HOME/Applications/LibreOffice.app" ]]; then
+    echo "  LibreOffice: installed."
+  elif ask "Install LibreOffice with Homebrew?"; then
+    run brew install --cask libreoffice
+  else
+    echo "  Skipped LibreOffice. Without it GroundCV cannot make PDFs or check the layout."
+  fi
+  if command -v node >/dev/null 2>&1; then
+    echo "  Node.js: installed."
+  elif ask "Install Node.js with Homebrew? It builds the web app."; then
+    run brew install node
+    [[ $DRY -eq 1 ]] && NODE_PLANNED=1
+  fi
+  return 0
+}
+NODE_PLANNED=0  # a dry run that would have installed Node.js
+if [[ "$SYSTEM" == "Darwin" ]]; then mac_packages; else apt_packages; fi
 
 step "uv (Python package manager)"
 if command -v uv >/dev/null 2>&1; then
   echo "  Found: $(uv --version)"
+elif [[ "$SYSTEM" == "Darwin" ]]; then
+  if ask "Install uv with Homebrew?"; then
+    run brew install uv
+  else
+    echo "  GroundCV cannot be installed without uv."
+    exit 1
+  fi
 else
   echo "  uv is missing; installing it with the official installer."
   if [[ $DRY -eq 0 ]]; then
@@ -152,15 +264,15 @@ fi
 run uv sync "${sync_args[@]}"
 
 step "ONNX models (reranker and grounding check)"
-download_args=()
-[[ $YES -eq 1 ]] && download_args+=(--yes)
-[[ $DRY -eq 1 ]] && download_args+=(--dry-run)
-run uv run --project "$BACKEND" python "$BACKEND/scripts/download_models.py" "${download_args[@]}"
+download=(uv run --project "$BACKEND" python "$BACKEND/scripts/download_models.py")
+[[ $YES -eq 1 ]] && download+=(--yes)
+[[ $DRY -eq 1 ]] && download+=(--dry-run)
+run "${download[@]}"
 
 step "Web app"
 node_major=0
 if command -v node >/dev/null 2>&1; then node_major=$(node -p 'process.versions.node.split(".")[0]'); fi
-if (( node_major >= MIN_NODE )); then
+if (( node_major >= MIN_NODE || NODE_PLANNED == 1 )); then
   run npm --prefix "$FRONTEND" ci --no-audit --no-fund
   run npm --prefix "$FRONTEND" run build
 else
@@ -172,43 +284,123 @@ fi
 step "App folder and service"
 run mkdir -p "$HOME_DIR"
 run chmod 700 "$HOME_DIR"  # your CV and answers: readable by you only
-SERVICE_DIR="$HOME/.config/systemd/user"
-SERVICE="$SERVICE_DIR/groundcv.service"
 LAUNCHER="$HOME/.local/bin/groundcv-app"
-echo "  Service file: $SERVICE"
-echo "  Launcher: $LAUNCHER"
-if [[ $DRY -eq 0 ]]; then
-  mkdir -p "$SERVICE_DIR" "$(dirname "$LAUNCHER")"
-  cat >"$SERVICE" <<UNIT
+AGENT="com.groundcv.app"
+
+write_launcher() {
+  mkdir -p "$(dirname "$LAUNCHER")"
+  cat >"$LAUNCHER" <<LAUNCH
+#!/usr/bin/env bash
+exec "$(command -v uv)" run --no-sync --project "$BACKEND" groundcv serve
+LAUNCH
+  chmod +x "$LAUNCHER"
+}
+xml() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
+write_agent() {
+  # --no-sync: starting the app never looks for packages on the network.
+  local backend data log uv
+  uv="$(command -v uv)"
+  uv="$(xml "$uv")"
+  backend="$(xml "$BACKEND")"
+  data="$(xml "$HOME_DIR")"
+  log="$data/server.log"
+  mkdir -p "$(dirname "$1")"
+  cat >"$1" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$AGENT</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>$uv</string>
+    <string>run</string>
+    <string>--no-sync</string>
+    <string>--project</string>
+    <string>$backend</string>
+    <string>groundcv</string>
+    <string>serve</string>
+  </array>
+  <key>WorkingDirectory</key><string>$backend</string>
+  <key>EnvironmentVariables</key>
+  <dict><key>GROUNDCV_HOME</key><string>$data</string></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key>
+  <dict><key>SuccessfulExit</key><false/></dict>
+  <key>ProcessType</key><string>Interactive</string>
+  <key>StandardOutPath</key><string>$log</string>
+  <key>StandardErrorPath</key><string>$log</string>
+</dict>
+</plist>
+PLIST
+}
+mac_service() {
+  local plist domain waited
+  plist="$HOME/Library/LaunchAgents/$AGENT.plist"
+  domain="gui/$(id -u)"
+  echo "  Agent file: $plist"
+  echo "  Launcher: $LAUNCHER"
+  if launchctl print "$domain/$AGENT" >/dev/null 2>&1; then
+    run launchctl bootout "$domain/$AGENT" || true
+    # The old one may need a moment to stop; loading the new one before that fails.
+    waited=0
+    while [[ $DRY -eq 0 && $waited -lt 20 ]] \
+      && launchctl print "$domain/$AGENT" >/dev/null 2>&1; do
+      sleep 1
+      waited=$((waited + 1))
+    done
+  fi
+  if [[ $DRY -eq 0 ]]; then
+    write_launcher
+    write_agent "$plist"
+    : >"$HOME_DIR/server.log"
+    chmod 600 "$HOME_DIR/server.log"
+  fi
+  if launchctl print "$domain" >/dev/null 2>&1; then
+    run launchctl enable "$domain/$AGENT"
+    run launchctl bootstrap "$domain" "$plist"
+    echo "  GroundCV starts with your session."
+  else
+    echo "  No desktop session here; start GroundCV with: $LAUNCHER"
+  fi
+}
+linux_service() {
+  SERVICE_DIR="$HOME/.config/systemd/user"
+  SERVICE="$SERVICE_DIR/groundcv.service"
+  echo "  Service file: $SERVICE"
+  echo "  Launcher: $LAUNCHER"
+  if [[ $DRY -eq 0 ]]; then
+    write_launcher
+    mkdir -p "$SERVICE_DIR"
+    cat >"$SERVICE" <<UNIT
 [Unit]
 Description=GroundCV (local CV tailoring assistant)
 After=network.target
 
 [Service]
 WorkingDirectory=$BACKEND
-ExecStart=$(command -v uv) run --project $BACKEND groundcv serve
+ExecStart=$(command -v uv) run --no-sync --project $BACKEND groundcv serve
 Restart=on-failure
 
 [Install]
 WantedBy=default.target
 UNIT
-  cat >"$LAUNCHER" <<LAUNCH
-#!/usr/bin/env bash
-exec $(command -v uv) run --project "$BACKEND" groundcv serve
-LAUNCH
-  chmod +x "$LAUNCHER"
-fi
-if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
-  run systemctl --user daemon-reload
-  run systemctl --user enable --now groundcv.service
-  echo "  GroundCV starts with your session."
-else
-  echo "  No user systemd here; start GroundCV with: $LAUNCHER"
-fi
+  fi
+  if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
+    run systemctl --user daemon-reload
+    run systemctl --user enable --now groundcv.service
+    echo "  GroundCV starts with your session."
+  else
+    echo "  No user systemd here; start GroundCV with: $LAUNCHER"
+  fi
+}
+if [[ "$SYSTEM" == "Darwin" ]]; then mac_service; else linux_service; fi
 
 step "Done"
 echo "  Open http://127.0.0.1:8080 in your browser."
-if [[ $DRY -eq 0 ]] && command -v xdg-open >/dev/null 2>&1; then
-  (sleep 2 && xdg-open "http://127.0.0.1:8080" >/dev/null 2>&1) &
+OPEN="xdg-open"
+[[ "$SYSTEM" == "Darwin" ]] && OPEN="open"
+if [[ $DRY -eq 0 ]] && command -v "$OPEN" >/dev/null 2>&1; then
+  (sleep 2 && "$OPEN" "http://127.0.0.1:8080" >/dev/null 2>&1) &
 fi
 exit 0

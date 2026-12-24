@@ -1,14 +1,13 @@
 # Setup
 
-GroundCV runs on Ubuntu and Debian. `install.sh` does all of this for you; this page explains
-what it installs and why.
+GroundCV runs on Ubuntu and Debian, and as an experiment on Macs with an Apple chip and macOS 14
+or newer. `install.sh` does all of this for you; this page explains what it installs and why.
 
 ## System packages (apt)
 
 | Package | Why |
 |---|---|
 | `libreoffice-writer` | Converts the tailored DOCX to PDF and renders pages for the layout check |
-| `poppler-utils` | `pdftoppm` page images for the layout check |
 | `fonts-crosextra-carlito` | Metric-compatible Calibri, so Calibri CVs keep their line breaks in the PDF |
 | `fonts-crosextra-caladea` | Metric-compatible Cambria |
 | `fonts-liberation` | Metric-compatible Arial, Times New Roman and Courier New |
@@ -16,11 +15,35 @@ what it installs and why.
 | `nodejs`, `npm` (Node.js 20+) | Builds the web app once at install time |
 | `curl` | Downloads uv if it is missing |
 
-Python dependencies are installed with [uv](https://docs.astral.sh/uv/) from `pyproject.toml`.
+## Mac packages (Homebrew)
+
+Install [Homebrew](https://brew.sh) and [Ollama](https://ollama.com/download) first; the installer
+stops and tells you if one is missing.
+
+| Package | Why |
+|---|---|
+| `libreoffice` (app) | Converts the tailored DOCX to PDF. It brings its own copies of Carlito, Caladea and the Liberation fonts |
+| `node` (20+) | Builds the web app once at install time |
+| `uv` | Installs Python and the Python packages |
+
+- Keep the project folder outside Desktop, Documents, Downloads and iCloud Drive. macOS stops
+  background programs from reading them, so GroundCV could not start with your session.
+- GroundCV starts when you log in, through `~/Library/LaunchAgents/com.groundcv.app.plist`. Its log is
+  `~/.groundcv/server.log` and never holds text from your CV or a job post.
+- Update: `git pull`, then `./install.sh` again. Remove: `./uninstall.sh`.
+- With less than 16 GB of memory the installer warns you: the chat model alone needs 6.6 GB.
+- LibreOffice is found on your PATH, in `/Applications` or in `~/Applications`.
+
+## Python packages
+
+Python dependencies are installed with [uv](https://docs.astral.sh/uv/) from `pyproject.toml`. One of
+them, `pypdfium2`, draws the page images for the preview and the layout check. Only the installer
+downloads packages; starting GroundCV never does.
 
 ## Ollama
 
-Install Ollama first with the official command (GroundCV does not install it for you):
+GroundCV does not install Ollama for you. On a Mac, get the app from <https://ollama.com/download>
+and open it once. On Linux, use the official command:
 
 ```bash
 curl -fsSL https://ollama.com/install.sh | sh
@@ -33,7 +56,7 @@ Models (pulled by `install.sh` after asking, showing the size):
 | `gemma4:e4b` | 6.6 GB | Chat model (chosen by the Stage 0 benchmark) |
 | `qwen3-embedding:0.6b` | 0.6 GB | Embeddings for matching |
 
-Recommended Ollama service settings (`sudo systemctl edit ollama`, then restart it):
+Recommended Ollama service settings on Linux (`sudo systemctl edit ollama`, then restart it):
 
 ```ini
 [Service]

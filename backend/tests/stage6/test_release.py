@@ -13,6 +13,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]  # backend/
 REPO = ROOT.parent  # the repository: installer, docs, frontend, CI
+# The Mac steps have their own tests: tests/stage15/test_installer_mac.py.
+LINUX_STEPS = pytest.mark.skipif(sys.platform == "darwin", reason="apt and systemd steps")
 
 
 def _stub_ollama(tmp_path: Path, models: list[str]) -> Path:
@@ -68,6 +70,7 @@ def test_s6_t07_web_build_and_tests() -> None:
     assert (web / "dist" / "index.html").is_file()
 
 
+@LINUX_STEPS
 def test_s6_t08_dry_run_and_shellcheck(tmp_path) -> None:
     """S6-T08: with Ollama and models present, `install.sh --dry-run` lists every step and
     exits 0; shellcheck is clean."""
@@ -95,6 +98,7 @@ def test_s6_t08_dry_run_and_shellcheck(tmp_path) -> None:
     assert lint.returncode == 0, lint.stdout
 
 
+@LINUX_STEPS
 def test_s6_t13_installer_without_ollama_and_models(tmp_path) -> None:
     """S6-T13: without Ollama, the dry run prints the install command and exits non-zero; with
     a model missing it shows the size and asks ("n" skips); --dry-run --yes only prints."""

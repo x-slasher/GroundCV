@@ -47,14 +47,14 @@ fi
 echo "== Summary (gate $N$([[ $LIVE -eq 1 ]] && echo ' --live'))"
 # Skips allowed in a gate: needs_lo (no LibreOffice), needs_models (models not downloaded),
 # needs_training (the optional Stage 9 training extra is not installed), needs_mcp (the
-# optional Stage 10 MCP extra is not installed),
+# optional Stage 10 MCP extra is not installed), needs_mac (a real Mac; the Mac CI job runs them),
 # live tests in the fast run, and S0-T11 until tests/stage0/token_refs.json exists (R63).
 # Any other skip fails the gate: a test that silently skips is not a passing test.
 uv run python - "$TMP" <<'PY' || FAIL=1
 import json, sys
 from pathlib import Path
 
-ALLOWED_MARKERS = {"needs_lo", "needs_models", "needs_training", "needs_mcp", "live"}
+ALLOWED_MARKERS = {"needs_lo", "needs_models", "needs_training", "needs_mcp", "needs_mac", "live"}
 ALLOWED_TESTS = ("test_s0_t11_",)
 bad = []
 for path in sorted(Path(sys.argv[1]).glob("*.json")):
