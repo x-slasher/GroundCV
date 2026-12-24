@@ -194,3 +194,40 @@ async def test_s15_t07_parallel_and_not_blocking(tmp_path, monkeypatch) -> None:
     assert _close(_shades(first), dark) and _close(_shades(second), light)
     assert most == 1
     assert ticks >= 10  # at least 0.3 s of drawing; a blocked loop would tick once or twice
+
+
+async def test_s15_t07_layout_check_does_not_block(tmp_path, monkeypatch) -> None:
+    """S15-T07: reading and comparing the pages leaves the event loop free as well."""
+
+    def slow(result):
+        def run(*args, **kwargs):
+            time.sleep(0.1)
+            return result
+
+        return run
+
+    monkeypatch.setattr(render, "pdf_words", slow([]))
+    monkeypatch.setattr(render, "check_paragraphs", slow([]))
+    monkeypatch.setattr(render, "check_pixels", slow(["a problem"]))
+    pdf = _shaded_pdf(tmp_path / "a.pdf", [100])
+    work = asyncio.ensure_future(
+        layout_check(pdf, pdf, unedited=[], edited_texts=[], work_dir=tmp_path / "l")
+    )
+    longest, last = 0.0, time.monotonic()
+    while not work.done():
+        await asyncio.sleep(0.005)
+        now = time.monotonic()
+        longest, last = max(longest, now - last), now
+    assert (await work).problems == ["a problem"]
+    assert longest < 0.09  # each of the four steps takes 0.1 s
+
+
+async def test_failed_preview_does_not_fail_the_build(tmp_path) -> None:
+    """The CV is finished before its preview picture is drawn (not an acceptance test ID)."""
+    from core.tools import _preview
+
+    bad = tmp_path / "bad.pdf"
+    bad.write_bytes(b"not a pdf")
+    assert await _preview(bad, tmp_path / "p") is None
+    good = await _preview(_shaded_pdf(tmp_path / "a.pdf", [100]), tmp_path / "p")
+    assert good is not None and Path(good).is_file()

@@ -315,11 +315,16 @@ async def layout_check(
     boxes: Sequence[Box] = (),
     work_dir: Path,
 ) -> LayoutReport:
-    base_words, edited_words = pdf_words(base_pdf), pdf_words(edited_pdf)
-    report = LayoutReport(check_paragraphs(base_words, edited_words, unedited))
+    # Reading and comparing pages takes up to a second, so it stays off the event loop (R43).
+    base_words = await asyncio.to_thread(pdf_words, base_pdf)
+    edited_words = await asyncio.to_thread(pdf_words, edited_pdf)
+    report = LayoutReport(
+        await asyncio.to_thread(check_paragraphs, base_words, edited_words, unedited)
+    )
     base_pages = await page_images(base_pdf, work_dir / "base")
     edited_pages = await page_images(edited_pdf, work_dir / "edited")
-    report.problems += check_pixels(
+    report.problems += await asyncio.to_thread(
+        check_pixels,
         base_pages,
         edited_pages,
         page_size(base_pdf),
