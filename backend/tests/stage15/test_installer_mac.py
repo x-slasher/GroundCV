@@ -45,7 +45,8 @@ fonts-liberation fontconfig nodejs npm curl
 == ONNX models (reranker and grounding check)
   $ uv run --project ROOT/backend python ROOT/backend/scripts/download_models.py --yes --dry-run
 == Web app
-  Node.js 20 or newer is needed to build the web app (found: 0).
+  Node.js 20.19 or newer in version 20, or 22.12 or newer, is needed to build the web app \
+(found: 0).
   Install a newer Node.js (for example from https://nodejs.org) and run this again.
 == App folder and service
   $ mkdir -p HOME/.groundcv
@@ -111,7 +112,7 @@ class Machine:
         return self
 
     def with_node(self) -> Machine:
-        self.stub("node", "echo 22")
+        self.stub("node", "echo 22.12.0")
         self.stub("npm", "exit 0")
         return self
 
@@ -258,7 +259,7 @@ def test_s15_t12_stops_without_node_before_downloading(tmp_path: Path, node: str
     """S15-T12: without a usable Node.js the install stops before any package or model."""
     pc = Machine(tmp_path).mac()
     if node != "declined":
-        pc.stub("node", "echo 18" if node == "old" else "exit 1")
+        pc.stub("node", "echo 22.11.0" if node == "old" else "exit 1")
     got = pc.run("install.sh", *([] if node == "declined" else ["--yes"]), stdin="n\n")
     assert got.returncode == 1 and "Node.js" in got.stdout
     assert pc.changes() == []
@@ -412,3 +413,36 @@ def test_s15_t16_scripts_run_in_bash_3_2(tmp_path: Path) -> None:
     gone = pc.run("uninstall.sh", stdin="n\n", bash="/bin/bash")
     assert gone.returncode == 0, gone.stderr
     assert not pc.plist.exists()
+
+
+@pytest.mark.parametrize("system", ["linux", "mac"])
+@pytest.mark.parametrize(
+    ("version", "ok"),
+    [
+        ("18.20.4", False),
+        ("20.18.3", False),
+        ("20.19.0", True),
+        ("21.7.3", False),
+        ("22.11.0", False),
+        ("22.12.0", True),
+        ("23.0.0", True),
+        ("24.1.0", True),
+    ],
+)
+def test_node_version_that_can_build_the_web_app(
+    tmp_path: Path, system: str, version: str, ok: bool
+) -> None:
+    """The installer accepts the Node.js versions the locked Vite accepts, and no others."""
+    pc = Machine(tmp_path)
+    pc = pc.mac() if system == "mac" else pc.linux()
+    pc.stub("node", f"echo {version}")
+    got = pc.run("install.sh", "--dry-run", "--yes")
+    assert got.returncode == 0, got.stderr
+    assert ("run build" in got.stdout) is ok
+    assert ("22.12 or newer, is needed" in got.stdout) is not ok
+
+
+def test_node_rule_matches_the_locked_vite() -> None:
+    """A Vite update that needs another Node.js must also change install.sh."""
+    lock = json.loads((REPO / "frontend/package-lock.json").read_text())
+    assert lock["packages"]["node_modules/vite"]["engines"]["node"] == "^20.19.0 || >=22.12.0"

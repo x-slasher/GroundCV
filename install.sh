@@ -31,7 +31,7 @@ EMBED_MODEL="${GROUNDCV_EMBED_MODEL:-qwen3-embedding:0.6b}"
 APT_PACKAGES=(libreoffice-writer fonts-crosextra-carlito fonts-crosextra-caladea
   fonts-liberation fontconfig nodejs npm curl)
 MIN_FREE_GB=12
-MIN_NODE=20
+NODE_NEEDED="20.19 or newer in version 20, or 22.12 or newer,"  # as the locked Vite; see node_ok
 MIN_MACOS=14
 GOOD_MEMORY_GB=16
 
@@ -189,6 +189,15 @@ if ! command -v ollama >/dev/null 2>&1; then
 fi
 echo "  Found: $(ollama --version 2>/dev/null | head -1)"
 
+node_version() { node -p 'process.versions.node' 2>/dev/null || echo 0; }
+node_ok() {
+  # node_ok 22.12.0 -> 0 if this Node.js can build the web app.
+  local major minor
+  IFS=. read -r major minor _ <<<"$1"
+  minor="${minor:-0}"
+  (( (major == 20 && minor >= 19) || (major == 22 && minor >= 12) || major > 22 ))
+}
+
 step "System packages"
 present() {
   # What each package provides, checked directly (the same tool may come from another package).
@@ -215,14 +224,14 @@ apt_packages() {
     echo "  All present."
   fi
 }
-node_major_version() { node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0; }
 mac_packages() {
   # Node.js first: without it the install stops here, before anything large is downloaded.
   if command -v node >/dev/null 2>&1; then
-    if (( $(node_major_version) >= MIN_NODE )); then
+    if node_ok "$(node_version)"; then
       echo "  Node.js: installed."
     else
-      echo "  Your Node.js is too old or does not start. Version $MIN_NODE or newer is needed."
+      echo "  Your Node.js is too old or does not start."
+      echo "  Node.js $NODE_NEEDED is needed."
       echo "  Update it (from Homebrew: brew upgrade node) and run this again."
       [[ $DRY -eq 1 ]] || exit 1
     fi
@@ -302,13 +311,12 @@ download=(uv run --project "$BACKEND" python "$BACKEND/scripts/download_models.p
 run "${download[@]}"
 
 step "Web app"
-node_major=0
-if command -v node >/dev/null 2>&1; then node_major=$(node -p 'process.versions.node.split(".")[0]'); fi
-if (( node_major >= MIN_NODE || NODE_PLANNED == 1 )); then
+node_found="$(node_version)"
+if node_ok "$node_found" || (( NODE_PLANNED == 1 )); then
   run npm --prefix "$FRONTEND" ci --no-audit --no-fund
   run npm --prefix "$FRONTEND" run build
 else
-  echo "  Node.js $MIN_NODE or newer is needed to build the web app (found: ${node_major})."
+  echo "  Node.js $NODE_NEEDED is needed to build the web app (found: ${node_found})."
   echo "  Install a newer Node.js (for example from https://nodejs.org) and run this again."
   [[ $DRY -eq 1 ]] || exit 1
 fi
