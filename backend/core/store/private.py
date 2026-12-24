@@ -37,11 +37,13 @@ def _restrict_windows(path: Path) -> None:
     rights = "(OI)(CI)F" if path.is_dir() else "F"
     try:
         accounts = (_windows_user(), WINDOWS_SYSTEM_ACCOUNT)
-        subprocess.run(
-            [programs.windows_tool("icacls"), str(path), "/inheritance:r", "/grant:r",
-             *(f"{account}:{rights}" for account in accounts), "/q"],
-            capture_output=True, timeout=60, check=True, creationflags=programs.NO_WINDOW,
-        )  # fmt: skip
+        grants = [f"{account}:{rights}" for account in accounts]
+        # `/reset` first: `/grant:r` alone keeps rights that were given to other accounts.
+        for change in (["/reset"], ["/inheritance:r", "/grant:r", *grants]):
+            subprocess.run(
+                [programs.windows_tool("icacls"), str(path), *change, "/q"],
+                capture_output=True, timeout=60, check=True, creationflags=programs.NO_WINDOW,
+            )  # fmt: skip
     except (OSError, subprocess.SubprocessError, StopIteration, IndexError) as exc:
         log.warning("could not make stored data private kind=%s", type(exc).__name__)
         return

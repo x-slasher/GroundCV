@@ -164,8 +164,9 @@ def test_s16_t05_private_folder(windows, monkeypatch) -> None:
     private.private_file(home / "profile.db")
     private.private_dir(home / "sessions")
     private.private_dir(home)
-    assert [c[0] for c in commands] == ["whoami.exe", "icacls.exe"]
-    assert commands[1][1:] == [
+    assert [c[0] for c in commands] == ["whoami.exe", "icacls.exe", "icacls.exe"]
+    assert commands[1][1:] == [str(home.resolve()), "/reset", "/q"]
+    assert commands[2][1:] == [
         str(home.resolve()), "/inheritance:r", "/grant:r",
         "*S-1-5-21-1-2-3-1001:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", "/q",
     ]  # fmt: skip

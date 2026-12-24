@@ -50,6 +50,8 @@ def test_s16_t18_files_are_private(tmp_path) -> None:
     from core.store.profile import Profile
 
     home = tmp_path / "home"
+    home.mkdir()  # a folder that everyone could open before
+    subprocess.run(["icacls", str(home), "/grant", "*S-1-1-0:(OI)(CI)F"], check=True)
     settings = Settings(home=home)
     Profile(settings).close()
     ChatHistory(settings).close()
