@@ -15,7 +15,7 @@ from typing import Annotated
 
 import typer
 
-from core import programs
+from core import files, programs
 from core.app_context import build_app_context
 from core.config import get_settings
 from core.llm import LLMError, build_messages
@@ -342,6 +342,10 @@ def tailor_command(
     from core.store.session import MemorySessionStore
     from core.tools import PreconditionFailed, ToolContext, call_tool, rescore
 
+    written = [out, out.with_suffix(".pdf")] if pdf else [out]
+    if any(files.same_file(o, given) for o in written for given in (cv, jd, answers) if given):
+        typer.echo("--out would overwrite one of your own files. Choose another name.", err=True)
+        raise typer.Exit(1)
     scripted = yaml.safe_load(answers.read_text(encoding="utf-8")) if answers else []
     jd_text = jd.read_text(encoding="utf-8", errors="replace")
 

@@ -439,7 +439,8 @@ UNIT
   fi
   if command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
     run systemctl --user daemon-reload
-    run systemctl --user enable --now groundcv.service
+    run systemctl --user enable groundcv.service
+    run systemctl --user restart groundcv.service  # an update replaces the running one
     echo "  GroundCV starts with your session."
   else
     echo "  No user systemd here; start GroundCV with: $LAUNCHER"

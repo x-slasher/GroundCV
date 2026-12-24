@@ -136,8 +136,7 @@ models are about 8 GB in total. Then it builds the web app and starts GroundCV a
 <http://127.0.0.1:8080>, now and each time you log in. Run `./install.sh --dry-run` (Windows:
 add `-DryRun` to the command above) first to see every step without changing anything. Details are in [docs/SETUP.md](docs/SETUP.md).
 
-To update, run `git pull` and then the install command again. On Linux, then also run
-`systemctl --user restart groundcv` if GroundCV was already running.
+To update, run `git pull` and then the install command again.
 
 ## Using GroundCV
 

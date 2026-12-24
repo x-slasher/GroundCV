@@ -56,6 +56,15 @@ def unlock(handle: IO[bytes]) -> None:
         handle.close()
 
 
+def same_file(a: Path, b: Path) -> bool:
+    """Whether both paths lead to one existing file, also through a link or, on a disk that does
+    not tell them apart, in other upper and lower case."""
+    try:
+        return a.samefile(b)
+    except OSError:  # one of them does not exist
+        return False
+
+
 def _waits() -> tuple[float, ...]:
     return (*_WAITS, 0.0) if programs.is_windows() else (0.0,)
 

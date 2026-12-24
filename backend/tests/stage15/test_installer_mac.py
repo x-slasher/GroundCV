@@ -446,6 +446,22 @@ def test_node_version_that_can_build_the_web_app(
     assert ("22.12 or newer, is needed" in got.stdout) is not ok
 
 
+def test_linux_update_restarts_the_running_app(tmp_path: Path) -> None:
+    """`enable --now` leaves a running app alone, so after an update the old one would go on."""
+    pc = Machine(tmp_path).linux().with_node()
+    pc.stub("fc-list", "echo Carlito Caladea Liberation")
+    for tool in ("soffice", "fc-match", "curl", "systemctl", "xdg-open"):
+        pc.stub(tool, "exit 0")
+    got = pc.run("install.sh", "--yes")
+    assert got.returncode == 0, got.stdout + got.stderr
+    calls = [c for c in pc.called() if c.startswith("systemctl")]
+    assert calls[-3:] == [
+        "systemctl --user daemon-reload",
+        "systemctl --user enable groundcv.service",
+        "systemctl --user restart groundcv.service",
+    ]
+
+
 @pytest.mark.parametrize("node", ["old", "broken", "old from apt"])
 def test_linux_stops_without_a_usable_node_before_downloading(tmp_path: Path, node: str) -> None:
     """On Linux too, an unusable Node.js stops the install before uv and the models. One that is

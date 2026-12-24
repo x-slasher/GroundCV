@@ -67,7 +67,9 @@ class DocxPackage:
 
     def save(self, target: Path) -> Path:
         target = Path(target).resolve()
-        if self.original is not None and target == self.original:
+        if self.original is not None and (
+            target == self.original or files.same_file(target, self.original)
+        ):
             raise ValueError("Refusing to overwrite the uploaded file.")
         if target == self.path and self.original is None and self.modified:
             raise ValueError("Save to a new file; this package was read from that path.")
