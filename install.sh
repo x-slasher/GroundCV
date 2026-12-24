@@ -197,6 +197,13 @@ node_ok() {
   minor="${minor:-0}"
   (( (major == 20 && minor >= 19) || (major == 22 && minor >= 12) || major > 22 ))
 }
+node_unusable() {
+  # node_unusable "how to update it": explain and stop (a dry run goes on).
+  echo "  Your Node.js is too old or does not start."
+  echo "  Node.js $NODE_NEEDED is needed."
+  echo "  $1 and run this again."
+  [[ $DRY -eq 1 ]] || exit 1
+}
 
 step "System packages"
 present() {
@@ -212,7 +219,10 @@ present() {
   esac
 }
 apt_packages() {
-  local pkg missing_pkgs
+  # Node.js is checked before anything large is downloaded: first the one that is here, then
+  # the one apt installed, which is too old on some releases.
+  local pkg missing_pkgs newer="Install a newer one (for example from https://nodejs.org)"
+  if command -v node >/dev/null 2>&1 && ! node_ok "$(node_version)"; then node_unusable "$newer"; fi
   missing_pkgs=()
   for pkg in "${APT_PACKAGES[@]}"; do
     present "$pkg" || missing_pkgs+=("$pkg")
@@ -223,6 +233,7 @@ apt_packages() {
   else
     echo "  All present."
   fi
+  if [[ $DRY -eq 0 ]] && ! node_ok "$(node_version)"; then node_unusable "$newer"; fi
 }
 mac_packages() {
   # Node.js first: without it the install stops here, before anything large is downloaded.
@@ -230,10 +241,7 @@ mac_packages() {
     if node_ok "$(node_version)"; then
       echo "  Node.js: installed."
     else
-      echo "  Your Node.js is too old or does not start."
-      echo "  Node.js $NODE_NEEDED is needed."
-      echo "  Update it (from Homebrew: brew upgrade node) and run this again."
-      [[ $DRY -eq 1 ]] || exit 1
+      node_unusable "Update it (from Homebrew: brew upgrade node)"
     fi
   elif ask "Install Node.js with Homebrew? It builds the web app."; then
     run brew install node

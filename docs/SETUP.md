@@ -15,6 +15,9 @@ or newer. `install.sh` does all of this for you; this page explains what it inst
 | `nodejs`, `npm` (Node.js 20.19+ or 22.12+) | Builds the web app once at install time |
 | `curl` | Downloads uv if it is missing |
 
+The Node.js package of some Ubuntu and Debian releases is too old. The installer then stops before it
+downloads any model. Install a newer one from <https://nodejs.org> and run `./install.sh` again.
+
 ## Mac
 
 Mac support is experimental: it has not been checked on a real Mac yet. You need an Apple chip (M1

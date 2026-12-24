@@ -442,6 +442,28 @@ def test_node_version_that_can_build_the_web_app(
     assert ("22.12 or newer, is needed" in got.stdout) is not ok
 
 
+@pytest.mark.parametrize("node", ["old", "broken", "old from apt"])
+def test_linux_stops_without_a_usable_node_before_downloading(tmp_path: Path, node: str) -> None:
+    """On Linux too, an unusable Node.js stops the install before uv and the models. One that is
+    already there stops it before apt; one that apt brings is checked right after apt."""
+    pc = Machine(tmp_path).linux()
+    pc.stub("fc-list", "echo Carlito Caladea Liberation")
+    for tool in ("soffice", "fc-match", "npm", "curl"):
+        pc.stub(tool, "exit 0")
+    if node == "old from apt":
+        new = pc.bin / "node"
+        pc.stub("sudo", f"printf '#!/bin/sh\\necho 18.19.1\\n' > '{new}'; chmod +x '{new}'")
+    else:
+        pc.stub("node", "echo 18.19.1" if node == "old" else "exit 1")
+    got = pc.run("install.sh", "--yes")
+    assert got.returncode == 1 and "too old or does not start" in got.stdout, got.stderr
+    changed = pc.changes()
+    if node == "old from apt":
+        assert changed and all(c.startswith("sudo apt-get ") for c in changed)
+    else:
+        assert changed == []
+
+
 def test_node_rule_matches_the_locked_vite() -> None:
     """A Vite update that needs another Node.js must also change install.sh."""
     lock = json.loads((REPO / "frontend/package-lock.json").read_text())
