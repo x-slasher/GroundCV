@@ -39,7 +39,6 @@ import asyncio
 import hashlib
 import json
 import re
-import shutil
 import statistics
 import sys
 import tempfile
@@ -55,6 +54,7 @@ from pydantic import BaseModel
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from core import programs  # noqa: E402
 from core.config import get_settings  # noqa: E402
 from core.docx_package import MAIN_PART, DocxPackage  # noqa: E402
 from core.ingest.pipeline import ingest  # noqa: E402
@@ -592,7 +592,7 @@ def main(argv: list[str] | None = None, *, llm: Any = None) -> int:
     ids = {h: f"cv{i + 1:02d}" for i, h in enumerate(order)}
     old = {} if args.fresh or not report_path.is_file() else json.loads(report_path.read_text())
     done: dict[str, dict] = {h: e for h, e in old.get("_by_hash", {}).items() if h in ids}
-    render = not args.no_render and shutil.which("soffice") is not None
+    render = not args.no_render and programs.libreoffice() is not None
     if args.patterns and llm is None:
         from core.llm import OllamaClient
 
