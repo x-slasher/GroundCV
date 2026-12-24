@@ -24,13 +24,20 @@ stops and tells you if one is missing.
 |---|---|
 | `libreoffice` (app) | Converts the tailored DOCX to PDF. It brings its own copies of Carlito, Caladea and the Liberation fonts |
 | `node` (20+) | Builds the web app once at install time |
-| `uv` | Installs Python and the Python packages |
+| `uv` | Installs the Python packages, and Python itself if you have none from 3.12 to 3.14 |
 
 - Keep the project folder outside Desktop, Documents, Downloads and iCloud Drive. macOS stops
   background programs from reading them, so GroundCV could not start with your session.
 - GroundCV starts when you log in, through `~/Library/LaunchAgents/com.groundcv.app.plist`. Its log is
   `~/.groundcv/server.log` and never holds text from your CV or a job post.
-- Update: `git pull`, then `./install.sh` again. Remove: `./uninstall.sh`.
+- It starts again after a crash. To stop it until your next login, run
+  `launchctl bootout gui/$(id -u)/com.groundcv.app`. To start it again, run
+  `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.groundcv.app.plist`.
+- The GroundCV that starts with your session does not see settings from your terminal, apart from
+  the `GROUNDCV_HOME` it was installed with. To use others, stop it as above and run
+  `uv run groundcv serve` in the `backend/` folder.
+- Update: `git pull`, then `./install.sh` again. Remove: `./uninstall.sh`; it leaves
+  LibreOffice, Node.js, uv and Ollama in place.
 - With less than 16 GB of memory the installer warns you: the chat model alone needs 6.6 GB.
 - LibreOffice is found on your PATH, in `/Applications` or in `~/Applications`.
 

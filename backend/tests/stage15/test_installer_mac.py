@@ -6,6 +6,7 @@ and a copy of the project folder, so no real installation is touched.
 
 from __future__ import annotations
 
+import json
 import plistlib
 import shutil
 import subprocess
@@ -13,6 +14,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 REPO = Path(__file__).resolve().parents[3]
 TOOLS = ("sh", "sed", "awk", "grep", "head", "tr", "cat", "mkdir", "chmod", "dirname", "rm",
@@ -95,6 +97,7 @@ class Machine:
                             "esac")  # fmt: skip
         self.stub("brew", '[ "$1" = "--version" ] && echo "Homebrew 5.0.0"; exit 0')
         self.stub("open", "exit 0")
+        self.stub("curl", "exit 0")
         # The agent is loaded or not; loading it twice is an error, as with the real launchctl.
         self.stub(
             "launchctl",
@@ -202,6 +205,8 @@ def test_s15_t11_memory_warning_does_not_stop(tmp_path: Path) -> None:
 def test_s15_t12_mac_refusals(tmp_path: Path, case: str, message: str) -> None:
     """S15-T12: the installer stops with a clear message before changing anything."""
     pc = Machine(tmp_path, case if "/" in case else "code/groundcv").mac().with_node()
+    if case == "no_ollama" and Path("/Applications/Ollama.app").exists():
+        pytest.skip("this Mac has the Ollama app, and the installer finds it")
     if case == "no_brew" and Path("/opt/homebrew/bin/brew").exists():
         (pc.bin / "brew").unlink()
         assert "Homebrew" in pc.run("install.sh", "--dry-run", "--yes").stdout  # found there
@@ -228,6 +233,55 @@ def test_s15_t12_mac_refusals(tmp_path: Path, case: str, message: str) -> None:
 def test_s15_t12_a_folder_with_a_similar_name_is_fine(tmp_path: Path) -> None:
     pc = Machine(tmp_path, "Documents-old/groundcv").mac().with_node()
     assert pc.run("install.sh", "--dry-run", "--yes").returncode == 0
+
+
+@pytest.mark.parametrize("link", ["project", "data"])
+def test_s15_t12_links_into_a_blocked_folder(tmp_path: Path, link: str) -> None:
+    """S15-T12: a link does not hide that the real folder is in Documents."""
+    pc = Machine(tmp_path, "Documents/groundcv" if link == "project" else "groundcv").mac()
+    pc.with_node()
+    env = {}
+    if link == "project":
+        (pc.home / "app").symlink_to(pc.root)
+        pc.root = pc.home / "app"
+    else:
+        (pc.home / "Documents").mkdir()
+        (pc.home / "docs").symlink_to(pc.home / "Documents")
+        env["GROUNDCV_HOME"] = str(pc.home / "docs/not yet/there")
+    got = pc.run("install.sh", "--yes", **env)
+    assert got.returncode == 1 and "is inside Documents" in got.stderr
+    assert pc.changes() == []
+
+
+@pytest.mark.parametrize("node", ["old", "broken", "declined"])
+def test_s15_t12_stops_without_node_before_downloading(tmp_path: Path, node: str) -> None:
+    """S15-T12: without a usable Node.js the install stops before any package or model."""
+    pc = Machine(tmp_path).mac()
+    if node != "declined":
+        pc.stub("node", "echo 18" if node == "old" else "exit 1")
+    got = pc.run("install.sh", *([] if node == "declined" else ["--yes"]), stdin="n\n")
+    assert got.returncode == 1 and "Node.js" in got.stdout
+    assert pc.changes() == []
+
+
+def test_s15_t11_ollama_app_without_its_command(tmp_path: Path) -> None:
+    """The Ollama app is found when the user did not let it add `ollama` to the PATH."""
+    pc = Machine(tmp_path).mac().with_node()
+    inside = pc.home / "Applications/Ollama.app/Contents/Resources"
+    inside.mkdir(parents=True)
+    (pc.bin / "ollama").rename(inside / "ollama")
+    got = pc.run("install.sh", "--dry-run", "--yes")
+    assert got.returncode == 0, got.stdout + got.stderr
+    assert "qwen3-embedding:0.6b: installed." in got.stdout
+
+
+def test_s15_t11_homebrew_does_not_ask_again(tmp_path: Path) -> None:
+    """Homebrew asks before installing dependencies; this script has already asked."""
+    pc = Machine(tmp_path).mac().with_node()
+    (pc.bin / "uv").unlink()
+    pc.stub("brew", f'[ "$1" = install ] && echo "no-ask=$HOMEBREW_NO_ASK" >> "{pc.calls}"; exit 1')
+    pc.run("install.sh", "--yes")
+    assert "no-ask=1" in pc.called()
 
 
 @pytest.mark.skipif(ON_A_MAC, reason="the Linux steps read /etc/os-release")
@@ -284,6 +338,42 @@ def test_s15_t14_second_install_reloads_the_agent(tmp_path: Path) -> None:
     assert verbs.index("bootout") < verbs.index("bootstrap")
     assert verbs.count("bootstrap") == 1 and pc.loaded.exists()
     assert log.read_text() == ""
+
+
+def test_s15_t14_a_failed_start_is_explained(tmp_path: Path) -> None:
+    pc = Machine(tmp_path).mac().with_node()
+    pc.stub("launchctl", f'case "$1 $2" in bootstrap*|print*/{LABEL}) exit 5 ;; esac')
+    pc.stub("soffice", "exit 0")
+    got = pc.run("install.sh", stdin="n\nn\n")
+    assert got.returncode == 1
+    assert "macOS did not start GroundCV" in got.stderr and "== Done" not in got.stdout
+
+
+def test_uninstall_on_a_mac_with_nothing_installed(tmp_path: Path) -> None:
+    pc = Machine(tmp_path).mac()
+    got = pc.run("uninstall.sh")
+    assert got.returncode == 0, got.stderr
+    assert "were left in place too" in got.stdout
+
+
+@pytest.mark.parametrize(
+    ("skipped", "passed", "code"), [({}, 2, 0), ({"needs_lo": ["a test"]}, 2, 1), ({}, 0, 1)]
+)
+def test_mac_ci_fails_on_a_skipped_test(
+    tmp_path: Path, skipped: dict, passed: int, code: int
+) -> None:
+    """Build 9: the Mac job fails if a needs_mac test, or a program it needs, is missing."""
+    jobs = yaml.safe_load((REPO / ".github/workflows/ci.yml").read_text())["jobs"]
+    steps = jobs["python-mac"]["steps"]
+    script = next(s["run"] for s in steps if s.get("name") == "No Mac test was skipped")
+    python = script.split("<<'PY'\n", 1)[1].rsplit("PY", 1)[0]
+    parts = [Path(s["env"]["GROUNDCV_GATE_SUMMARY"]).name for s in steps if "env" in s]
+    assert len(parts) == 3
+    for part in parts:
+        data = {"outcomes": {"needs_mac": {"passed": passed}}, "skipped": skipped}
+        (tmp_path / part).write_text(json.dumps(data))
+    got = subprocess.run([sys.executable, "-c", python, str(tmp_path)], capture_output=True)
+    assert got.returncode == code, got.stderr
 
 
 @pytest.mark.parametrize("answer", ["n", "y"])
