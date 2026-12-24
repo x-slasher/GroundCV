@@ -4,6 +4,11 @@
    "date": "2026-12-03",
    "reason": "Non-tech eval set baseline after the owner's label review (10 labels, draft false): agreement 0.957 (teacher 1.0, student 1.0, marketing 0.944, sales 0.882), recall@5 1.0, 0 schema errors; separate file because the metric names match the tech set",
    "report": "nontech_eval.json"
+  },
+  {
+   "date": "2026-12-24",
+   "reason": "Non-tech cv_student 1.0 -> 0.931, accepted by the owner: on 2026-12-23 the owner changed the labels for Social media graphics and Print design from missing to partial (posters in Canva); the model says matched. Only this metric changed; labels, test and model were left alone",
+   "report": "nontech_eval.json"
   }
  ],
  "metrics": {
@@ -11,7 +16,7 @@
   "label_agreement": 0.9565217391304348,
   "label_agreement/cv_marketing": 0.9444444444444444,
   "label_agreement/cv_sales": 0.8823529411764706,
-  "label_agreement/cv_student": 1.0,
+  "label_agreement/cv_student": 0.9310344827586207,
   "label_agreement/cv_teacher": 1.0,
   "median_prompt_eval_seconds": 4.344735,
   "median_seconds_per_jd": 25.14773992699992,
