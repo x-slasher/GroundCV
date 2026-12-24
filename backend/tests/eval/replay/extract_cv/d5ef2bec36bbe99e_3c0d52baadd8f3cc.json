@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "d5ef2bec36bbe99ec8e11f38784667fbf4deb3fb79d2b28d84df90da26e85d81",
+ "prompt_name": "extract_cv",
+ "response": {
+  "facts": [
+   {
+    "address": "body/tbl[0]/tr[0]/tc[1]/p[7]",
+    "company": "Pennine Retail",
+    "end": "Dec 2019",
+    "kind": "role",
+    "start": "Sep 2018",
+    "title": "Junior Developer"
+   }
+  ]
+ },
+ "schema": "JobLines",
+ "variables_sha256": "3c0d52baadd8f3cca8e96350db40825e66e70616fe4871c447199f77219ea350"
+}

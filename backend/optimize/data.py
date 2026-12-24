@@ -63,7 +63,11 @@ def route_variables(case: RoutingCase, situations: dict) -> dict[str, str]:
 
 def answer_variables(case: AnswerCase, item_sets: dict) -> dict[str, str]:
     items, others = gap_items(item_sets[case.items])
-    return {"items": _render_items(items, others), "user_message": sanitise(case.message)}
+    return {
+        "items": _render_items(items, others),
+        "questions": "(none)",
+        "user_message": sanitise(case.message),
+    }
 
 
 def load_split(prompt: PromptName, splits: Collection[str]) -> list[OptExample]:

@@ -2,7 +2,7 @@
 // in localStorage, which can be missing or blocked, so every access is guarded.
 
 export type Theme = "light" | "dark";
-const KEY = "groundcv-theme";
+export const KEY = "groundcv-theme";
 
 export function storedTheme(): Theme | null {
   try {

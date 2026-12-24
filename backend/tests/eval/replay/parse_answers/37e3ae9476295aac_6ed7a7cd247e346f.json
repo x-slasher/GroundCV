@@ -1,0 +1,26 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 7,
+    "kind": "skill",
+    "level": "used",
+    "scale": "",
+    "status": "yes",
+    "text": "Spark only locally on my laptop",
+    "what": "locally on my laptop",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   9
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "6ed7a7cd247e346fb290ade747c9e4c054ff98a8b8b70834cf2ee1a99ced8bb3"
+}

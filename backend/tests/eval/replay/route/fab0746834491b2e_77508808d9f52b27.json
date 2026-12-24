@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "edit_request",
+    "items": [],
+    "option": "",
+    "text": "please add that I wrote Terraform modules for the staging environment at Company B"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "77508808d9f52b2741e901549207d0d2f34a32aaf04207e9e8296dd3577d780b"
+}

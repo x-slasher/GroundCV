@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "correct_fact",
+    "items": [],
+    "option": "",
+    "text": "the end date for Company A should be January 2021"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "31ea8c46a14153804330b271fd7b639e5975c9e69f382f7ed16a87a1ce31bfc4"
+}

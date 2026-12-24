@@ -1,7 +1,7 @@
-# Labels drafted by Claude Code on 2026-12-20, before any run; waiting for the owner's review.
+# Labels drafted by Claude Code on 2026-12-20, before any run; reviewed by the owner on 2026-12-23.
 jd: platform_described
 cv: cv_single_column
-draft: true
+draft: false
 items:
 - phrase: "Container orchestration"
   status: matched

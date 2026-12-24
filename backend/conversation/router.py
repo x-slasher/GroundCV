@@ -27,6 +27,7 @@ from core.tools import (
     answers_questions,
     bare_reply,
     count_choice,
+    names_open_item,
     none_of_them,
     reply_to_open,
 )
@@ -128,9 +129,9 @@ _FORGET_SAID = re.compile(
 )
 # A bare "make the CV now" after the analysis is going ahead with the build.
 _BUILD = re.compile(
-    r"^\W*(?:(?:ok(?:ay)?|so|just|please|now|then|alright)\W+)*"
-    r"(?:make|build|create|generate)\s+(?:(?:the|my|me\s+the|me\s+my)\s+)?"
-    r"(?:tailored\s+|new\s+|updated\s+)?(?:cv|resume)(?:\W+(?:now|please|then))*\W*$",
+    r"^\W*(?:(?:ok(?:ay)?|so|just|please|now|then|alright|yes)\W+)*(?:go\s+ahead"
+    r"|(?:make|build|create|generate)\s+(?:(?:the|my|me\s+the|me\s+my)\s+)?"
+    r"(?:tailored\s+|new\s+|updated\s+)?(?:cv|resume))(?:\W+(?:now|please|then))*\W*$",
     re.I,
 )
 BUILD_STATES = ("SHOW_RESULT", "GAP_QA", "PROPOSE_ADDITIONS")
@@ -376,10 +377,35 @@ async def route(
     ]
     routed = as_page_choice(short_question_not_jd(routed, text), text, state)
     routed = keep_confirm_no(routed, text, state)
+    routed = about_a_gap(routed, text, state)
     return [*intents, *merge_answers(routed, text)]
 
 
 ANSWER_INTENTS = ("answer", "skip")
+_CHANGE = re.compile(r"\b(?:change|remove|drop|delete|replace|reword|rewrite|edit)\b|\?", re.I)
+
+
+_MISREAD = ("edit_request", "off_topic", "correct_fact")
+# What a real correction of a job says. "I moved our checks from Selenium to Playwright" is none.
+_CORRECTS = re.compile(
+    r"\b(?:left|joined|started|wrong|incorrect|correct|mistake|should|not|title|dates?)\b"
+    r"|\b(?:19|20)\d{2}\b",
+    re.I,
+)
+
+
+def about_a_gap(routed: list[Intent], text: str, state: SessionState) -> list[Intent]:
+    """While the questions are open and nothing is written yet, there is nothing to edit: a
+    message that names an open item ("WordPress is so common I left it off") is about it."""
+    if len(routed) != 1 or routed[0].intent not in _MISREAD:
+        return routed
+    if routed[0].intent == "correct_fact" and _CORRECTS.search(text):
+        return routed
+    if state.conv_state not in ("SHOW_RESULT", "GAP_QA") or state.proposals or state.delivered:
+        return routed
+    if _CHANGE.search(text) or not names_open_item(text, state):
+        return routed
+    return [Intent(intent="answer", text=text, items=routed[0].items)]
 
 
 def merge_answers(routed: list[Intent], text: str) -> list[Intent]:

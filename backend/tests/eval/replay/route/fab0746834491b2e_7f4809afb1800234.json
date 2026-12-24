@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "edit_request",
+    "items": [],
+    "option": "",
+    "text": "remove the Kafka skill you added to my skills line"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "7f4809afb1800234a391e398507eb9bef2b49fb247121b3db34c55e4c97eddaf"
+}

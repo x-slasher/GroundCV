@@ -37,6 +37,7 @@ export interface ServerEvent {
   options?: string[];
   file_id?: string;
   name?: string;
+  message_id?: number | null; // set when chats are saved
   data?: { items?: ProposedLine[] } & Partial<ResultsView>;
 }
 

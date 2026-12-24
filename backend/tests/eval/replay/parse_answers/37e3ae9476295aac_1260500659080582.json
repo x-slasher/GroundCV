@@ -1,0 +1,26 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 4,
+    "kind": "work",
+    "level": "led",
+    "scale": "team of 2",
+    "status": "yes",
+    "text": "Airflow: I led our migration from cron jobs to Airflow, team of 2",
+    "what": "led our migration from cron jobs to Airflow",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   9
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "12605006590805827d77f5c22521bd58a93cc9a6ae3d199d4617674dd8c64dc3"
+}

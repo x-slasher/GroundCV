@@ -1,0 +1,24 @@
+{
+ "fixed_sha256": "9b02802ece9cbbdef0e50ab097b4a5335c427564e576133cbed0583ba6e0727d",
+ "prompt_name": "match_judge",
+ "response": {
+  "results": [
+   {
+    "fact_ids": [
+     "F012"
+    ],
+    "note": "Your CV shows training teams, which is a form of coaching, but not explicitly leading or supporting them in a broader sense.",
+    "requirement_id": "R11",
+    "status": "partial"
+   },
+   {
+    "fact_ids": [],
+    "note": "The CV does not show any experience planning work with product and operations stakeholders.",
+    "requirement_id": "R12",
+    "status": "missing"
+   }
+  ]
+ },
+ "schema": "JudgeReply",
+ "variables_sha256": "23518f126daedff1e1f544c3c82821999d2886225beddb6a6864f4bb9d262318"
+}

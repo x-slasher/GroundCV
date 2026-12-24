@@ -38,12 +38,14 @@ from core.gaps import (
     declines,  # noqa: F401  (the chat takes it from here)
     gap_items,
     mentioned,
+    names_skill,
     next_followup,
     no_answers,
     none_of_them,
     parse_answers,
     plain_name,
     said_together,
+    taken_back,
 )
 from core.ingest.pipeline import IngestResult, ingest
 from core.jd import JDCheck, company_name, likely_company, role_title
@@ -53,18 +55,21 @@ from core.match import MatchConfig
 from core.questions import (
     MAX_CONFIRM,
     answers_questions,
+    ask_about,
     ask_again,
     build_questions,
     complete,
     fill_missing,
     points_back,
     read_reply,
+    real_place,
     reply_to_open,
     same_ask,
     split_reply,
 )
 from core.results import build_view
 from core.retrieval.dense import EmbeddingCache
+from core.same_facts import keeps_the_facts
 from core.schemas import (
     Answer,
     FactBank,
@@ -74,6 +79,7 @@ from core.schemas import (
     ResultsView,
 )
 from core.score import OTHER_CATEGORIES, compute_score
+from core.store.history import SAVE_SETTING, ChatHistory, delete_saved_chats
 from core.store.profile import Profile
 from core.store.session import CorrectionRecord, Reading, SessionState, SessionStore
 from core.years import evaluate_years
@@ -89,7 +95,9 @@ __all__ = [
     "bare_reply",
     "build_questions",
     "count_choice",
+    "keeps_the_facts",
     "none_of_them",
+    "names_open_item",
     "plain_name",
     "reply_to_open",
     "same_ask",
@@ -117,6 +125,11 @@ class ToolContext:
     cache: EmbeddingCache = field(default_factory=EmbeddingCache)
     today: date | None = None
     match_config: MatchConfig | None = None
+    history: ChatHistory | None = None  # saved chats; None where there is no conversation
+
+    @property
+    def saves_chats(self) -> bool:
+        return self.history is not None and bool(self.profile.get_setting(SAVE_SETTING, True))
 
     def config(self) -> MatchConfig:
         if self.match_config is None:
@@ -265,6 +278,26 @@ def _open_items(ctx: ToolContext, state: SessionState) -> tuple[list[GapItem], l
 
 # ---------------------------------------------------------------------------
 # Tools
+
+
+_ASKED = {"text", "type", "category", "listed"}
+
+
+def names_open_item(text: str, state: SessionState) -> bool:
+    """The message names something the CV doesn't fully show yet."""
+    if state.view is None:
+        return False
+    words = re.sub(r"\d+", " ", text)  # by name, not by number
+    return any(
+        mentioned(
+            GapItem(
+                i.number, Requirement(id=i.requirement_id, **i.model_dump(include=_ASKED)), i.group
+            ),
+            words,
+        )
+        for i in state.view.items
+        if i.group in ("partial", "missing")
+    )
 
 
 class AnalyzeInput(BaseModel):
@@ -448,6 +481,7 @@ class RecordAnswersTool(Tool):
 
     async def run(self, ctx: ToolContext, state: SessionState, data: MessageInput) -> RecordOutput:
         items, _ = _open_items(ctx, state)
+        items = [*items, *_answered_items(state, data.message)]
         open_items = items
         assert state.view is not None
         focus, state.focus = state.focus, None
@@ -473,22 +507,36 @@ class RecordAnswersTool(Tool):
             else:
                 items = pending
         others = state.view.group("other")
+        waiting = state.questions if asking else []  # numbered as on screen
+        last = next_followup(state.answers) if state.pending_followup else None
+        asked_last = last[2] if last else focus.text if focus is not None else ""
         batch = _plain_reply(state, data.message, open_items)
         read = None
         if parts:
             read = read_reply(parts, open_items, state.view, _bank(ctx))
             batch = read.batch
             if read.rest:
-                more = await parse_answers(read.rest, items, ctx.llm, others, exempt)
+                # Only the questions it answers: without its number, "yes to both" was read as
+                # an answer to another question, and that skill was noted.
+                about_these = [q for q, _ in parts] if asking else []
+                more = await parse_answers(
+                    read.rest, items, ctx.llm, others, exempt, about_these, asked_last
+                )
                 known = {a.item_number for a in batch.answers}
                 more.answers = batch.answers + [
                     a for a in more.answers if a.item_number not in known
                 ]
                 batch = more
         elif batch is None:
-            batch = await parse_answers(data.message, items, ctx.llm, others, exempt)
+            batch = await parse_answers(
+                data.message, items, ctx.llm, others, exempt, waiting, asked_last
+            )
         if pending and not exempt:
             _place_reply(state, batch, data.message, _bank(ctx))
+        if state.pending_followup and not parts:
+            _settle_place(state, batch, items)
+        if taken_back(data.message):
+            _take_back(state, batch, items, data.message)
         out = RecordOutput(
             clarification=batch.clarification(),
             skipped=list(batch.skipped),
@@ -496,6 +544,8 @@ class RecordAnswersTool(Tool):
             count="all" if batch.count_all else "none" if batch.count_none else "",
             unclear_yes=state.asked == "experience" and bare_reply(data.message) == "yes",
         )
+        for told_place in batch.answers:
+            told_place.where = real_place(told_place.where, _bank(ctx))
         copies = complete(batch, parts, open_items, state.questions)
         mates: list[Answer] = []
         noted: dict[tuple[str, str], list[str]] = {}  # (place, the reply) -> names said together
@@ -518,6 +568,9 @@ class RecordAnswersTool(Tool):
                     "I couldn't tell which question that answers. Start with its number, such "
                     'as "1 yes, at" and the company or project.'
                 )
+        if batch.unclear and state.focus is None:
+            state.focus = ask_about(batch.unclear, state.questions, open_items)
+            out.clarification = state.focus.text
         if state.pending_followup and not parts:
             mates = _same_reply(state, batch.answers, data.message, open_items)
         not_counted = {o.requirement_id for o in others}
@@ -531,6 +584,13 @@ class RecordAnswersTool(Tool):
             question.answered |= set(question.items) in replied or bool(told & set(question.items))
         absent = {i.number: i.absent for i in state.view.items}
         for answer in [*batch.answers, *mates, *copies]:
+            if answer.status == "yes" and answer.level is None:
+                # "Have you used it?" "Yes, at Company B": a use, the lowest claim a line can
+                # make. Words that say more or less were read already (PLAN 4.5).
+                # Without a place it is asked where, also when the model called it a skill.
+                bare = answer.kind == "skill" and not answer.where.strip()
+                kind = "work" if bare else answer.kind
+                answer = answer.model_copy(update={"level": "used", "kind": kind})
             previous = session.get(answer.key)
             if previous is not None and state.pending_followup == answer.key:
                 answer = _merge(previous, answer)
@@ -587,6 +647,21 @@ class RecordAnswersTool(Tool):
         return out
 
 
+def _answered_items(state: SessionState, message: str) -> list[GapItem]:
+    """Items a yes of this session covers that the message names again: people can take an
+    answer back ("scratch that, I never used it"), and the last word counts (hard rule 1)."""
+    assert state.view is not None
+    said = {a.key for a in state.answers if a.status == "yes"}
+    by_id = {r.id: r for r in state.requirements}
+    found = [
+        GapItem(i.number, by_id[i.requirement_id], i.group, i.evidence, i.note)
+        for i in state.view.items
+        if i.group == "matched" and i.requirement_id in by_id
+        if by_id[i.requirement_id].key in said
+    ]
+    return [i for i in found if names_skill(i, message)]
+
+
 def _plain_reply(state: SessionState, message: str, items: Sequence[GapItem]) -> ParsedBatch | None:
     """Short replies whose meaning code knows: "count them", "none of them", and a plain yes or
     no to the question just asked. None: the model reads the message."""
@@ -607,7 +682,12 @@ def _plain_reply(state: SessionState, message: str, items: Sequence[GapItem]) ->
     return ParsedBatch() if bare == "yes" else None
 
 
-def _place_reply(state: SessionState, batch: ParsedBatch, message: str, bank: FactBank) -> None:
+def _place_reply(
+    state: SessionState,
+    batch: ParsedBatch,
+    message: str,
+    bank: FactBank,
+) -> None:
     """The reply to an open follow-up is about that follow-up, also when the model finds no skill
     in it ("at Company A, for the shop pages") or leaves the place out."""
     previous = next((a for a in state.answers if a.key == state.pending_followup), None)
@@ -622,6 +702,43 @@ def _place_reply(state: SessionState, batch: ParsedBatch, message: str, bank: Fa
     batch.answers = [a for a in batch.answers if a is not mine]
     batch.answers.append(_merge(mine, filled) if mine else filled)
     batch.unmapped = [u for u in batch.unmapped if u.strip().lower() not in message.lower()]
+
+
+def _take_back(
+    state: SessionState, batch: ParsedBatch, items: Sequence[GapItem], message: str
+) -> None:
+    """ "Scratch that, X was only a course, I never used it": the yes given before ends, also when
+    the model is unsure or the course reads as a little experience. A corrected place ("scratch
+    that, it was at Company B") stays a yes."""
+    said_yes = {a.key for a in state.answers if a.status == "yes"}
+    weak = {a.key for a in batch.answers if a.status == "yes" and a.level == "familiar"}
+    back = [
+        i
+        for i in items
+        if i.requirement.key in said_yes
+        and (i.number in batch.unclear or i.requirement.key in weak)
+    ]
+    ended = {i.requirement.key for i in back}
+    batch.answers = [a for a in batch.answers if a.key not in ended]
+    batch.answers += no_answers(back, message)
+    batch.unclear = [n for n in batch.unclear if n not in {i.number for i in back}]
+    if any(a.status == "no" and a.key in said_yes for a in batch.answers):
+        # "Scratch that" and "I never used it at work" are about the answer just taken back.
+        batch.unmapped = [u for u in batch.unmapped if not (taken_back(u) or points_back([u]))]
+
+
+def _settle_place(state: SessionState, batch: ParsedBatch, items: Sequence[GapItem]) -> None:
+    """ "Company A" after "Where did you use X and Y?" was the answer: it is no unknown skill,
+    and what the same question asked about is not unclear either."""
+    previous = next((a for a in state.answers if a.key == state.pending_followup), None)
+    mine = next((a for a in batch.answers if a.key == state.pending_followup), None)
+    if previous is None or mine is None or mine.status != "yes" or not mine.where.strip():
+        return
+    place = skill_key(mine.where)
+    batch.unmapped = [u for u in batch.unmapped if skill_key(u) not in place]
+    keys = {a.key for a in said_together(previous, state.answers)}
+    same = {i.number for i in items if i.requirement.key in keys}
+    batch.unclear = [n for n in batch.unclear if n not in same]
 
 
 def _same_reply(
@@ -866,7 +983,7 @@ class DeleteOutput(BaseModel):
 @register
 class DeleteProfileTool(Tool):
     name = "delete_profile"
-    description = "Delete the whole profile: CV copy, facts, answers and settings."
+    description = "Delete the whole profile: CV copy, facts, answers, settings and saved chats."
     input_model = DeleteInput
     output_model = DeleteOutput
 
@@ -875,9 +992,17 @@ class DeleteProfileTool(Tool):
             return DeleteOutput(
                 deleted=False, message="Please confirm that you want to delete everything."
             )
+        saving = ctx.profile.get_setting(SAVE_SETTING, True)
         ctx.profile.delete_profile()
+        if not saving:  # "don't save my chats" is not undone by deleting everything
+            ctx.profile.set_setting(SAVE_SETTING, False)
+        if ctx.history is not None:
+            ctx.history.delete_all()
+        else:
+            delete_saved_chats(ctx.settings)
         ctx.sessions.clear(state.session_id)
         state.new_job()
+        state.chat_id = None
         state.cv_path = None
         return DeleteOutput(deleted=True, message="Your profile has been deleted.")
 

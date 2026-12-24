@@ -1,0 +1,26 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 6,
+    "kind": "work",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "Playwright yes, I set up our e2e tests at Orchid Learning",
+    "what": "set up our e2e tests",
+    "when": "",
+    "where": "Orchid Learning"
+   }
+  ],
+  "count": [
+   10
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "10f09497a1aaa734f77296b85996715a5c4bb2613b44c01c7baf2b8a1be41184"
+}

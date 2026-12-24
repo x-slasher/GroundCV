@@ -1,0 +1,38 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 9,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "skip",
+    "text": "skip 9",
+    "what": "",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 12,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "skip",
+    "text": "and 12",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   13,
+   14
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "c2e53105238e4c0add218fe3b35a5254ea744e6793fc5f0ed980f7815ee99c09"
+}

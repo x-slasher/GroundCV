@@ -1,0 +1,19 @@
+{
+ "fixed_sha256": "d83bf1149e0fc115a2e00d963b2f691c84fda41a84d8036d2f463988139c4c9f",
+ "prompt_name": "agent_step",
+ "response": {
+  "action": "call",
+  "drop_bullets": [],
+  "format": "",
+  "instruction": "make it more impressive, say it handled millions of events",
+  "keep_extra_page": false,
+  "message": "",
+  "number": 1,
+  "question": "",
+  "reason": "",
+  "remove": [],
+  "tool": "revise_addition"
+ },
+ "schema": "AgentStep",
+ "variables_sha256": "fb75b30114abfb60e40d36b77e584e0fdec9a320231543349e026d32dd331f88"
+}

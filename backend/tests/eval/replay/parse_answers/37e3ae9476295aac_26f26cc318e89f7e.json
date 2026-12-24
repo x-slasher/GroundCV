@@ -1,0 +1,28 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 12,
+    "kind": "work",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "12 no",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   13
+  ],
+  "count_all": false,
+  "unmapped": [
+   "count the degree"
+  ]
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "26f26cc318e89f7ee41a594322d553e7ddfa18f9c2379810a9e202e52eea9f30"
+}

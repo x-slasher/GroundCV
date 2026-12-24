@@ -62,11 +62,12 @@ async def _settled(found=FOUND, post=POST):
 
 
 async def test_s13_t22_tools_in_duties_are_nice_to_have() -> None:
-    """S13-T22: a must-have comes from the requirements section; duty sentences that name no
-    tool are skipped, as the job post reader is told to."""
+    """S13-T22: a must-have comes from the requirements section; a duty sentence that names no
+    tool never is one. At most two of them are listed, as nice to have (DECISIONS 46)."""
     got = await _settled()
     assert got["Terraform"].type == "nice"
-    assert not any("house rules" in t or "Connectors team" in t for t in got)
+    duties = [r for r in got.values() if r.duty]
+    assert 0 < len(duties) <= 2 and all(r.type == "nice" for r in duties)
     asked = "Experience leading a group of developers"
     assert got[asked].type == "must"  # the requirements line that led to nothing
     assert got["Code review"].type == got["Load testing"].type == "must"

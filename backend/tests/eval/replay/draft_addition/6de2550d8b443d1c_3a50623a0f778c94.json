@@ -2,7 +2,7 @@
  "fixed_sha256": "6de2550d8b443d1c0586a2355cd256a5088efd3c40f0d34475805e0aa4bf84b9",
  "prompt_name": "draft_addition",
  "response": {
-  "text": "Built order event processing on Kafka, handling about 50k events a day."
+  "text": "Processed order events on Kafka at Company B, handling about 50k a day."
  },
  "schema": "DraftReply",
  "variables_sha256": "3a50623a0f778c94a7f3cc56fc94ecdf3a2043df1f3d52e2648fb935615f5b80"

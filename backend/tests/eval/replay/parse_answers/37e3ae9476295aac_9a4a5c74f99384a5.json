@@ -1,0 +1,37 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 10,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "10 yes",
+    "what": "",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 11,
+    "kind": "skill",
+    "level": "production",
+    "scale": "",
+    "status": "yes",
+    "text": "11 yes",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   13
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "9a4a5c74f99384a5c0406a9db94ae04104b5b523070749e6a3e5feef1299e789"
+}

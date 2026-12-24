@@ -19,9 +19,9 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from core import tracing
 from core.budget import chunk, estimate_messages, estimate_tokens
@@ -40,7 +40,7 @@ log = logging.getLogger(__name__)
 EXTRACT_OUTPUT_TOKENS = 1024
 # Stage 11: bump when a code change alters what extraction returns, so stored results from
 # an older version are not reused (see `extraction_key`).
-EXTRACT_VERSION = 1
+EXTRACT_VERSION = 2
 SKILL_ITEM_MAX_WORDS = 5
 SKILL_ITEM_MAX_CHARS = 40
 _SKILL_SEPARATORS = re.compile(r"\s*[,;|•·▪]\s*")
@@ -83,6 +83,57 @@ class ExtractedFact(BaseModel):
 
 class ExtractReply(BaseModel):
     facts: list[ExtractedFact]
+
+
+def _write_all(schema: dict[str, Any]) -> None:
+    schema["required"] = list(schema["properties"])
+
+
+class _Line(BaseModel):
+    """What one section's lines can hold. The reply format asks for these fields and no others:
+    writing the empty ones of the other sections took a third of the reading time."""
+
+    model_config = ConfigDict(json_schema_extra=_write_all)
+
+    address: str
+    kind: Literal["role", "bullet", "education", "skill", "other"]
+
+
+class _JobLine(_Line):
+    title: str = ""
+    company: str = ""
+    start: str = ""
+    end: str = ""
+
+
+class _EducationLine(_Line):
+    institute: str = ""
+    degree: str = ""
+    result: str = ""
+    year: str = ""
+
+
+class _SkillLine(_Line):
+    name: str = ""
+
+
+class JobLines(BaseModel):
+    facts: list[_JobLine]
+
+
+class EducationLines(BaseModel):
+    facts: list[_EducationLine]
+
+
+class SkillLines(BaseModel):
+    facts: list[_SkillLine]
+
+
+SECTION_REPLIES: dict[str, type[JobLines | EducationLines | SkillLines]] = {
+    "experience": JobLines,
+    "education": EducationLines,
+    "skills": SkillLines,
+}
 
 
 def clean_text(text: str) -> str:
@@ -140,19 +191,19 @@ class _Builder:
             reply = await self.llm.chat(
                 "extract_cv",
                 messages,
-                ExtractReply,
+                SECTION_REPLIES[section],
                 READING_TEMPERATURE,
                 max_output_tokens=EXTRACT_OUTPUT_TOKENS,
             )
             self.calls += 1
-            assert isinstance(reply, ExtractReply)
+            assert isinstance(reply, JobLines | EducationLines | SkillLines)
             dropped = 0
             for item in reply.facts:
                 address = item.address.strip()
                 if address not in allowed:
                     dropped += 1
                     continue
-                out.setdefault(address, item)
+                out.setdefault(address, ExtractedFact(**item.model_dump()))
             if dropped:
                 log.warning("extract dropped facts with unknown addresses count=%d", dropped)
         return out

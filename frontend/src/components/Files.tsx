@@ -37,7 +37,7 @@ export function Download({ href, name }: { href: string; name: string }) {
   return (
     <a className="download" href={href} download>
       <span className="download-type">{fileType(name)}</span>
-      <span>Download {name}</span>
+      <span className="download-name">Download {name}</span>
     </a>
   );
 }

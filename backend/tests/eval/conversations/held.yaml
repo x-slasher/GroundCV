@@ -1,0 +1,145 @@
+# Chats kept aside: never tune on them, and never read which ones fail. The command prints only
+# counts for this file. Same format as dev.yaml.
+
+jobs:
+  weather_platform:
+    cv: cv_textbox_sidebar
+    post: |
+      Platform Engineer, Example Weather Network
+
+      We measure wind and rain at 4,000 stations and turn the numbers into forecasts.
+
+      What you will do
+      - Run the clusters that serve forecasts to airports.
+      - Keep secrets safe with Vault.
+      - Help product teams ship without waiting for us.
+
+      What you need
+      - Kubernetes
+      - Go
+      - AWS
+      - Prometheus
+
+      Bonus
+      - Istio
+      - Ansible
+    reading: {Kubernetes: matched, Go: matched, AWS: missing, Prometheus: missing, Istio: missing, Ansible: missing}
+    score: [3.0, 6.0]
+  library_assistant:
+    cv: cv_student
+    post: |
+      Office Assistant, Example City Library
+
+      The library lends 300,000 books a year and runs reading groups for all ages.
+
+      We need a friendly person at the heart of our team. You are good with Excel and PowerPoint. You have experience in customer service. You have used at least one of Outlook or Gmail for shared inboxes. Experience with Mailchimp or Canva is welcome.
+    reading: {Excel: matched, PowerPoint: missing, Customer service: matched, Outlook: missing}
+    score: [4.5, 8.0]
+  parcel_fullstack:
+    cv: cv_layout_table
+    post: |
+      Full Stack Developer, Example Parcel Lockers
+
+      Our lockers stand outside 600 shops, so people can pick up a parcel at any hour. You will work on the app that opens the doors and on the pages our drivers use.
+
+      Must have
+      - Python
+      - Django
+      - Vue.js
+      - Azure or Google Cloud
+
+      Nice to have
+      - Elasticsearch
+      - RabbitMQ
+      - Docker
+    reading: {Python: matched, Django: matched, Vue.js: missing, Azure: missing, Elasticsearch: missing, RabbitMQ: missing, Docker: matched}
+    score: [4.0, 6.5]
+
+chats:
+  - id: weather-basic
+    job: weather_platform
+    tags: [too-basic, both]
+    steps:
+      - say: "istio and ansible? come on, that goes without saying"
+        records: {Istio: not_yes, Ansible: not_yes}
+        asks: true
+        never_says: ["job's list"]
+      - say: "I've used the two of them at Lantern Systems"
+        records: {Istio: "yes", Ansible: "yes", AWS: none}
+        where: {Istio: Lantern, Ansible: Lantern}
+        score: up
+  - id: weather-mixed
+    job: weather_platform
+    tags: [yes-and-no, typos]
+    steps:
+      - say: "aws sure, all of Fable Games ran on it. promethus nope"
+        records: {AWS: "yes", Prometheus: "no"}
+        where: {AWS: Fable}
+        score: up
+      - finish: true
+        lines: ["AWS"]
+        lines_not: ["Prometheus", "Istio", "Ansible"]
+  - id: weather-older
+    job: weather_platform
+    tags: [older-question, duty-heavy]
+    steps:
+      - say: "ansible, at Fable Games to set up the build servers"
+        records: {Ansible: "yes", AWS: none}
+        where: {Ansible: Fable}
+        score: up
+      - say: "and going back to the AWS one: no"
+        records: {AWS: "no", Ansible: "yes"}
+  - id: library-basic
+    job: library_assistant
+    tags: [too-basic, no-bullets, non-tech]
+    steps:
+      - say: "who can't use powerpoint these days"
+        records: {PowerPoint: not_yes}
+        asks: true
+        never_says: ["job's list"]
+      - say: "yeah I can, I made slides for my university course"
+        records: {PowerPoint: "yes"}
+        score: up
+  - id: library-one-of
+    job: library_assistant
+    tags: [one-of, no-bullets, non-tech]
+    steps:
+      - say: "gmail for the student society inbox, never outlook"
+        records: {Gmail: "yes", Outlook: not_yes, PowerPoint: none}
+        score: up
+      - finish: true
+        lines: ["Gmail"]
+        lines_not: ["Outlook", "PowerPoint", "Mailchimp"]
+  - id: library-question
+    job: library_assistant
+    tags: [question, non-tech]
+    steps:
+      - say: "is powerpoint really that important for them?"
+        records: {PowerPoint: none}
+        score: same
+        kind: career
+  - id: parcel-place
+    job: parcel_fullstack
+    tags: [place-only, both]
+    steps:
+      - say: "rabbitmq and elasticsearch yes"
+        records: {RabbitMQ: "yes", Elasticsearch: "yes", Vue.js: none}
+        asks: true
+      - say: "Meadow Health, for the reminders"
+        where: {RabbitMQ: Meadow, Elasticsearch: Meadow}
+        score: up
+  - id: parcel-one-of
+    job: parcel_fullstack
+    tags: [one-of]
+    steps:
+      - say: "Azure at Pennine Retail, we hosted the stock app there. Vue I only looked at once"
+        records: {Azure: "yes", Google Cloud: not_yes}
+        where: {Azure: Pennine}
+        score: up
+  - id: parcel-hint
+    job: parcel_fullstack
+    tags: [hint]
+    steps:
+      - say: "the team next to mine used vue"
+        records: {Vue.js: not_yes}
+        score: same

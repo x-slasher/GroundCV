@@ -1,0 +1,37 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 4,
+    "kind": "work",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "4 yes, I run the weekly HubSpot emails at Example Foods",
+    "what": "run the weekly HubSpot emails",
+    "when": "",
+    "where": "Example Foods"
+   },
+   {
+    "item": 7,
+    "kind": "work",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "7 no",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   9
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "9352d3a119dc034b4411cdf1444c66227035723e2a74470eb93e44224020e5f3"
+}

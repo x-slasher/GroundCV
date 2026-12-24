@@ -9,6 +9,12 @@
 - GET /api/my-data -> everything stored about the user (Stage 12)
 - POST /api/my-data/forget {key}, POST /api/my-data/delete {confirm} -> forget one answer or
   delete everything, through the same tools and lock as the chat
+- GET /api/chats?q= -> saved chats; GET /api/chats/{id} -> one with its messages (Stage 14)
+- POST /api/chats/{id}/rename {title}, POST /api/chats/{id}/delete {confirm}
+- GET /api/chats/{id}/files/{file_id} -> a file delivered in that chat
+- POST /api/messages/{id}/check {rating, better} -> mark a reply good or wrong
+- GET /api/checked-replies -> the marked replies as JSON lines
+- POST /api/saving {on} -> save chats or not
 - GET /api/health -> Ollama reachable, models present, LibreOffice present
 - / -> the built web app (frontend/dist)
 
@@ -33,7 +39,7 @@ import httpx
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
 
 from api.guard import LocalOnly
@@ -44,6 +50,7 @@ from core.logging import setup_logging
 from core.models.loader import is_installed, load_registry
 from core.my_data import MyData, my_data
 from core.store.cleanup import cleanup_loop
+from core.store.history import SAVE_SETTING, ChatHistory, Rating, SavedChat
 from core.store.profile import Profile
 from core.store.session import FileSessionStore
 from core.tools import ToolContext
@@ -59,6 +66,7 @@ CHUNK = 64 * 1024
 class MessageIn(BaseModel):
     text: str = ""
     file_id: str | None = None
+    new_chat: bool = False
 
 
 class ForgetIn(BaseModel):
@@ -69,6 +77,19 @@ class DeleteIn(BaseModel):
     confirm: bool = False
 
 
+class TitleIn(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+
+
+class CheckIn(BaseModel):
+    rating: Rating
+    better: str = Field(default="", max_length=20_000)
+
+
+class SavingIn(BaseModel):
+    on: bool
+
+
 class State:
     """Objects shared by the requests of one server process."""
 
@@ -77,7 +98,10 @@ class State:
         self.app_ctx = app_ctx
         self.profile = Profile(settings)
         self.sessions = FileSessionStore(settings.home_dir / "sessions")
-        self.engine = Engine(ToolContext(app_ctx.llm, settings, self.profile, self.sessions))
+        self.history = ChatHistory(settings)
+        self.engine = Engine(
+            ToolContext(app_ctx.llm, settings, self.profile, self.sessions, history=self.history)
+        )
         self.cleaner: asyncio.Task | None = None
 
     def session_dir(self, session_id: str) -> Path:
@@ -175,6 +199,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             state.cleaner.cancel()
             state.profile.close()
+            state.history.close()
             await state.app_ctx.aclose()
 
     app = FastAPI(
@@ -244,7 +269,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         attachments = [str(state.lookup(session_id, body.file_id))] if body.file_id else []
 
         async def events() -> AsyncIterator[dict[str, str]]:
-            async for event in state.engine.handle(session_id, body.text, attachments):
+            async for event in state.engine.handle(
+                session_id, body.text, attachments, body.new_chat
+            ):
                 payload = event.model_dump(mode="json")
                 if event.path:
                     path = Path(event.path)
@@ -285,6 +312,74 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not result.deleted:
             raise HTTPException(status_code=400, detail=result.message)
         return {"deleted": True}
+
+    # -- saved chats (Stage 14) ------------------------------------------------
+
+    @app.get("/api/chats")
+    async def chats(request: Request, response: Response, q: str = "") -> dict[str, Any]:
+        state = st(request)
+        response.headers["Cache-Control"] = "no-store"
+        live = state.sessions.get(ACTIVE_SESSION).chat_id
+        return {
+            "saving": bool(state.profile.get_setting(SAVE_SETTING, True)),
+            "live": live if state.history.exists(live) else None,
+            "running": state.engine.is_busy(ACTIVE_SESSION),
+            "chats": [c.model_dump() for c in state.history.chats(q[:200])],
+        }
+
+    @app.get("/api/chats/{chat_id}")
+    async def chat(chat_id: str, request: Request, response: Response) -> SavedChat:
+        response.headers["Cache-Control"] = "no-store"
+        found = st(request).history.chat(chat_id)
+        if found is None:
+            raise HTTPException(status_code=404, detail="That chat is not there any more.")
+        return found
+
+    @app.post("/api/chats/{chat_id}/rename")
+    async def rename(chat_id: str, body: TitleIn, request: Request) -> dict[str, bool]:
+        if not st(request).history.set_title(chat_id, body.title, "user"):
+            raise HTTPException(status_code=404, detail="That chat could not be renamed.")
+        return {"renamed": True}
+
+    @app.post("/api/chats/{chat_id}/delete")
+    async def delete_chat(chat_id: str, body: DeleteIn, request: Request) -> dict[str, bool]:
+        if not body.confirm:
+            raise HTTPException(
+                status_code=400, detail="Please confirm that you want to delete it."
+            )
+        deleted = await st(request).engine.delete_chat(chat_id, ACTIVE_SESSION)
+        if deleted is None:
+            raise HTTPException(status_code=409, detail=BUSY_REPLY)
+        if not deleted:
+            raise HTTPException(status_code=404, detail="That chat is not there any more.")
+        return {"deleted": True}
+
+    @app.get("/api/chats/{chat_id}/files/{file_id}")
+    async def chat_file(chat_id: str, file_id: str, request: Request) -> FileResponse:
+        path = st(request).history.file(chat_id, file_id)
+        if path is None:
+            raise HTTPException(status_code=404, detail="File not found.")
+        return FileResponse(path, filename=path.name)
+
+    @app.post("/api/messages/{message_id}/check")
+    async def check(message_id: int, body: CheckIn, request: Request) -> dict[str, bool]:
+        if not st(request).history.rate(message_id, body.rating, body.better):
+            raise HTTPException(status_code=404, detail="That reply is not saved.")
+        return {"saved": True}
+
+    @app.get("/api/checked-replies")
+    async def checked_replies(request: Request) -> Response:
+        lines = [json.dumps(c, ensure_ascii=False) + "\n" for c in st(request).history.checked()]
+        headers = {
+            "Content-Disposition": 'attachment; filename="groundcv_checked_replies.jsonl"',
+            "Cache-Control": "no-store",
+        }
+        return Response("".join(lines), media_type="application/x-ndjson", headers=headers)
+
+    @app.post("/api/saving")
+    async def saving(body: SavingIn, request: Request) -> dict[str, bool]:
+        st(request).profile.set_setting(SAVE_SETTING, body.on)
+        return {"saving": body.on}
 
     @app.get("/api/health")
     async def health(request: Request) -> dict[str, Any]:

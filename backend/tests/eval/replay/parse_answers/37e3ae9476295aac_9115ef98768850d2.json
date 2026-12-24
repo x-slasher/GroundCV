@@ -1,0 +1,29 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 12,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "add Terraform as well",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   13,
+   14
+  ],
+  "count_all": false,
+  "unmapped": [
+   "add Terraform as well"
+  ]
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "9115ef98768850d275ede5c013c4efafaa4098da6b3aa3c47d654ecc7306338a"
+}

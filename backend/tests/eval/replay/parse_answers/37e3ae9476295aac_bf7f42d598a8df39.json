@@ -1,0 +1,48 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 4,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "no to 4",
+    "what": "",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 5,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "no to 5",
+    "what": "",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 6,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "no to 6",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   9
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "bf7f42d598a8df3934a046d0bdaebd72d48d0b1053f837dc0385ad66565dec5d"
+}

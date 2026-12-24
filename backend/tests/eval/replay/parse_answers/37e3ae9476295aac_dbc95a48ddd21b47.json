@@ -1,0 +1,27 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 11,
+    "kind": "work",
+    "level": "production",
+    "scale": "",
+    "status": "yes",
+    "text": "11: I set up our EKS clusters at Company B and ran them in production for 3 years",
+    "what": "set up our EKS clusters",
+    "when": "3 years",
+    "where": "Company B"
+   }
+  ],
+  "count": [
+   13,
+   14
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "dbc95a48ddd21b47f63b5a0136d960b579b89bf7ee9774b19f711bb097d29709"
+}

@@ -1,0 +1,26 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 6,
+    "kind": "work",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "BigQuery no, never used Snowflake either",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   9
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "75ebd089112a631ccb8c020f59bd73968f75dd4bbe14e55903468a26af12c60b"
+}

@@ -1,14 +1,14 @@
 {
  "config": "configured",
  "metrics": {
-  "label_agreement": 0.9137931034482759,
-  "label_agreement/cv_single_column": 0.9333333333333333,
-  "label_agreement/cv_textbox_sidebar": 0.8928571428571429,
-  "recall_at_5": 0.9130434782608695,
+  "label_agreement": 0.9482758620689655,
+  "label_agreement/cv_single_column": 0.9666666666666667,
+  "label_agreement/cv_textbox_sidebar": 0.9285714285714286,
+  "recall_at_5": 0.8846153846153846,
   "schema_errors": 0.0,
-  "judge_calls": 6.0,
-  "median_seconds_per_jd": 58.14796739749909,
-  "median_prompt_eval_seconds": 5.22719
+  "judge_calls": 8.0,
+  "median_seconds_per_jd": 57.966158593993896,
+  "median_prompt_eval_seconds": 4.214962999
  },
  "pairs": [
   {
@@ -17,7 +17,7 @@
    "agreed": 11,
    "total": 11,
    "judge_calls": 1,
-   "seconds": 57.12,
+   "seconds": 56.82,
    "error": "",
    "rows": [
     {
@@ -127,7 +127,7 @@
    "agreed": 8,
    "total": 9,
    "judge_calls": 1,
-   "seconds": 59.17,
+   "seconds": 59.11,
    "error": "",
    "rows": [
     {
@@ -216,19 +216,19 @@
   {
    "jd": "fundamentals_engineer",
    "cv": "cv_single_column",
-   "agreed": 8,
+   "agreed": 9,
    "total": 10,
-   "judge_calls": 1,
-   "seconds": 67.16,
+   "judge_calls": 2,
+   "seconds": 74.24,
    "error": "",
    "rows": [
     {
      "phrase": "Good grasp of data structures and algorithms",
-     "expected": "missing",
+     "expected": "partial",
      "got": "partial",
      "requirement": "Good grasp of data structures and algorithms",
      "method": "degree",
-     "recall_hit": null,
+     "recall_hit": false,
      "requirement_id": "R1"
     },
     {
@@ -242,11 +242,11 @@
     },
     {
      "phrase": "Solid knowledge of object-oriented programming",
-     "expected": "missing",
+     "expected": "partial",
      "got": "partial",
      "requirement": "Solid knowledge of object-oriented programming",
      "method": "judge",
-     "recall_hit": null,
+     "recall_hit": true,
      "requirement_id": "R3"
     },
     {
@@ -270,7 +270,7 @@
     {
      "phrase": "Ability to write and follow technical documentation",
      "expected": "partial",
-     "got": "partial",
+     "got": "missing",
      "requirement": "Ability to write and follow technical documentation",
      "method": "judge",
      "recall_hit": false,
@@ -317,10 +317,10 @@
   {
    "jd": "fundamentals_engineer",
    "cv": "cv_textbox_sidebar",
-   "agreed": 6,
+   "agreed": 7,
    "total": 8,
-   "judge_calls": 1,
-   "seconds": 62.52,
+   "judge_calls": 2,
+   "seconds": 69.61,
    "error": "",
    "rows": [
     {
@@ -343,11 +343,11 @@
     },
     {
      "phrase": "Solid knowledge of object-oriented programming",
-     "expected": "missing",
+     "expected": "partial",
      "got": "partial",
      "requirement": "Solid knowledge of object-oriented programming",
      "method": "judge",
-     "recall_hit": null,
+     "recall_hit": true,
      "requirement_id": "R3"
     },
     {
@@ -403,7 +403,7 @@
    "agreed": 9,
    "total": 9,
    "judge_calls": 1,
-   "seconds": 51.92,
+   "seconds": 52.0,
    "error": "",
    "rows": [
     {
@@ -495,7 +495,7 @@
    "agreed": 11,
    "total": 11,
    "judge_calls": 1,
-   "seconds": 46.52,
+   "seconds": 46.79,
    "error": "",
    "rows": [
     {

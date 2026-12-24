@@ -1,0 +1,38 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 10,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "Kafka no",
+    "what": "",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 12,
+    "kind": "work",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "Terraform yes, at Company A I wrote the modules for our staging environment",
+    "what": "wrote the modules for our staging environment",
+    "when": "",
+    "where": "Company A"
+   }
+  ],
+  "count": [
+   13,
+   14
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "723fe3b65d643da48028827a9430438c532fa3ad32466ed159d9f1838aa25ed2"
+}

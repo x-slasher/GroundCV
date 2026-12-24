@@ -1,0 +1,27 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 9,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "skip",
+    "text": "I'd rather not answer 9",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   13,
+   14
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "e3e731f196d743695665ee235167a0d8e48a3c7cf019016234a81f886159c1b6"
+}

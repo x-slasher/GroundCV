@@ -1,0 +1,24 @@
+{
+ "fixed_sha256": "9b02802ece9cbbdef0e50ab097b4a5335c427564e576133cbed0583ba6e0727d",
+ "prompt_name": "match_judge",
+ "response": {
+  "results": [
+   {
+    "fact_ids": [],
+    "note": "",
+    "requirement_id": "R11",
+    "status": "missing"
+   },
+   {
+    "fact_ids": [
+     "F006"
+    ],
+    "note": "Your CV shows writing data quality checks, which is related to testing, but not explicitly writing tests for release confidence.",
+    "requirement_id": "R12",
+    "status": "partial"
+   }
+  ]
+ },
+ "schema": "JudgeReply",
+ "variables_sha256": "0e4229fda3cee9ebb710b7be72ed89bd5ccacfb155d800b34cee8cfd9cda965b"
+}

@@ -1,0 +1,27 @@
+{
+ "fixed_sha256": "9b02802ece9cbbdef0e50ab097b4a5335c427564e576133cbed0583ba6e0727d",
+ "prompt_name": "match_judge",
+ "response": {
+  "results": [
+   {
+    "fact_ids": [
+     "F011"
+    ],
+    "note": "Your CV shows maintaining a reporting service, but not explicitly building dashboards and reports for retention and network teams.",
+    "requirement_id": "R11",
+    "status": "partial"
+   },
+   {
+    "fact_ids": [
+     "F012",
+     "F011"
+    ],
+    "note": "Your CV shows loading large data sets, but does not explicitly state analyzing them to find trends and problems.",
+    "requirement_id": "R12",
+    "status": "partial"
+   }
+  ]
+ },
+ "schema": "JudgeReply",
+ "variables_sha256": "e9e5e4581170c355909f4b8f001b48ae62adb2d7d7bc1ead43fc8156350beea0"
+}

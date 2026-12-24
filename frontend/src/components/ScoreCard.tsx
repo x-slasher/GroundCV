@@ -20,7 +20,7 @@ function Ring({ score }: { score: number }) {
   const length = 2 * Math.PI * r;
   const filled = Math.max(0, Math.min(10, score)) / 10;
   return (
-    <svg className="ring" viewBox="0 0 72 72" width="72" height="72" aria-hidden="true">
+    <svg className="ring" viewBox="0 0 72 72" aria-hidden="true">
       <circle className="ring-track" cx="36" cy="36" r={r} />
       <circle
         className="ring-fill"
@@ -48,6 +48,24 @@ function Items({ items, group }: { items: ResultItem[]; group: ResultItem["group
   );
 }
 
+/** How much of the job is matched, partial and missing, as one bar. The counts are in the headings. */
+function Share({ items }: { items: ResultItem[] }) {
+  const parts = (["matched", "partial", "missing"] as const).map((key) => ({
+    key,
+    count: items.filter((i) => i.group === key).length,
+  }));
+  if (parts.every((p) => p.count === 0)) return null;
+  return (
+    <svg className="share" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+      {parts.map(({ key, count }, i) => {
+        const all = parts.reduce((sum, p) => sum + p.count, 0);
+        const before = parts.slice(0, i).reduce((sum, p) => sum + p.count, 0);
+        return <rect key={key} className={`share-${key}`} x={(100 * before) / all} width={(100 * count) / all} height="4" />;
+      })}
+    </svg>
+  );
+}
+
 export function ScoreCard({ view }: { view: ResultsView }) {
   return (
     <section className="score-card" aria-label="Your match">
@@ -63,7 +81,10 @@ export function ScoreCard({ view }: { view: ResultsView }) {
             </span>
           </div>
         )}
-        <p className="reason">{view.reason}</p>
+        <div className="reason">
+          <p>{view.reason}</p>
+          <Share items={view.items} />
+        </div>
       </div>
       {GROUPS.map(({ key, title, open }) => {
         const items = view.items.filter((i) => i.group === key);

@@ -1,6 +1,7 @@
 # Non-tech eval labels (owner's request after the real-CV report, 2026-11-29).
 # Drafted by Claude Code; draft: true until the owner reviews them.
 # matched = the CV clearly shows it; partial = something close; missing = not there.
+# Print design and Social media graphics: missing -> partial, owner 2026-12-23 (posters in Canva).
 # Years are judged on 2026-11-01 (EVAL_TODAY). Evidence: words from the CV line.
 jd: designer_graphic
 cv: cv_student
@@ -21,8 +22,12 @@ items:
   evidence:
   - canva
 - phrase: Social media graphics
-  status: missing
+  status: partial
+  evidence:
+  - posters
 - phrase: Print design
-  status: missing
+  status: partial
+  evidence:
+  - posters
 - phrase: Motion graphics
   status: missing

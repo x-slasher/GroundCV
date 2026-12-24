@@ -16,6 +16,7 @@ import fcntl
 import logging
 import re
 import shutil
+import sqlite3
 from collections.abc import AsyncIterator, Callable, Iterator, Sequence
 from pathlib import Path
 from typing import IO, Any, Literal
@@ -70,6 +71,7 @@ class Event(BaseModel):
     options: list[str] = []
     path: str | None = None
     data: dict | None = None  # structured content for the web UI (results view, proposed lines)
+    message_id: int | None = None  # the saved message, when chats are saved (Stage 14)
 
 
 class StepFailed(Exception):
@@ -79,10 +81,24 @@ class StepFailed(Exception):
 Emit = Callable[[Event], None]
 
 
+@contextlib.contextmanager
+def _not_saved_is_fine() -> Iterator[None]:
+    """A chat that can't be written (disk full, database busy) never stops the reply."""
+    try:
+        yield
+    except (OSError, sqlite3.Error) as exc:
+        log.warning("chat not saved kind=%s", type(exc).__name__)
+
+
+def _post(state: SessionState) -> str | None:
+    return state.jd_waiting or state.jd_text
+
+
 class Engine:
     def __init__(self, ctx: ToolContext) -> None:
         self.ctx = ctx
         self._running: dict[str, asyncio.Task] = {}
+        self._tasks: set[asyncio.Task] = set()  # a step may outlive its reader (Stage 14)
         self._busy: set[str] = set()
         self.last_agent: AgentResult | None = None  # the last loop's outcome (evals, tests)
 
@@ -100,28 +116,114 @@ class Engine:
         return True
 
     async def handle(
-        self, session_id: str, message: str, attachments: Sequence[str] = ()
+        self,
+        session_id: str,
+        message: str,
+        attachments: Sequence[str] = (),
+        new_chat: bool = False,
     ) -> AsyncIterator[Event]:
+        """Run one message. The step owns the session's lock, not this reader: when the page is
+        closed or reloaded the step still finishes, is saved, and keeps the session busy."""
+        queue: asyncio.Queue[Event | None] = asyncio.Queue()
+        step = self._step(session_id, message, list(attachments), new_chat, queue.put_nowait)
+        task = asyncio.create_task(step)
+        self._tasks.add(task)
+        task.add_done_callback(self._tasks.discard)
+        task.add_done_callback(lambda _: queue.put_nowait(None))
+        while True:
+            event = await queue.get()
+            if event is None:
+                break
+            yield event
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
+
+    async def _step(
+        self, session_id: str, message: str, attachments: list[str], new_chat: bool, emit: Emit
+    ) -> None:
         with self._exclusive(session_id) as free:
             if not free:
-                yield Event(type="reply", text=BUSY_REPLY, kind="busy")
+                emit(Event(type="reply", text=BUSY_REPLY, kind="busy"))
                 return
-            queue: asyncio.Queue[Event | None] = asyncio.Queue()
+            self._running[session_id] = asyncio.current_task()  # type: ignore[assignment]
             try:
-                task = asyncio.create_task(
-                    self._turn(session_id, message, list(attachments), queue.put_nowait)
-                )
-                self._running[session_id] = task
-                task.add_done_callback(lambda _: queue.put_nowait(None))
-                while True:
-                    event = await queue.get()
-                    if event is None:
-                        break
-                    yield event
-                with contextlib.suppress(asyncio.CancelledError):
-                    await task
+                if new_chat:
+                    self._new_chat(session_id, attachments)
+                chat_id = self._saved_chat(session_id, message, attachments)
+                before = _post(self._load(session_id))
+                await self._turn(session_id, message, attachments, self._saving(chat_id, emit))
+                post = _post(self._load(session_id))
+                if chat_id and post and post != before:  # never a post from an unsaved step
+                    with _not_saved_is_fine():
+                        self.ctx.history.set_job(chat_id, post)
             finally:
                 self._running.pop(session_id, None)
+
+    # -- saved chats (Stage 14) -------------------------------------------------
+
+    def _new_chat(self, session_id: str, attachments: Sequence[str] = ()) -> None:
+        """Start the job afresh. The CV and the stored answers stay; the old chat is saved."""
+        clear_job = getattr(self.ctx.sessions, "clear_job", None)
+        if clear_job is not None:
+            clear_job(session_id, keep=[Path(p) for p in attachments])
+        state = self._load(session_id)
+        new_cv = state.new_cv  # uploaded but not read yet: it is for the next job
+        state.new_job()
+        state.new_cv = new_cv
+        state.chat_id = None
+        self._save(state)
+
+    def _saved_chat(self, session_id: str, message: str, attachments: Sequence[str]) -> str | None:
+        """The chat this step is saved to, started with its first message. None when chats are
+        not saved."""
+        history = self.ctx.history
+        if history is None or not self.ctx.saves_chats:
+            return None
+        too_long = len(message) > self.ctx.settings.max_message_chars  # not stored, not read
+        names = [Path(p).name for p in attachments]
+        with _not_saved_is_fine():
+            state = self._load(session_id)
+            if not history.exists(state.chat_id):
+                state.chat_id = history.start("" if too_long else message or ", ".join(names))
+                self._save(state)
+            assert state.chat_id is not None
+            text = "" if too_long else message
+            if text.strip() or names:
+                history.add(state.chat_id, "user", text, data={"files": names} if names else None)
+            return state.chat_id
+        return None
+
+    def _saving(self, chat_id: str | None, emit: Emit) -> Emit:
+        """`emit` that also saves. A chat that can't be written never stops the reply."""
+        history = self.ctx.history
+        if history is None or chat_id is None:
+            return emit
+
+        def save(event: Event) -> None:
+            with _not_saved_is_fine():
+                if event.type == "reply":
+                    event.message_id = history.add(
+                        chat_id, "assistant", event.text, event.kind, event.data
+                    )
+                elif event.type in ("file", "preview") and event.path:
+                    history.add_file(chat_id, event.type, Path(event.path))
+                elif event.type == "quick_replies":
+                    history.add(chat_id, "quick_replies", data={"options": event.options})
+            emit(event)
+
+        return save
+
+    async def delete_chat(self, chat_id: str, session_id: str = "default") -> bool | None:
+        """Delete a saved chat, and the current job when it belongs to it. None when a step is
+        running, False when there is no such chat."""
+        with self._exclusive(session_id) as free:
+            if not free:
+                return None
+            if self.ctx.history is None or not self.ctx.history.delete(chat_id):
+                return False
+            if self._load(session_id).chat_id == chat_id:
+                self._new_chat(session_id)
+            return True
 
     async def run_tool(self, session_id: str, name: str, payload: dict | None = None) -> Any:
         """Run one tool outside a chat message (the "My data" screen), under the same lock.
@@ -413,6 +515,11 @@ class Engine:
             parts.append(out.clarification)
         if out.saved or out.count or out.counted:
             parts.append(wording.score_line(out.score_before, out.score))
+        plain = not (out.conflicts or out.clarification or out.count or out.counted or skipped)
+        if self.ctx.settings.natural_replies and plain and said and out.saved:
+            facts = " ".join(p for p in parts if p)
+            yes = [n.split(" at ")[0] for n in out.noted]
+            parts = [await replies.acknowledge(self.ctx.llm, facts, yes, out.declined, text)]
         if out.unclear_yes:
             self._move(state, State.GAP_QA)
             state.asked = "experience"
@@ -844,7 +951,8 @@ class Engine:
         self._reply(
             emit,
             state,
-            "This deletes your stored CV, facts, answers and settings. Delete everything?",
+            "This deletes your stored CV, facts, answers, settings and saved chats. "
+            "Delete everything?",
         )
         emit(Event(type="quick_replies", options=["Yes, delete", "No"]))
 

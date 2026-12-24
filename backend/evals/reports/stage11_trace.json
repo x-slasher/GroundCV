@@ -2,215 +2,209 @@
  "steps": {
   "agent.step": {
    "count": 2,
-   "total": 15.397796,
-   "median": 7.698898,
-   "p95": 8.18206
+   "total": 15.059947999999999,
+   "median": 7.529973999999999,
+   "p95": 7.650885
   },
   "docx.write": {
    "count": 1,
-   "total": 0.019526,
-   "median": 0.019526,
-   "p95": 0.019526
+   "total": 0.019308,
+   "median": 0.019308,
+   "p95": 0.019308
   },
   "extract": {
    "count": 1,
-   "total": 34.082718,
-   "median": 34.082718,
-   "p95": 34.082718
+   "total": 30.718825,
+   "median": 30.718825,
+   "p95": 30.718825
   },
   "ingest": {
    "count": 1,
-   "total": 0.025824,
-   "median": 0.025824,
-   "p95": 0.025824
+   "total": 0.024216,
+   "median": 0.024216,
+   "p95": 0.024216
   },
   "jd.check": {
    "count": 1,
-   "total": 6.4363,
-   "median": 6.4363,
-   "p95": 6.4363
+   "total": 5.523327,
+   "median": 5.523327,
+   "p95": 5.523327
   },
   "jd.parse": {
    "count": 1,
-   "total": 22.213625,
-   "median": 22.213625,
-   "p95": 22.213625
+   "total": 21.036613,
+   "median": 21.036613,
+   "p95": 21.036613
   },
   "judge": {
    "count": 1,
-   "total": 2.875055,
-   "median": 2.875055,
-   "p95": 2.875055
+   "total": 2.883574,
+   "median": 2.883574,
+   "p95": 2.883574
   },
   "llm.chat": {
-   "count": 20,
-   "total": 154.999445,
-   "median": 6.3796085,
-   "p95": 22.071302
+   "count": 17,
+   "total": 148.423382,
+   "median": 6.989807,
+   "p95": 20.867805
   },
   "llm.embed": {
    "count": 15,
-   "total": 1.988551,
-   "median": 0.082514,
-   "p95": 0.113563
+   "total": 2.107586,
+   "median": 0.086673,
+   "p95": 0.148898
   },
   "match": {
    "count": 1,
-   "total": 5.045422,
-   "median": 5.045422,
-   "p95": 5.045422
+   "total": 5.186525,
+   "median": 5.186525,
+   "p95": 5.186525
   },
   "nli": {
-   "count": 3,
-   "total": 0.212686,
-   "median": 0.067476,
-   "p95": 0.089601
+   "count": 1,
+   "total": 0.160057,
+   "median": 0.160057,
+   "p95": 0.160057
   },
   "render": {
    "count": 2,
-   "total": 1.326002,
-   "median": 0.663001,
-   "p95": 0.720944
+   "total": 1.151619,
+   "median": 0.5758095,
+   "p95": 0.587591
   },
   "retrieval.prepare": {
    "count": 1,
-   "total": 0.746925,
-   "median": 0.746925,
-   "p95": 0.746925
+   "total": 0.74844,
+   "median": 0.74844,
+   "p95": 0.74844
   },
   "retrieval.rank": {
    "count": 14,
-   "total": 1.28526,
-   "median": 0.0834695,
-   "p95": 0.11242
+   "total": 1.407819,
+   "median": 0.0886565,
+   "p95": 0.126047
   },
   "retrieval.rerank": {
    "count": 5,
-   "total": 0.066617,
-   "median": 0.014002,
-   "p95": 0.020266
+   "total": 0.07538399999999999,
+   "median": 0.016628,
+   "p95": 0.022222
   },
   "route": {
    "count": 5,
-   "total": 30.237055,
-   "median": 6.324846,
-   "p95": 12.15913
+   "total": 25.418922,
+   "median": 6.176116,
+   "p95": 11.99669
   },
   "tool.analyze": {
    "count": 1,
-   "total": 42.272982,
-   "median": 42.272982,
-   "p95": 42.272982
+   "total": 38.799891,
+   "median": 38.799891,
+   "p95": 38.799891
   },
   "tool.approve_additions": {
    "count": 1,
-   "total": 0.011379,
-   "median": 0.011379,
-   "p95": 0.011379
+   "total": 0.010005,
+   "median": 0.010005,
+   "p95": 0.010005
   },
   "tool.build_cv": {
    "count": 1,
-   "total": 11.428274,
-   "median": 11.428274,
-   "p95": 11.428274
+   "total": 3.85979,
+   "median": 3.85979,
+   "p95": 3.85979
   },
   "tool.correct_fact": {
    "count": 1,
-   "total": 4.733645,
-   "median": 4.733645,
-   "p95": 4.733645
+   "total": 4.763483,
+   "median": 4.763483,
+   "p95": 4.763483
   },
   "tool.propose_additions": {
    "count": 1,
-   "total": 6.510999,
-   "median": 6.510999,
-   "p95": 6.510999
+   "total": 6.461175,
+   "median": 6.461175,
+   "p95": 6.461175
   },
   "tool.record_answers": {
    "count": 3,
-   "total": 23.832811,
-   "median": 5.567919,
-   "p95": 15.400747
+   "total": 34.383672000000004,
+   "median": 7.825423,
+   "p95": 19.539027
   },
   "turn": {
    "count": 5,
-   "total": 134.48682399999998,
-   "median": 18.406649,
-   "p95": 45.86355
+   "total": 128.774905,
+   "median": 20.46548,
+   "p95": 53.62329
   },
   "verify": {
    "count": 1,
-   "total": 6.788336,
-   "median": 6.788336,
-   "p95": 6.788336
+   "total": 0.163511,
+   "median": 0.163511,
+   "p95": 0.163511
   }
  },
  "prompts": {
   "agent_step": {
    "calls": 2,
-   "prompt_tokens": 4460,
+   "prompt_tokens": 4441,
    "output_tokens": 58,
-   "seconds": 15.397545000000001
+   "seconds": 15.059698000000001
   },
   "draft_addition": {
    "calls": 1,
    "prompt_tokens": 380,
    "output_tokens": 24,
-   "seconds": 6.465751
+   "seconds": 6.457986
   },
   "extract_cv": {
    "calls": 3,
    "prompt_tokens": 1937,
-   "output_tokens": 221,
-   "seconds": 34.075426
+   "output_tokens": 161,
+   "seconds": 30.716211
   },
   "extract_jd": {
    "calls": 1,
    "prompt_tokens": 639,
    "output_tokens": 279,
-   "seconds": 22.193625
+   "seconds": 21.034189
   },
   "jd_check": {
    "calls": 1,
    "prompt_tokens": 303,
    "output_tokens": 17,
-   "seconds": 6.434624
+   "seconds": 5.522742
   },
   "match_judge": {
    "calls": 1,
    "prompt_tokens": 636,
    "output_tokens": 45,
-   "seconds": 2.874422
+   "seconds": 2.882771
   },
   "parse_answers": {
    "calls": 3,
-   "prompt_tokens": 2651,
-   "output_tokens": 324,
-   "seconds": 23.780496000000003
+   "prompt_tokens": 4486,
+   "output_tokens": 415,
+   "seconds": 34.287983
   },
   "parse_correction": {
    "calls": 1,
    "prompt_tokens": 268,
    "output_tokens": 20,
-   "seconds": 4.73204
+   "seconds": 4.762092
   },
   "route": {
-   "calls": 4,
-   "prompt_tokens": 3864,
-   "output_tokens": 203,
-   "seconds": 30.222853999999998
+   "calls": 3,
+   "prompt_tokens": 3019,
+   "output_tokens": 176,
+   "seconds": 25.414916
   },
   "score_reason": {
    "calls": 1,
    "prompt_tokens": 296,
    "output_tokens": 20,
-   "seconds": 2.254903
-  },
-  "verify_line": {
-   "calls": 2,
-   "prompt_tokens": 496,
-   "output_tokens": 12,
-   "seconds": 6.567759000000001
+   "seconds": 2.284794
   }
  }
 }

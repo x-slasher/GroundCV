@@ -1,0 +1,26 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 4,
+    "kind": "skill",
+    "level": "familiar",
+    "scale": "",
+    "status": "yes",
+    "text": "I'm still learning Airflow",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   9
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "66ebefdd2c479a1cefe10962dfa8139242d30709501b77177ab93b9cc0f13447"
+}

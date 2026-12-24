@@ -1,0 +1,24 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 10,
+    "kind": "work",
+    "level": "production",
+    "scale": "",
+    "status": "yes",
+    "text": "kafka yes, i built the order events pipeline at company b and it runs in production",
+    "what": "built the order events pipeline",
+    "when": "",
+    "where": "company b"
+   }
+  ],
+  "count": [],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "0443074126abfacd3da4d67fdc9e5e1a121695eee0a2457e02a4082c2c9692ef"
+}

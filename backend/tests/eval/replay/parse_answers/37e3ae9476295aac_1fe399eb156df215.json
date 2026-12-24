@@ -1,0 +1,26 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 9,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "9 yes that's exactly it",
+    "what": "that's exactly it",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   10
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "1fe399eb156df215f3a11226f38dcadd7f0edeabcf5c1491500af97fdecb7222"
+}

@@ -1,0 +1,26 @@
+{
+ "fixed_sha256": "9b02802ece9cbbdef0e50ab097b4a5335c427564e576133cbed0583ba6e0727d",
+ "prompt_name": "match_judge",
+ "response": {
+  "results": [
+   {
+    "fact_ids": [
+     "F010"
+    ],
+    "note": "Your CV shows handling 3 million views per month, which is related but not explicitly millions of shipment events a day.",
+    "requirement_id": "R12",
+    "status": "partial"
+   },
+   {
+    "fact_ids": [
+     "F008"
+    ],
+    "note": "Your CV shows writing a component library used by four teams, which suggests contribution but not explicitly code review or helping others grow.",
+    "requirement_id": "R13",
+    "status": "partial"
+   }
+  ]
+ },
+ "schema": "JudgeReply",
+ "variables_sha256": "dba1125b9ab13dd47e2cd494a7e38154e33210bcb79e02a6b2eee95c510c8ca7"
+}

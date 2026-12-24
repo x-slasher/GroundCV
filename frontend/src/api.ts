@@ -79,12 +79,14 @@ export async function sendMessage(
   text: string,
   fileId: string | null,
   onEvent: (event: ServerEvent) => void,
+  newChat = false,
 ): Promise<void> {
   const response = await fetch(`/api/sessions/${session}/messages`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, file_id: fileId }),
+    body: JSON.stringify({ text, file_id: fileId, new_chat: newChat }),
   });
+  if (!response.ok) await checked(response); // throws with the server's own message
   if (!response.body) return;
   const reader = response.body.getReader();
   const decoder = new TextDecoder();

@@ -1,0 +1,27 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 9,
+    "kind": "work",
+    "level": "led",
+    "scale": "a team of 6",
+    "status": "yes",
+    "text": "9: I managed a team of 6 at Company A for two years",
+    "what": "managed a team of 6",
+    "when": "two years",
+    "where": "Company A"
+   }
+  ],
+  "count": [
+   13,
+   14
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "a9ed1a473d46f483ffa6d73a9865e7a2f16bd9674909f0c243b9f2910562bd5c"
+}

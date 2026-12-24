@@ -13,6 +13,7 @@ import re
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
+from difflib import SequenceMatcher
 from typing import Literal
 
 from pydantic import BaseModel
@@ -22,8 +23,8 @@ from core.keys import requirement_key, skill_key
 from core.llm import LLMClient, build_messages
 from core.match import alternatives
 from core.placement import find_role
-from core.schemas import Answer, FactBank, Match, Requirement, ResultItem, ResultsView
-from core.synonyms import is_known, mentions, normalise
+from core.schemas import Answer, FactBank, GapQuestion, Match, Requirement, ResultItem, ResultsView
+from core.synonyms import find_terms, is_known, mentions, normalise
 from core.years import parse_month
 
 log = logging.getLogger(__name__)
@@ -141,14 +142,32 @@ def gap_items(
 _SEGMENT = re.compile(r"[.;\n]+(?=\s|$)|\bbut\b", re.I)
 
 
+_OPTION = re.compile(r"\s*,\s*(?:or\s+)?|\s+or\s+")
+_PROPER = re.compile(r"[A-Z][\w+#.-]*(?: [A-Z][\w+#.-]*){0,2}")
+
+
+# "Power BI, or have worked with Docker": the second option is Docker.
+_LEAD_IN = re.compile(
+    r"^(?:(?:you\s+)?(?:have\s+|has\s+)?(?:worked|work|working|used|using|experience|"
+    r"familiar(?:ity)?|knowledge)\s+(?:with\s+|of\s+|in\s+)?)",
+    re.I,
+)
+
+
 def options(requirement: Requirement) -> list[str]:
     """The names a requirement lets you choose from: "Java or Kotlin", "tools such as A and B"."""
     if requirement.listed:
         return list(requirement.listed)
     if requirement.category != "skill":
         return []
-    parts = alternatives(plain_name(requirement.text))
-    return parts if len(parts) > 1 and all(is_known(p) for p in parts) else []
+    name = plain_name(requirement.text)
+    parts = alternatives(name)
+    if len(parts) > 1 and all(is_known(p) for p in parts):
+        return parts
+    # Names no word list has ("HubSpot, Klaviyo or Marketo") are told by how they are written.
+    parts = [_LEAD_IN.sub("", p.strip()) for p in _OPTION.split(name) if p.strip()]
+    named = re.search(r"\bor\b", name) and all(_PROPER.fullmatch(p) for p in parts)
+    return parts if len(parts) > 1 and named else []
 
 
 _CLAUSE = re.compile(r",|(?<=\byes)\s+(?=\w)", re.I)
@@ -173,7 +192,8 @@ def names_said(names: Sequence[str], text: str) -> list[str]:
     claimed: list[str] = []
 
     def named(part: str) -> list[str]:
-        return [n for n in names if mentions(part, n, in_list=True)]
+        said = [n for n in names if mentions(part, n, in_list=True)]
+        return said or [n for n in names if misspelt(n, part)]
 
     for segment in _SEGMENT.split(text):
         refusing = False
@@ -231,7 +251,7 @@ def with_names(answer: Answer, requirement: Requirement) -> Answer:
 
 class ParsedAnswer(BaseModel):
     item: int
-    status: Literal["yes", "no", "skip"]
+    status: Literal["yes", "no", "skip", "unclear"]
     kind: Literal["work", "project", "certification", "skill"] = "work"
     where: str = ""
     what: str = ""
@@ -330,6 +350,7 @@ def declines(text: str) -> bool:
 class ParsedBatch:
     answers: list[Answer] = field(default_factory=list)
     skipped: list[int] = field(default_factory=list)
+    unclear: list[int] = field(default_factory=list)  # talked about, but no yes or no
     unmapped: list[str] = field(default_factory=list)
     count_ids: list[str] = field(default_factory=list)
     count_all: bool = False
@@ -351,19 +372,61 @@ def _render_items(items: Sequence[GapItem], others: Sequence[ResultItem]) -> str
     return "\n".join(lines)
 
 
+def without_names(text: str) -> str:
+    """The text without company names, so "at Orchid Learning" says nothing about learning."""
+    return _NAME_AFTER.sub(" ", text)
+
+
+def _render_questions(questions: Sequence[GapQuestion], followup: str) -> str:
+    lines = [
+        f"{n}. (item{'' if len(q.items) == 1 else 's'} {', '.join(map(str, q.items))}) {q.text}"
+        for n, q in enumerate(questions, 1)
+    ]
+    if followup:
+        lines.append(f"Just asked: {followup}")
+    return "\n".join(lines) or "(none)"
+
+
+# "The first one", "your second question": a question by its place, not by a skill.
+_BY_PLACE = re.compile(
+    r"\b(?:first|second|third|fourth|last|other|others|rest|former|latter)\b", re.I
+)
+
+
+# "the other two": a pointer to what was asked, never the name of a skill.
+_ONLY_A_POINTER = re.compile(
+    r"^\W*(?:the\s+)?(?:first|second|third|fourth|last|other|others|rest|former|latter|both)"
+    r"(?:\s+(?:one|ones|two|three|\d))?\W*$",
+    re.I,
+)
+
+
+def _said_by_user(part: str, message: str) -> bool:
+    """At least one word of it is the user's: the model sometimes returns a line of the item
+    list as a part of the message."""
+    return bool(set(_tokens(part)) & set(_tokens(message)))
+
+
 async def parse_answers(
     message: str,
     open_items: Sequence[GapItem],
     llm: LLMClient,
     other_items: Sequence[ResultItem] = (),
     exempt: Collection[int] = (),
+    questions: Sequence[GapQuestion] = (),
+    followup: str = "",
 ) -> ParsedBatch:
     """Map one message to item numbers. Text that maps to no open item is returned as
     `unmapped` and nothing is stored for it (S3-T02). Items in `exempt` (a pending follow-up)
-    may be answered without being named."""
+    may be answered without being named, and so may items the `questions` on screen asked about
+    when the message names no item or points at a question by its place."""
     messages = build_messages(
         "parse_answers",
-        {"items": _render_items(open_items, other_items), "user_message": sanitise(message)},
+        {
+            "items": _render_items(open_items, other_items),
+            "questions": _render_questions(questions, followup),
+            "user_message": sanitise(message),
+        },
     )
     reply = await llm.chat(
         "parse_answers", messages, ParseReply, 0.1, max_output_tokens=PARSE_OUTPUT_TOKENS
@@ -373,9 +436,12 @@ async def parse_answers(
     single = len(open_items) == 1  # a follow-up answers the one pending item
     others = {o.number: o for o in other_items}
     batch = ParsedBatch(
-        unmapped=[u for u in reply.unmapped if u.strip()], count_all=reply.count_all
+        unmapped=[u for u in reply.unmapped if _said_by_user(u, message)],
+        count_all=reply.count_all,
     )
     seen: set[int] = set()
+    if _BY_PLACE.search(message) or not any(mentioned(i, message) for i in open_items):
+        exempt = {*exempt, *(n for q in questions for n in q.items)}
     for parsed in reply.answers:
         written = number_written(parsed.text, message)
         if (
@@ -399,6 +465,13 @@ async def parse_answers(
         if parsed.status == "skip":
             batch.skipped.append(parsed.item)
             continue
+        if parsed.status == "unclear" and still_learning(parsed.text, message):
+            parsed = parsed.model_copy(update={"status": "yes", "level": "familiar"})
+        if parsed.status == "unclear" and someone_else_did(item, message, open_items):
+            parsed = parsed.model_copy(update={"status": "no", "level": ""})
+        if parsed.status == "unclear":
+            batch.unclear.append(parsed.item)
+            continue
         requirement = item.requirement
         level = level_for(parsed.level, parsed.text, message)
         batch.answers.append(
@@ -419,6 +492,8 @@ async def parse_answers(
                 requirement,
             )
         )
+    if batch.answers:
+        batch.unmapped = [u for u in batch.unmapped if not _ONLY_A_POINTER.match(u)]
     for item in open_items:  # a bare "6 no" or "GraphQL no" the model left out
         if item.number in seen:
             continue
@@ -439,7 +514,11 @@ async def parse_answers(
                 text=clause,
             )
         )
-    batch.count_ids = [others[n].requirement_id for n in reply.count if n in others]
+    if _ABOUT_COUNTING.search(message):  # never counted because the model thought it helps
+        chosen = [others[n] for n in reply.count if n in others]
+        batch.count_ids = [o.requirement_id for o in _counted(chosen, message)]
+    else:
+        batch.count_all = False
     # "count them" in the message is a choice about the score, never an unclear answer.
     choices = {count_choice(part) for part in _CLAUSE_END.split(sanitise(message))} - {None}
     if choices:
@@ -545,6 +624,96 @@ def status_for(model_status: str, level: str | None, part: str, message: str) ->
     return model_status
 
 
+_ABOUT_COUNTING = re.compile(r"\b(?:count\w*|includ\w+|score)\b", re.I)
+_KIND_WORDS = {
+    "education": re.compile(
+        r"\b(?:degree|bachelor|master|bsc|msc|phd|diploma|studied|education|university)\w*", re.I
+    ),
+    "experience_years": re.compile(r"\byears?\b", re.I),
+}
+
+
+def _counted(chosen: Sequence[ResultItem], message: str) -> list[ResultItem]:
+    """ "Count the degree" counts the degree only, whatever else the model adds. Without a
+    number or a kind in the message ("count both") the model's choice stands."""
+    said = {int(n) for n in re.findall(r"\b\d+\b", message)}
+    named = [
+        o
+        for o in chosen
+        if o.number in said or (k := _KIND_WORDS.get(o.category)) and k.search(message)
+    ]
+    return named or list(chosen)
+
+
+_TAKEN_BACK = re.compile(
+    r"\b(?:scratch\s+that|take\s+(?:that|it)\s+back|my\s+mistake|i\s+was\s+wrong|"
+    r"(?:never|did(?:n['’]?t|\s+not)|have(?:n['’]?t|\s+not))\s+(?:really\s+|actually\s+)?"
+    r"(?:use|used|do|did|done|work|worked))\b",
+    re.I,
+)
+
+
+def taken_back(message: str) -> bool:
+    """ "Scratch that, I never used it at work": the earlier yes no longer holds."""
+    return _TAKEN_BACK.search(message) is not None
+
+
+_STILL_LEARNING = re.compile(
+    r"\b(?:learning|learnt|learned|tutorials?|(?:online|weekend|evening|notebook)\s+course|"
+    r"read\s+about|played\s+with|tried\s+it)\b",
+    re.I,
+)
+_WISH = re.compile(
+    r"\b(?:want|wish|hope|would|love|like\s+to|plan|planning|could|will)\b|['’]d\b", re.I
+)
+
+
+_SOMEONE_ELSE = re.compile(
+    r"\b(?:colleagues?|team|friends?|boss|manager|everyone|everybody|somebody|someone|people|"
+    r"they|he|she|we|others?)\b",
+    re.I,
+)
+
+
+_OTHERS_WORK = re.compile(
+    r"\b(?:colleagues?|teammates?|co-?workers?|someone\s+else|(?:an)?other\s+team|manager|boss)"
+    r"\b[^.?!]*\b(?:did|does|handled|handles|ran|runs|built|wrote|owned|set\s+up|took\s+care)\b",
+    re.I,
+)
+# Any part of the user's own keeps it a question, except having only looked at the work.
+_OWN_PART = re.compile(
+    r"\b(?:I|we)\b(?!\s+(?:only|just)\s+(?:read|saw|watched|looked|heard)\b)|\b(?:me|us|our)\b"
+    r"|\bmy\b(?!\s+(?:colleagues?|teammates?|co-?workers?|manager|boss)\b)|\bif\b|\?",
+    re.I,
+)
+
+
+def someone_else_did(item: GapItem, message: str, open_items: Sequence[GapItem]) -> bool:
+    """ "A colleague did all the JMeter stuff, I only read the results": not the user's own
+    work, so a no. Only the sentences about this item count, or the whole message when it names
+    no item. "My colleague did most, I helped" stays a question."""
+    sentences = [s for s in re.split(r"(?<=[.!?;])\s+|\n+", message) if s.strip()]
+    about = [s for s in sentences if mentioned(item, s)]
+    if not about:
+        if any(mentioned(i, message) for i in open_items):
+            return False
+        about = sentences
+    said = " ".join(about)
+    if any(mentioned(i, said) for i in open_items if i is not item):
+        return False  # one sentence about two items: whose work is whose is not clear
+    own = re.sub(r"\bnot\s+(?:me|I)\b", " ", message, flags=re.I)
+    return bool(_OTHERS_WORK.search(said)) and not _OWN_PART.search(own)
+
+
+def still_learning(part: str, message: str) -> bool:
+    """ "I'm still learning Airflow", "SEO I've only read about": a little, but a clear yes at
+    the lowest level. Not "I'd love to learn it"."""
+    said = without_names(_own_words(part, message))
+    if _WISH.search(said) or _NOT_THIS.search(said) or _SOMEONE_ELSE.search(said):
+        return False
+    return bool(_STILL_LEARNING.search(said) and re.search(r"\bI\b", said, re.I))
+
+
 _LEARNING_WORDS = re.compile(
     r"\b(learning|learnt|learned|tried|trying|tutorials?|courses?|basics?|basic|read about|"
     r"played with)\b",
@@ -618,7 +787,34 @@ def mentioned(item: GapItem, message: str) -> bool:
         for w in re.findall(r"[A-Za-z][A-Za-z+#.-]{3,}", text)
         if w.lower() not in ("experience", "with", "using", "production", "years", "knowledge")
     ]
-    return any(re.search(rf"\b{re.escape(w)}", message, re.I) for w in words)
+    if any(re.search(rf"\b{re.escape(w)}", message, re.I) for w in words):
+        return True
+    names = {skill_key(text), *item.requirement.listed, *find_terms(text, in_list=True)}
+    return any(misspelt(n, message) for n in names)
+
+
+def names_skill(item: GapItem, message: str) -> bool:
+    """The message names the item itself, not only its number."""
+    return mentioned(item, re.sub(r"\d+", " ", message))
+
+
+TYPO = 0.8  # "kafak" for Kafka, "powr bi" for Power BI; "java" for JavaScript is far below
+MIN_TYPO_CHARS = 5
+
+
+def misspelt(name: str, message: str) -> bool:
+    """The message has this name with a letter or two wrong. Only confirms what the model
+    already read; code never finds a skill this way by itself."""
+    wanted = _tokens(name)
+    if len("".join(wanted)) < MIN_TYPO_CHARS:
+        return False
+    said = _tokens(message)
+    groups = (" ".join(said[i : i + len(wanted)]) for i in range(len(said) - len(wanted) + 1))
+    return any(
+        SequenceMatcher(None, " ".join(wanted), group).ratio() >= TYPO
+        and not is_known(group)  # "MySQL" is no typo of MSSQL
+        for group in groups
+    )
 
 
 # ---------------------------------------------------------------------------

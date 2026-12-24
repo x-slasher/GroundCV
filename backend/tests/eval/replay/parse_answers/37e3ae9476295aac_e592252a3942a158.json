@@ -1,0 +1,30 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 7,
+    "kind": "project",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "Next.js only for a side project on my laptop",
+    "what": "",
+    "when": "",
+    "where": "my laptop"
+   }
+  ],
+  "count": [],
+  "count_all": false,
+  "unmapped": [
+   "CSS",
+   "End-to-end testing with Playwright or Cypress",
+   "GraphQL",
+   "Design systems",
+   "3+ years of frontend development (count in score?)"
+  ]
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "e592252a3942a158d7b41fc7fb82a573a2adc354641c3e96727a73940dc25f25"
+}

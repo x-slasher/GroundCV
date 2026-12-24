@@ -1,0 +1,26 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 4,
+    "kind": "work",
+    "level": "",
+    "scale": "about 20k subscribers",
+    "status": "yes",
+    "text": "4 yes, I run all our HubSpot email campaigns at Example Bakery, about 20k subscribers",
+    "what": "run all our HubSpot email campaigns",
+    "when": "",
+    "where": "Example Bakery"
+   }
+  ],
+  "count": [
+   9
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "769633a3053dfc9d62cff9dcab27e8319ff78f8997dd1c212d81ea7fa60c29e6"
+}

@@ -7,5 +7,7 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
   server: { host: "127.0.0.1", proxy: { "/api": { target: "http://127.0.0.1:8080", changeOrigin: false } } },
+  // Two pages: the chat at / and "My data" at /my-data/, which opens in its own tab.
+  build: { rolldownOptions: { input: ["index.html", "my-data/index.html"] } },
   test: { environment: "jsdom", globals: true },
 });

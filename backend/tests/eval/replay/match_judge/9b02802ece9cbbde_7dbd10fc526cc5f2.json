@@ -1,0 +1,27 @@
+{
+ "fixed_sha256": "9b02802ece9cbbdef0e50ab097b4a5335c427564e576133cbed0583ba6e0727d",
+ "prompt_name": "match_judge",
+ "response": {
+  "results": [
+   {
+    "fact_ids": [
+     "F006"
+    ],
+    "note": "Your CV shows optimizing a batch runtime, but not building and running both batch and streaming pipelines.",
+    "requirement_id": "R12",
+    "status": "partial"
+   },
+   {
+    "fact_ids": [
+     "F011",
+     "F008"
+    ],
+    "note": "Your CV shows maintaining a reporting service and designing a schema, but not explicitly modeling data in a warehouse for analyst querying.",
+    "requirement_id": "R13",
+    "status": "partial"
+   }
+  ]
+ },
+ "schema": "JudgeReply",
+ "variables_sha256": "7dbd10fc526cc5f254eb69fe7627f664afb8dd7a1db2b11ea54ba0a8710e5e52"
+}

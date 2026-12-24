@@ -1,7 +1,7 @@
-# Labels drafted by Claude Code on 2026-12-20, before any run; waiting for the owner's review.
+# Labels drafted by Claude Code on 2026-12-20, before any run; reviewed by the owner on 2026-12-23.
 jd: backend_described
 cv: cv_textbox_sidebar
-draft: true
+draft: false
 items:
 - phrase: "5+ years of software development or equivalent experience"
   status: matched

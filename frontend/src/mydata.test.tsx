@@ -1,4 +1,5 @@
-// Stage 12 acceptance tests S12-T10 to T15 (docs/stages/STAGE-12.md).
+// Stage 12 acceptance tests S12-T10 to T15 (docs/stages/STAGE-12.md). "My data" is a page in its
+// own tab since 2026-12-24 (owner's request); both pages are rendered here, joined as two tabs are.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MyData, ServerEvent } from "./types";
@@ -43,6 +44,7 @@ vi.mock("./api", () => ({
 }));
 
 import App from "./App";
+import { MyDataPage } from "./MyDataPage";
 
 const empty: MyData = { empty: true, cv_name: "", groups: [], answers: [], score_choices: [] };
 const stored: MyData = {
@@ -76,26 +78,35 @@ async function chat(text: string) {
 }
 
 async function openScreen() {
-  await click("My data");
+  render(<MyDataPage />);
+  await act(async () => {});
   return screen.getByRole("region", { name: "My data" });
 }
 
-describe("S12-T10 open and close", () => {
-  it("shows what is stored and returns to the same conversation and unsent text", async () => {
+describe("S12-T10 its own page", () => {
+  it("opens in another tab, so the conversation and unsent text stay", async () => {
     await chat("hello");
     fireEvent.change(screen.getByLabelText("Message"), { target: { value: "half a thought" } });
+    const link = screen.getByRole("link", { name: "My data" });
+    expect(link.getAttribute("href")).toBe("/my-data/");
+    expect(link.getAttribute("target")).toBeTruthy();
+    fireEvent.click(link);
+    expect(screen.getByText("A reply about your job.")).toBeTruthy();
+    expect((screen.getByLabelText("Message") as HTMLTextAreaElement).value).toBe("half a thought");
+    expect(screen.getByRole("button", { name: "Go ahead" })).toBeTruthy();
+  });
+
+  it("shows what is stored, and Back to chat closes the tab", async () => {
+    const close = vi.spyOn(window, "close").mockImplementation(() => {});
+    vi.useFakeTimers({ toFake: ["setTimeout"] }); // the fallback for a tab that stays open
     const page = within(await openScreen());
     for (const text of ["sam_cv.docx", "Engineer at Acme, 2021 to Present", "Built APIs.", "Python", "Kafka", "German"])
       expect(page.getByText(text)).toBeTruthy();
     expect(document.activeElement?.textContent).toBe("My data");
-    expect(screen.getByLabelText("Conversation").hidden).toBe(true);
-    expect(screen.queryByRole("button", { name: "Go ahead" })).toBeNull();
     await click("Back to chat");
-    expect(screen.queryByRole("region", { name: "My data" })).toBeNull();
-    expect(screen.getByLabelText("Conversation").hidden).toBe(false);
-    expect(screen.getByText("A reply about your job.")).toBeTruthy();
-    expect((screen.getByLabelText("Message") as HTMLTextAreaElement).value).toBe("half a thought");
-    expect(screen.getByRole("button", { name: "Go ahead" })).toBeTruthy();
+    expect(close).toHaveBeenCalledOnce();
+    vi.useRealTimers();
+    close.mockRestore();
   });
 });
 
@@ -120,7 +131,7 @@ describe("S12-T11 text, empty and failed", () => {
     await openScreen();
     expect(screen.getByText(/Nothing is stored/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Delete everything" })).toBeNull();
-    await click("Back to chat");
+    cleanup();
     api.fail = "offline";
     await openScreen();
     expect(screen.getByRole("alert").textContent).toContain("could not be loaded");
@@ -162,8 +173,8 @@ describe("S12-T13 delete everything", () => {
     expect(api.deleted).toBe(1);
     await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Everything is deleted"));
     expect(screen.getByText(/Nothing is stored/)).toBeTruthy();
-    await click("Back to chat");
-    expect(screen.queryByText("my job post text")).toBeNull();
+    // The chat tab hears about it and drops the old CV and job text.
+    await waitFor(() => expect(screen.queryByText("my job post text")).toBeNull());
     expect(screen.queryByText("A reply about your job.")).toBeNull();
     expect(screen.queryByRole("button", { name: "Go ahead" })).toBeNull();
     expect(screen.getByLabelText("Getting started")).toBeTruthy();
@@ -177,11 +188,11 @@ describe("S12-T14 while a step is running", () => {
     await chat("a job post");
     await openScreen();
     const off = () => (screen.getByRole("button", { name: "Forget Kafka" }) as HTMLButtonElement).disabled;
-    expect(off()).toBe(true);
+    await waitFor(() => expect(off()).toBe(true));
     expect((screen.getByRole("button", { name: "Delete everything" }) as HTMLButtonElement).disabled).toBe(true);
     const before = api.loads;
     await act(async () => release());
-    expect(off()).toBe(false);
+    await waitFor(() => expect(off()).toBe(false));
     expect(api.loads).toBe(before + 1);
   });
 
@@ -195,7 +206,6 @@ describe("S12-T14 while a step is running", () => {
     await click("Delete everything");
     await click("Yes, delete everything");
     expect(screen.getByRole("alert").textContent).toContain("still working");
-    await click("Back to chat");
     expect(screen.getByText("A reply about your job.")).toBeTruthy();
   });
 });

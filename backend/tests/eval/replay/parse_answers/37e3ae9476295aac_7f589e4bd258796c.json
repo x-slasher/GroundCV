@@ -1,0 +1,27 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 12,
+    "kind": "project",
+    "level": "familiar",
+    "scale": "",
+    "status": "yes",
+    "text": "12 i tried it once for a course project",
+    "what": "tried it once for a course project",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   13,
+   14
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "7f589e4bd258796ca9ee84d03fb6dbb55cedf76dfdcb87cccd957f94068f9d42"
+}

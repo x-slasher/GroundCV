@@ -212,3 +212,32 @@ async def test_s3_t21_skill_goes_to_existing_skills_line(cv_fixtures, tmp_path) 
 )
 def test_level_words(text, level, bad) -> None:
     assert level_violations(text, level) == bad
+
+
+async def test_s13_t47_a_duty_or_certificate_makes_a_proper_line(cv_fixtures, tmp_path) -> None:
+    """S13-T47: without a usable draft, a duty is written in the user's own words or left out
+    with a question, never as "Used plan the ..."; "I got my ..." is no certificate line."""
+    bank, regions = await _cv(cv_fixtures, tmp_path, "cv_single_column")
+    duty = req("R1", "Plan the delivery routes", "nice").model_copy(
+        update={"duty": True, "key": "plan"}
+    )
+    yes = Answer(key="plan", level="used", where="Northwind Logistics", text="yes at Northwind")
+    bad = {"text": "Led 400 people."}
+    fake = FakeLLM().queue("draft_addition", bad).queue("draft_addition", bad)
+    proposal = await propose([yes], [duty], bank, regions, fake)
+    assert not proposal.items and "what you did" in proposal.dropped[0][1]
+    fake = FakeLLM().queue("draft_addition", bad).queue("draft_addition", bad)
+    said = yes.model_copy(update={"what": "drew the van routes for the north depot"})
+    proposal = await propose([said], [duty], bank, regions, fake)
+    assert [i.text for i in proposal.items] == ["Drew the van routes for the north depot."]
+    cert = Answer(
+        key="aid",
+        requirement_text="First aid certificate",
+        level="used",
+        kind="certification",
+        when="2024",
+        text="I got my first aid certificate in 2024",
+    )
+    aid = req("R2", "First aid certificate").model_copy(update={"key": "aid"})
+    proposal = await propose([cert], [aid], bank, regions, FakeLLM())
+    assert proposal.items[0].text == "First aid certificate, 2024"

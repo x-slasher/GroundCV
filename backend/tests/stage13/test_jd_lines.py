@@ -66,14 +66,17 @@ async def test_s13_t17_an_either_or_line_is_one_requirement() -> None:
 
 
 async def test_s13_t18_a_line_that_led_to_nothing_is_added() -> None:
-    """S13-T18: in the post's own words, with the section's type; duties and benefits are not."""
+    """S13-T18: in the post's own words, with the section's type; a duty only as nice to have
+    (DECISIONS 46), benefits never."""
     got = await _settled(*ALL)
     added = [r for r in got if "compilers" in r.text]
     assert [r.text for r in added] == [
         "Ability to understand how compilers and runtimes behave internally"
     ]
     assert added[0].type == "must" and added[0].category == "skill" and added[0].key
-    assert not any("travel" in r.text or "four-day" in r.text for r in got)
+    assert not any("four-day" in r.text for r in got)
+    assert all(r.type == "nice" for r in got if r.duty)
+    assert not any("travel" in r.text for r in got if not r.duty)
     without = [i for i in ALL if "brokers" not in i[0]]
     brokers = [r for r in await _settled(*without) if "brokers" in r.text]
     assert [(r.text, r.type) for r in brokers] == [("Familiarity with message brokers", "nice")]

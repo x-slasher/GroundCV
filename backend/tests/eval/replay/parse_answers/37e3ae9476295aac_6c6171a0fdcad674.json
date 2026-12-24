@@ -1,0 +1,28 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 8,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "Looker no",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   9
+  ],
+  "count_all": false,
+  "unmapped": [
+   "I studied statistics."
+  ]
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "6c6171a0fdcad674eca99fa271f056acb75eafaedebc48304ac65afe4c0551a8"
+}

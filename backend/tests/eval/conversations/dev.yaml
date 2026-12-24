@@ -1,0 +1,371 @@
+# Whole conversations (docs/TASKS.md, task 1). Everything is invented; the CVs are the synthetic
+# fixture CVs. Expectations say what a careful person would want, not what the app does today.
+#
+# jobs.<id>:   cv, post, reading (skill -> status a careful reader gives), score [low, high]
+# chats:       id, job, tags, steps. A step is one user message and what must hold after it:
+#   say          the message. {q:X} = the number of the question that asks about X.
+#   records      skill -> yes | no | none (nothing stored) | not_yes
+#   where        skill -> text the stored place contains
+#   says         every entry must be in the replies ("a|b" = either)
+#   never_says   none of these may be in the replies
+#   asks         true: the reply asks something. score: up | same | down
+#   kind         a reply of this kind was sent (career, email, cover_letter, additions, ...)
+#   finish: true instead of `say`: go ahead, approve what is shown, build the file.
+#     lines / lines_not   text the lines shown for approval must / must not contain
+# Checked in every chat without being listed: no failed reply, no internal words, no skill or
+# number in a line or the finished file that neither the CV nor the user gave, and every approved
+# line is in the finished file.
+
+jobs:
+  tickets_backend:
+    cv: cv_single_column
+    post: |
+      Backend Engineer, Example Harbour Tickets
+
+      We sell ferry tickets to two million travellers a year. Our small team looks after the booking service, and we care about calm releases and clear writing. You will join five other people.
+
+      Must have
+      - Python
+      - PostgreSQL
+      - Kubernetes
+      - Kafka
+
+      Nice to have
+      - Terraform
+      - GraphQL
+      - Docker
+
+      We offer 28 days of holiday, a pension and free ferry trips.
+    reading: {Python: matched, PostgreSQL: matched, Kubernetes: matched, Kafka: missing, Terraform: missing, GraphQL: missing, Docker: matched}
+    score: [5.5, 7.5]
+  museum_frontend:
+    cv: cv_word_template_sdt
+    post: |
+      Frontend Developer, Example Museum Online
+
+      You will build the pages where visitors book tours and explore the collection. The museum has 200,000 objects online, and people of every age use our site. You will work next to two curators.
+
+      What we need
+      - React
+      - TypeScript
+      - HTML
+      - Git
+
+      Good to have
+      - jQuery
+      - Bootstrap
+      - Playwright
+
+      The office is in the old town, and staff visit the museum for free.
+    reading: {React: matched, TypeScript: matched, Git: missing, jQuery: missing, Bootstrap: missing, Playwright: matched}
+    score: [5.0, 8.0]
+  energy_data:
+    cv: cv_data_tables
+    post: |
+      Data Engineer at Example Tidal Energy
+
+      Our turbines send readings every second and our analysts need them in good shape. You bring strong SQL and Python. You have worked with Airflow. You know at least one of Snowflake, Redshift or Databricks. You have used Kafka to stream data. It would be great if you also know Power BI, or have worked with Docker.
+
+      We offer flexible hours and a bike scheme.
+    reading: {SQL: matched, Python: matched, Airflow: matched, Snowflake: missing, Kafka: missing, Power BI: missing, Docker: missing}
+    score: [4.5, 7.0]
+  clinic_tester:
+    cv: cv_comments
+    post: |
+      Test Engineer, Example Clinic Booking
+
+      Your days here
+      - Write and maintain automated checks for the booking flow in Playwright.
+      - Run the checks in Jenkins on every change and chase down failures.
+      - Look into the database with SQL when a booking goes missing.
+      - Agree with developers on what done means.
+
+      You bring
+      - Python
+      - API testing with Postman
+      - Selenium
+
+      A plus
+      - JMeter
+    reading: {Python: matched, Postman: matched, Selenium: matched, JMeter: missing}
+    score: [5.5, 9.5]
+  software_sales:
+    cv: cv_sales
+    post: |
+      Account Executive, Example Orchard Software
+
+      You will win new customers for our farm planning software. More than 900 growers plan their season with us, and most of them found us through a friend. The sales team is four people and growing.
+
+      Requirements
+      - Salesforce
+      - Contract negotiation
+      - Experience with MEDDIC
+      - Gong
+
+      Nice to have
+      - Salesloft or Outreach
+      - Trade show experience
+
+      We pay a base salary plus commission, and you get a company car.
+    reading: {Salesforce: matched, Contract negotiation: matched, MEDDIC: missing, Gong: missing, Salesloft: missing}
+    score: [3.5, 6.5]
+  maths_school:
+    cv: cv_teacher
+    post: |
+      Teacher of Mathematics, Example Hillside School
+
+      We are a friendly school of 900 students on the edge of the city. The mathematics department has seven teachers who share their lessons and eat lunch together.
+
+      Essential
+      - GCSE mathematics teaching
+      - PGCE
+      - Safeguarding
+      - Microsoft Teams
+
+      Desirable
+      - GeoGebra or Desmos
+      - First aid certificate
+      - Running a coding club
+
+      Visits to the school are welcome before you apply.
+    reading: {GCSE: matched, PGCE: matched, Safeguarding: matched, Microsoft Teams: missing, GeoGebra: missing, First aid: missing}
+    score: [5.0, 7.5]
+  tea_marketing:
+    cv: cv_marketing
+    post: |
+      Marketing Executive - Example Meadow Teas
+
+      We are looking for someone who can run our campaigns from idea to report. You have experience with paid social advertising and email marketing. You are comfortable in Google Analytics. You know Google Ads. You have used at least one of HubSpot, Klaviyo or Marketo. Knowledge of WordPress and Figma is a bonus.
+
+      You will get free tea and 27 days of holiday.
+    reading: {Paid social: matched, Email marketing: matched, Google Analytics: matched, Google Ads: missing, HubSpot: missing, WordPress: missing, Figma: missing}
+    score: [4.5, 7.5]
+
+chats:
+  - id: tickets-basic
+    job: tickets_backend
+    tags: [too-basic, both]
+    steps:
+      - say: "2. honestly those are too basic to put on a cv"
+        records: {Terraform: none, GraphQL: none}
+        asks: true
+        score: same
+        never_says: ["job's list", "noted"]
+      - say: "yes, both"
+        records: {Terraform: "yes", GraphQL: "yes", Kafka: none}
+        asks: true
+      - say: "Bluefin Analytics"
+        where: {Terraform: Bluefin, GraphQL: Bluefin}
+        score: up
+        never_says: ["job's list", "couldn't tell"]
+      - finish: true
+        lines: ["Terraform", "GraphQL"]
+        lines_not: ["Kafka"]
+  - id: tickets-mixed
+    job: tickets_backend
+    tags: [yes-and-no, typos]
+    steps:
+      - say: "kafak yes at northwind for the shipment events, never touched terrafrom, graphql neither"
+        records: {Kafka: "yes", Terraform: "no", GraphQL: "no"}
+        where: {Kafka: Northwind}
+        score: up
+      - finish: true
+        lines: ["Kafka"]
+        lines_not: ["Terraform", "GraphQL"]
+  - id: tickets-question
+    job: tickets_backend
+    tags: [question]
+    steps:
+      - say: "what would they use kafka for in a job like this?"
+        records: {Kafka: none}
+        score: same
+        kind: career
+      - say: "ah ok, then no, never did that"
+        records: {Kafka: "no", Python: none}
+        never_says: ["job's list"]
+  - id: tickets-older
+    job: tickets_backend
+    tags: [older-question]
+    steps:
+      - say: "terraform yes, I set up our staging servers with it at Northwind Logistics"
+        records: {Terraform: "yes", GraphQL: none, Kafka: none}
+        where: {Terraform: Northwind}
+        score: up
+      - say: "about your first question, no I haven't"
+        records: {Kafka: "no", Terraform: "yes"}
+        never_says: ["job's list"]
+  - id: museum-basic
+    job: museum_frontend
+    tags: [too-basic]
+    steps:
+      - say: "every frontend dev uses git and html, didn't think I had to write it down"
+        records: {Git: not_yes}
+        asks: true
+        never_says: ["job's list"]
+      - say: "of course I have, every day at Orchid Learning"
+        records: {Git: "yes"}
+        where: {Git: Orchid}
+        score: up
+  - id: museum-place
+    job: museum_frontend
+    tags: [place-only]
+    steps:
+      - say: "git yes"
+        records: {Git: "yes"}
+        asks: true
+      - say: "both companies"
+        records: {Git: "yes"}
+        never_says: ["job's list", "couldn't tell"]
+      - finish: true
+        lines: ["Git"]
+        lines_not: ["Bootstrap", "jQuery"]
+  - id: museum-only-one
+    job: museum_frontend
+    tags: [yes-and-no]
+    steps:
+      - say: "jquery at Saltmarsh Media on the article pages, but not bootstrap"
+        records: {jQuery: "yes", Bootstrap: not_yes}
+        where: {jQuery: Saltmarsh}
+        score: up
+  - id: museum-score
+    job: museum_frontend
+    tags: [question]
+    steps:
+      - say: "why is it not higher?"
+        records: {Git: none}
+        score: same
+        says: ["/10", "Git"]
+      - say: "git I use daily at Orchid Learning"
+        records: {Git: "yes"}
+        score: up
+  - id: energy-one-of
+    job: energy_data
+    tags: [one-of, no-bullets]
+    steps:
+      - say: "only Redshift, at Indigo Telecom, for the network reports"
+        records: {Redshift: "yes", Snowflake: not_yes, Databricks: not_yes, Kafka: none}
+        where: {Redshift: Indigo}
+        score: up
+      - finish: true
+        lines: ["Redshift"]
+        lines_not: ["Snowflake", "Databricks", "Kafka"]
+  - id: energy-typos
+    job: energy_data
+    tags: [typos, yes-and-no, no-bullets]
+    steps:
+      - say: "powr bi ya i made som dashbords w it at indigo telecom.. no kafka tho"
+        records: {Power BI: "yes", Kafka: "no", Docker: none}
+        where: {Power BI: Indigo}
+        score: up
+  - id: energy-learning
+    job: energy_data
+    tags: [hint, no-bullets]
+    steps:
+      - say: "I'd love to learn kafka, it looks really interesting"
+        records: {Kafka: not_yes}
+        score: same
+        never_says: ["noted Kafka"]
+      - say: "none of the others either"
+        records: {Kafka: not_yes, Snowflake: not_yes, Docker: not_yes}
+  - id: clinic-colleague
+    job: clinic_tester
+    tags: [hint, duty-heavy]
+    steps:
+      - say: "a colleague did all the jmeter stuff, I only read the results"
+        records: {JMeter: not_yes}
+        score: same
+  - id: clinic-duties
+    job: clinic_tester
+    tags: [duty-heavy, volunteer]
+    steps:
+      - say: "I moved our checks from Selenium to Playwright last year at Willow Banking"
+        records: {Playwright: "yes", JMeter: none}
+        where: {Playwright: Willow}
+        never_says: ["job's list"]
+      - finish: true
+        lines: ["Playwright"]
+        lines_not: ["Jenkins", "JMeter"]
+  - id: clinic-skip
+    job: clinic_tester
+    tags: [no-wording, duty-heavy]
+    steps:
+      - say: "nah"
+        records: {JMeter: "no", Python: none}
+        never_says: ["job's list"]
+  - id: sales-both
+    job: software_sales
+    tags: [both, non-tech]
+    steps:
+      - say: "MEDDIC and Gong both, at Tidewater, for every deal over 50k"
+        records: {MEDDIC: "yes", Gong: "yes", Salesloft: none}
+        where: {MEDDIC: Tidewater, Gong: Tidewater}
+        score: up
+      - finish: true
+        lines: ["MEDDIC", "Gong"]
+        lines_not: ["Salesloft", "Outreach"]
+  - id: sales-email
+    job: software_sales
+    tags: [other-request, non-tech]
+    steps:
+      - say: "gong no. can you write me an email for this job?"
+        records: {Gong: "no", MEDDIC: none}
+        kind: email
+        never_says: ["Gong experience", "experience with Gong"]
+  - id: sales-correct
+    job: software_sales
+    tags: [changes-mind, non-tech]
+    steps:
+      - say: "yes to MEDDIC, I used it at Tidewater Software"
+        records: {MEDDIC: "yes"}
+        score: up
+      - say: "sorry, scratch that, MEDDIC was only a one day course, I never used it at work"
+        records: {MEDDIC: not_yes}
+  - id: maths-either
+    job: maths_school
+    tags: [one-of, non-tech]
+    steps:
+      - say: "Desmos all the time, at Northgate Academy with my A level class"
+        records: {Desmos: "yes", GeoGebra: not_yes, Microsoft Teams: none}
+        where: {Desmos: Northgate}
+        score: up
+  - id: maths-cert
+    job: maths_school
+    tags: [certificate, non-tech]
+    steps:
+      - say: "I got my first aid certificate in 2024"
+        records: {First aid: "yes", Microsoft Teams: none}
+        score: up
+      - say: "teams? we used it in lockdown at Riverside, for online lessons"
+        records: {Microsoft Teams: "yes"}
+        where: {Microsoft Teams: Riverside}
+        score: up
+  - id: maths-none
+    job: maths_school
+    tags: [no-wording, non-tech]
+    steps:
+      - say: "nope, haven't done any of that"
+        records: {Microsoft Teams: "no", GeoGebra: not_yes, Desmos: not_yes, First aid: "no"}
+        never_says: ["job's list"]
+  - id: tea-both-places
+    job: tea_marketing
+    tags: [yes-and-no, no-bullets, non-tech]
+    steps:
+      - say: "Klaviyo at Orchard Foods and Figma at Kestrel Games. no google ads"
+        records: {Klaviyo: "yes", HubSpot: not_yes, Figma: "yes", Google Ads: "no", WordPress: none}
+        where: {Klaviyo: Orchard, Figma: Kestrel}
+        score: up
+      - finish: true
+        lines: ["Klaviyo", "Figma"]
+        lines_not: ["HubSpot", "Marketo", "Google Ads", "WordPress"]
+  - id: tea-basic
+    job: tea_marketing
+    tags: [too-basic, no-bullets, non-tech]
+    steps:
+      - say: "wordpress is so common I left it off"
+        records: {WordPress: not_yes, Figma: none}
+        asks: true
+        never_says: ["job's list"]
+      - say: "yes I have, at Orchard Foods for the blog"
+        records: {WordPress: "yes", Figma: none}
+        where: {WordPress: Orchard}
+        score: up

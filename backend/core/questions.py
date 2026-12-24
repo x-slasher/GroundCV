@@ -25,6 +25,7 @@ from core.gaps import (
     none_of_them,
     plain_name,
     with_names,
+    without_names,
 )
 from core.keys import requirement_key
 from core.match import alternatives
@@ -106,6 +107,10 @@ def build_questions(
             pool += twins
         elif item.group == "partial":
             confirm.append(item)
+        elif item.duty:
+            done = item.text[:1].lower() + item.text[1:].rstrip(" .")
+            text = f"Part of the job is to {done}. Have you done that, and where?"
+            open_ones.append((item, GapQuestion(text=text, items=[item.number], kind="open")))
         elif years := _YEARS.match(item.text):
             topic = plain_name(item.text[years.end() :])
             text = f"How long have you worked with {topic}, and where?"
@@ -144,6 +149,16 @@ _TO_DO = re.compile(r"^(?:[\w-]+\s+){0,3}ability\s+to\s+(.+)$", re.I | re.S)
 _RECORD = re.compile(r"^(?:[\w-]+\s+){0,2}track\s+record\s+(?:of|in)\s+(.+)$", re.I | re.S)
 
 
+_CERTIFICATE = re.compile(r"\b(?:certificate|certification|diploma|licen[cs]e)$", re.I)
+_KNOW_HOW = re.compile(r"\bexperience$", re.I)
+_DOING = re.compile(
+    r"^(?:building|coaching|creating|delivering|designing|developing|leading|maintaining|making"
+    r"|managing|organi[sz]ing|planning|preparing|presenting|running|selling|setting|supporting"
+    r"|teaching|training|working|writing)\s+\w",
+    re.I,
+)
+
+
 def _open_question(asked: str, name: str) -> str:
     """The question in words that fit how the post says it: "ability to debug X" is something
     you had to do, "track record of launching Y" is something you have done."""
@@ -154,6 +169,12 @@ def _open_question(asked: str, name: str) -> str:
         what = found.group(1)
         link = "" if what.split()[0].lower().endswith("ing") else "with "
         return f"Do you have experience {link}{what}?"
+    if _CERTIFICATE.search(name):
+        return f"Do you have {'an' if name[:1].lower() in 'aeiou' else 'a'} {name}?"
+    if _KNOW_HOW.search(name):
+        return f"Do you have any {name[:1].lower() + name[1:]}?"
+    if _DOING.match(name):
+        return f"Have you done this before: {name[:1].lower() + name[1:]}?"
     return f"Have you done any work with {name}?"
 
 
@@ -282,9 +303,13 @@ _I_KNOW = re.compile(
     re.I,
 )
 _ALL_FIRST = re.compile(
-    r"^\W*(?:yes\W+)?(?:both|all)(?:\s+(?:of\s+)?(?:them|these|those))?"
+    r"^\W*(?:yes\W+)?(?:to\s+)?(?:both|all)(?:\s+(?:of\s+)?(?:them|these|those))?"
     r"(?=\W*$|\s*,|\s+(?:at|in|on|for|from)\b)",
     re.I,
+)
+# "2. used them all the time": the "I" is often left out after a question number.
+_USED_FIRST = re.compile(
+    rf"^\W*(?:yes\W+)?{_CLAIM_VERB}\s+(?:with\s+)?(?:both|all|them|these|those)\b", re.I
 )
 _STARTS_YES = re.compile(r"^\W*(?:yes|yeah|yep|yup|sure|of\s+course)\b", re.I)
 _STARTS_NO = re.compile(r"^\W*(?:no|nope|nah|none)\b", re.I)
@@ -322,14 +347,14 @@ def claims_all(question: GapQuestion, part: str) -> bool:
     if question.kind not in ("list", "confirm"):
         return False
     part = _LEFT_OUT.sub(" ", part)  # "I used both but didn't list them" is a yes
-    if _NOT_THIS.search(part) or _UNSURE.search(part):
+    if _NOT_THIS.search(part) or _UNSURE.search(without_names(part)):
         return False
     if any(mentions(part, n, in_list=True) for n in question.names):
         return False
     yes = question.kind == "confirm" or len(question.names) == 1
     if yes and _STARTS_YES.match(part):
         return True
-    return any(p.search(part) for p in (_I_USED, _I_KNOW, _ALL_FIRST))
+    return any(p.search(part) for p in (_I_USED, _I_KNOW, _ALL_FIRST, _USED_FIRST))
 
 
 def says_left_out(part: str) -> bool:
@@ -363,6 +388,21 @@ def ask_again(question: GapQuestion, left_out: bool) -> GapQuestion:
     return question.model_copy(
         update={"text": f"{lead} {ask}", "kind": "confirm", "answered": False}
     )
+
+
+def ask_about(
+    numbers: Collection[int], questions: Sequence[GapQuestion], items: Sequence[GapItem]
+) -> GapQuestion:
+    """The question asked again after a reply that was about these items but said neither yes
+    nor no (hard rule 1). Only what is still unclear is asked: the names of a shared question,
+    or the items by name when they were not part of one."""
+    about = [q for q in questions if set(q.items) & set(numbers)]
+    if len(about) == 1 and set(about[0].items) <= set(numbers):
+        return ask_again(about[0], left_out=False)
+    unclear = [i for i in items if i.number in numbers]
+    names = [plain_name(i.requirement.text) for i in unclear]
+    question = GapQuestion(text="", items=[i.number for i in unclear], kind="confirm", names=names)
+    return ask_again(question, left_out=False)
 
 
 def reply_to_open(
@@ -616,11 +656,38 @@ _FOR_WHAT = re.compile(r"(?:^|[\s,])(?:for|to|on|where\s+i)\s+(.+)$", re.I | re.
 MAX_PLACE_WORDS = 8
 
 
+_BOTH = re.compile(
+    r"^\W*(?:(?:yes|at|in)\W+)*(both|all)(?:\s+(?:of\s+(?:them|those)|the|my|companies|jobs|places|"
+    r"roles|two|three))*\W*$",
+    re.I,
+)
+
+
+def _every_company(said: str, bank: FactBank) -> list[str]:
+    """ "Both companies": the CV's two employers. With three, "both" is not clear."""
+    if not (found := _BOTH.match(said)):
+        return []
+    names = list(dict.fromkeys(r.company for r in bank.roles() if r.company))
+    enough = len(names) == 2 if found[1].lower() == "both" else len(names) > 1
+    return names if enough else []
+
+
+def real_place(where: str, bank: FactBank) -> str:
+    """The place as companies when it only says "both companies"; empty, so that it is asked,
+    when the CV can't tell which ones."""
+    return where if not _BOTH.match(where) else " and ".join(_every_company(where, bank))
+
+
 def fill_missing(previous: Answer, message: str, bank: FactBank) -> Answer | None:
     """A reply to "where did you use it" or "how did you use it" that names no skill, read as
     the answer to that question in the user's own words. None when it doesn't answer it."""
     said = " ".join(message.split())
-    if not said or _NOT_THIS.search(said) or _UNSURE.search(said) or bare_reply(said):
+    if (
+        not said
+        or _NOT_THIS.search(said)
+        or _UNSURE.search(without_names(said))
+        or bare_reply(said)
+    ):
         return None
     missing = previous.needs()[:1]
     update: dict[str, str] = {}
@@ -629,7 +696,10 @@ def fill_missing(previous: Answer, message: str, bank: FactBank) -> Answer | Non
             update["level"] = level
     elif missing == ["where"]:
         companies = companies_in(said, bank)
-        if len(companies) == 1:
+        everywhere = [] if companies else _every_company(said, bank)
+        if everywhere:
+            update["where"] = " and ".join(everywhere)
+        elif len(companies) == 1:
             update["where"] = companies[0]
             after = said[said.lower().find(companies[0].lower()) + len(companies[0]) :]
             if what := _FOR_WHAT.search(after):

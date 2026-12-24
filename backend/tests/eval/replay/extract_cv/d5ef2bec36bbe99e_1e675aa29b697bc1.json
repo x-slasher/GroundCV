@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "d5ef2bec36bbe99ec8e11f38784667fbf4deb3fb79d2b28d84df90da26e85d81",
+ "prompt_name": "extract_cv",
+ "response": {
+  "facts": [
+   {
+    "address": "body/p[5]",
+    "company": "Northwind Logistics",
+    "end": "Present",
+    "kind": "role",
+    "start": "Mar 2021",
+    "title": "Senior Backend Engineer"
+   }
+  ]
+ },
+ "schema": "JobLines",
+ "variables_sha256": "1e675aa29b697bc14124dda5a1fd5f361982b31f6abad2d0c59fb7da8e6a0373"
+}

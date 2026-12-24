@@ -107,6 +107,21 @@ The build 8 rule (`--model`, a full replacement) is kept for reference.
 folder exists; an installed copy ignores it, so a release never captures anything. It is off
 by default, and its data is used only with `training.dataset --include ... --local-only`.
 
+## Checked replies from saved chats
+
+On "My data", "Download checked replies" saves the replies you marked good or wrong. This turns the
+file into chat examples (the conversation, then the good reply or your better answer):
+
+```bash
+uv run python -m training.checked ~/Downloads/groundcv_checked_replies.jsonl
+```
+
+It prints counts only and writes `training/out/checked/examples.jsonl` (gitignored). A file under
+`private/` needs `--local-only`. These are whole conversations, not the inputs of the three JSON
+tasks above, so `training.dataset` does not use them and no training step reads them yet. They hold
+your real chats: keep them on this PC, and delete the file yourself, because deleting a chat in the
+app does not remove it.
+
 <!-- results -->
 ## Results
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import shutil
 import time
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Protocol
 
@@ -49,6 +50,7 @@ class Reading(BaseModel):
 
 class SessionState(BaseModel):
     session_id: str = "default"
+    chat_id: str | None = None  # the saved chat this conversation goes to (Stage 14)
     cv_path: str | None = None  # working copy inside the session folder
     jd_text: str | None = None
     company: str | None = None  # from the JD, for output file names
@@ -105,6 +107,7 @@ class SessionState(BaseModel):
         included: its turns hold the old job post and answers word for word."""
         keep = {
             "session_id": self.session_id,
+            "chat_id": self.chat_id,
             "cv_path": self.cv_path,
             "format": self.format,
         }
@@ -193,13 +196,16 @@ class FileSessionStore:
                 continue  # deleted a moment ago, or from an older version
         return [r for _, r in sorted(found, key=lambda x: x[0], reverse=True)]
 
-    def clear_job(self, session_id: str = "default") -> None:
-        """A new JD: remove everything about the previous job but keep the session."""
+    def clear_job(self, session_id: str = "default", keep: Sequence[Path] = ()) -> None:
+        """A new JD: remove everything about the previous job but keep the session, and the
+        folders that hold the files in `keep` (just attached)."""
         folder = self.root / session_id
         if not folder.exists():
             return
         for child in folder.iterdir():
             if child.name in (STATE_FILE, ACTIVITY_FILE, "uploads", ".busy"):
+                continue
+            if any(child in path.parents for path in keep):
                 continue
             shutil.rmtree(child, ignore_errors=True) if child.is_dir() else child.unlink()
 

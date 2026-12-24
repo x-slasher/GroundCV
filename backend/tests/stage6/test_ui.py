@@ -91,8 +91,23 @@ TEXT_PAIRS = [
     ("on-accent", "accent"),
     ("on-danger", "missing"),
     ("alert-text", "alert-bg"),
+    ("matched", "matched-soft"),
+    ("partial", "partial-soft"),
+    ("missing", "missing-soft"),
+    ("text", "matched-soft"),
+    ("on-brand", "brand"),
+    ("on-brand", "brand-2"),
+    ("on-brand-muted", "brand"),
+    ("mark", "brand"),
+    ("on-mark", "mark"),
+    ("on-user", "user"),
 ]
-CONTROL_PAIRS = [("control-border", "panel"), ("control-border", "bg"), ("focus", "bg")]
+CONTROL_PAIRS = [
+    ("control-border", "panel"),
+    ("control-border", "bg"),
+    ("focus", "bg"),
+    ("brand-border", "brand"),
+]
 
 
 def test_contrast_helper() -> None:
@@ -202,3 +217,18 @@ def test_ui_t13_build_tests_and_licences(built: Path) -> None:
         if str(info.get("license")) not in allowed:
             bad.append(f"{name}: {info.get('license')} ({'dev' if info.get('dev') else 'runtime'})")
     assert bad == []
+
+
+def test_ui_t15_my_data_is_its_own_page(built: Path, tmp_path: Path) -> None:
+    """UI-T15: the server serves "My data" at its own address, under the same rules as the chat."""
+    from fastapi.testclient import TestClient
+
+    from api.app import create_app
+    from core.config import Settings
+
+    client = TestClient(create_app(Settings(home_dir=tmp_path)), base_url="http://127.0.0.1")
+    page = client.get("/my-data/")
+    assert page.status_code == 200 and "<title>My data" in page.text
+    assert "default-src 'self'" in page.headers["content-security-policy"]
+    for asset in re.findall(r'(?:src|href)="(/[^"]+)"', page.text):
+        assert client.get(asset).status_code == 200, asset

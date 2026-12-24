@@ -1,0 +1,50 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 10,
+    "kind": "work",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "10 yes at Company A",
+    "what": "",
+    "when": "",
+    "where": "Company A"
+   },
+   {
+    "item": 11,
+    "kind": "work",
+    "level": "",
+    "scale": "",
+    "status": "skip",
+    "text": "11 skip",
+    "what": "",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 12,
+    "kind": "work",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "12 no",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [],
+  "count_all": true,
+  "unmapped": [
+   "9: Team leadership",
+   "13: BSc in Computer Science (count in score?)",
+   "14: 5+ years of backend development (count in score?)"
+  ]
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "840e5e366ae9cdb30e3f7b6cc03fff7a791345e2db45b06677a658d5fbe9d918"
+}

@@ -7,10 +7,12 @@ from __future__ import annotations
 
 import logging
 import re
+from collections.abc import Sequence
 
 from pydantic import BaseModel
 
 from core.llm import LLMClient, LLMError, build_messages
+from core.tools import keeps_the_facts
 
 log = logging.getLogger(__name__)
 
@@ -82,6 +84,27 @@ async def compose(llm: LLMClient, kind: str, facts: str, fallback: str) -> str:
         log.info("reply broke a rule; regenerating problems=%d", len(found))
         variables["problems"] = "; ".join(found)
     return clean(text or fallback, kind)
+
+
+async def acknowledge(
+    llm: LLMClient, facts: str, yes: Sequence[str], no: Sequence[str], message: str
+) -> str:
+    """`facts` in the model's words when they say the same, else `facts` itself."""
+    try:
+        reply = await llm.chat(
+            "acknowledge",
+            build_messages("acknowledge", {"facts": facts, "user_message": message}),
+            ReplyText,
+            0.4,
+            max_output_tokens=160,
+        )
+    except LLMError:
+        return facts
+    assert isinstance(reply, ReplyText)
+    text = " ".join(reply.text.split())
+    kept = not problems(text, "short") and keeps_the_facts(text, facts, yes, no, message)
+    log.info("acknowledgement reworded kept=%s", kept)
+    return text if kept else facts
 
 
 def enforce(text: str, kind: str) -> str:

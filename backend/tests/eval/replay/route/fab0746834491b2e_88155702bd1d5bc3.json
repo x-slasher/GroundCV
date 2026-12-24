@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "edit_request",
+    "items": [],
+    "option": "",
+    "text": "remove the bullet about mentoring junior developers"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "88155702bd1d5bc3b5bf2afdb16dbec3df1a5a23c7642dbac68abdd999673f2c"
+}

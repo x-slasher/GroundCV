@@ -1,0 +1,26 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 5,
+    "kind": "work",
+    "level": "used",
+    "scale": "",
+    "status": "yes",
+    "text": "Google Analytics yes, I built our traffic reports at work",
+    "what": "built our traffic reports",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   9
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "c32a8de8d83d4984ee2ede0290b9d39c9ab09b54c397b6c8cda05249ba252a91"
+}

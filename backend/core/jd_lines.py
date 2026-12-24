@@ -38,8 +38,8 @@ _OPTIONAL = re.compile(
     re.I,
 )
 _DUTIES = re.compile(
-    r"\b(?:duties|responsibilit\w+|(?:what )?you(?:'ll| will)|your role|the role|the job|"
-    r"day[\s-]to[\s-]day|tasks)\b",
+    r"\b(?:duties|responsibilit\w+|(?:what )?you(?:'ll| will)|your (?:role|days?|work|tasks)|"
+    r"the role|the job|day[\s-]to[\s-]day|tasks)\b",
     re.I,
 )
 _COMPANY = re.compile(r"\b(?:offer|benefits|perks|about us|who we are|how to apply)\b", re.I)
@@ -68,10 +68,18 @@ _YEARS_HEAD = re.compile(
     re.I,
 )
 MAX_NAME_WORDS = 3
+MAX_DUTIES = 2  # duties without a tool that are listed, so the score stays about requirements
+MAX_DUTY_WORDS = 14
 MIN_ASKING = 3  # lines a requirements section needs before the duties count for less
 _YEARS = re.compile(r"\d|\b(?:years?|yrs?)\b", re.I)
 # "3+ years of ..." is the years check's; "3rd party systems" is not
 _YEARS_ASKED = re.compile(r"\d\s*(?:\+|-|to|\u2013)?\s*\d*\+?\s*(?:years?|yrs?)\b", re.I)
+# Duties of nearly every job: with others, or about how the work goes. Nothing a CV line shows.
+_ANY_JOB = re.compile(
+    r"^(?:work|collaborate|partner|cooperate|liaise|communicate|agree|join|help|support|take\s+part"
+    r"|participate|attend|contribute|keep|stay|share|report|ensure|make\s+sure|be|act|assist)\b",
+    re.I,
+)
 _CONTRAST = re.compile(r",?\s+(?:rather than|instead of|as opposed to)\b.*$", re.I)
 
 
@@ -182,6 +190,20 @@ _ABILITIES = (
         ),
         frozenset(["performance", "deliver", "delivering", "effective"]),
     ),
+    (
+        frozenset(["review", "reviews", "reviewing"]),
+        frozenset(["code", "pull", "request", "requests", "peer"]),
+    ),
+    (
+        frozenset(["mentor", "mentoring", "coach", "coaching"]),
+        frozenset(
+            ["junior", "engineers", "developers", "colleagues", "staff", "members", "others"]
+        ),
+    ),
+    (
+        frozenset(["documentation", "documenting"]),
+        frozenset(["technical", "write", "writing", "clear", "maintain", "maintaining"]),
+    ),
 )
 _BESIDE = frozenset(
     [
@@ -268,6 +290,10 @@ def settle(requirements: Sequence[Requirement], post: str) -> list[Requirement]:
         _join(line, out)
     added = [r for line in lines if (r := _skipped(line)) is not None]
     out += added
+    if ranked:
+        duties = _main_duties(lines, out)
+        out += duties
+        added += duties
     _join_abilities(out)
     joined = before + len(added) - len(out)
     for number, requirement in enumerate(out, start=1):
@@ -401,6 +427,31 @@ def _join(line: _Line, out: list[Requirement]) -> None:
     starts = [at for r in members if (at := lowered.find(unify(r.text).lower())) >= 0]
     text = line.text[min(starts, default=0) :]
     _replace(out, members, text, [], all(r.type == "nice" for r in members))
+
+
+def _main_duties(lines: Sequence[_Line], out: Sequence[Requirement]) -> list[Requirement]:
+    """The first duties that say what the work is and that nothing in the list covers yet, as
+    nice to have (DECISIONS 46): "Write automated checks for the booking flow". A post lists its
+    main work first. Duties that name a tool are handled by `_rank`."""
+    covered = [_words(r.text) for r in out]
+    found: list[Requirement] = []
+    for line in lines:
+        text = line.text
+        if len(found) == MAX_DUTIES:
+            break
+        if not line.duty or not MIN_WORDS <= len(text.split()) <= MAX_DUTY_WORDS:
+            continue
+        if _ANY_JOB.match(text) or _YEARS_ASKED.search(text) or not text[:1].isupper():
+            continue
+        if find_terms(text, in_list=True) - CONCEPTS:
+            continue
+        if any(words and len(words & line.words) / len(words) >= SAME_LINE for words in covered):
+            continue
+        duty = Requirement(id="", text=text, type="nice", category="skill", duty=True)
+        duty.key = requirement_key(duty)
+        found.append(duty)
+        covered.append(line.words)
+    return found
 
 
 def _skipped(line: _Line) -> Requirement | None:

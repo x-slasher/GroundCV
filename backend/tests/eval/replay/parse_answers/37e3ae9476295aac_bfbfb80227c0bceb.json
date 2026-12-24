@@ -1,0 +1,26 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 7,
+    "kind": "skill",
+    "level": "familiar",
+    "scale": "",
+    "status": "unclear",
+    "text": "SEO I've only read about",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   9
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "bfbfb80227c0bceb3d97822d8a56b1cd36562e3ed2619d15f77d3df1fae59246"
+}

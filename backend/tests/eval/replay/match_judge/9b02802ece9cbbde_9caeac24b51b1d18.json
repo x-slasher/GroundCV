@@ -22,10 +22,12 @@
     "status": "missing"
    },
    {
-    "fact_ids": [],
-    "note": "",
+    "fact_ids": [
+     "F013"
+    ],
+    "note": "Your CV shows working with designers, which is related to stakeholder communication, but not explicitly communication with stakeholders.",
     "requirement_id": "R6",
-    "status": "missing"
+    "status": "partial"
    }
   ]
  },

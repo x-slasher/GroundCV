@@ -1,0 +1,37 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 4,
+    "kind": "work",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "4 no",
+    "what": "",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 5,
+    "kind": "work",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "5 yes, I write dbt models every week at Coral Payments",
+    "what": "I write dbt models every week",
+    "when": "",
+    "where": "Coral Payments"
+   }
+  ],
+  "count": [
+   9
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "73fd2c2fe71ee1fa5b7101890df50bc79cce7a137f428be0aa460aa7c0cf9887"
+}

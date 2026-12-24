@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "edit_request",
+    "items": [
+     3
+    ],
+    "option": "",
+    "text": "shorten added line 3"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "22ef5e4e5d4c651ca116217754844b759b9c8b3b3547a7d11caf81f9f787e9ac"
+}

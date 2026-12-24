@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "choose_format",
+    "items": [],
+    "option": "docx",
+    "text": "actually send me the Word version instead"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "8bc351e119c80a6629b01fbb2aea86e7c2a343c7a85d463272defd0d05e0f7e3"
+}

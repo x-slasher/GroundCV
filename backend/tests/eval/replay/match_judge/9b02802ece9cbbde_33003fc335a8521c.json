@@ -1,0 +1,25 @@
+{
+ "fixed_sha256": "9b02802ece9cbbdef0e50ab097b4a5335c427564e576133cbed0583ba6e0727d",
+ "prompt_name": "match_judge",
+ "response": {
+  "results": [
+   {
+    "fact_ids": [],
+    "note": "",
+    "requirement_id": "R11",
+    "status": "missing"
+   },
+   {
+    "fact_ids": [
+     "F004",
+     "F019"
+    ],
+    "note": "Your CV shows building data movement pipelines, but not specifically training and serving pipelines.",
+    "requirement_id": "R12",
+    "status": "partial"
+   }
+  ]
+ },
+ "schema": "JudgeReply",
+ "variables_sha256": "33003fc335a8521c10b05b79252a794bd377b3dbd03d2acb1f73866bd5c7b9f2"
+}

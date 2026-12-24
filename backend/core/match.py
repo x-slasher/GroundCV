@@ -187,6 +187,18 @@ def tool_match(requirement: Requirement, bank: FactBank) -> Match | None:
     return None
 
 
+def _other_sense(requirement: Requirement, term: str, fact: Fact) -> bool:
+    """A product no word list has, written with a capital in "Salesloft or Outreach", is not
+    the everyday word in "the outreach playbook"."""
+    name = re.search(rf"\b{re.escape(term)}\b", requirement.text, re.I)
+    if name is None or " " in term or not name[0][:1].isupper():
+        return False
+    parts = [p.strip() for p in _OR.split(requirement.text)]
+    if len(parts) < 2 or not all(p[:1].isupper() for p in parts):
+        return False  # "Billing or payment systems": only the first word of a phrase
+    return re.search(rf"(?<=\S )(?<![.!?] ){re.escape(name[0])}\b", fact.text) is None
+
+
 def exact_match(requirement: Requirement, bank: FactBank) -> Match | None:
     """Matched without any model call when a skill list item has the same key, or a CV line
     names the skill (synonyms allowed). Only for skill requirements."""
@@ -212,6 +224,9 @@ def exact_match(requirement: Requirement, bank: FactBank) -> Match | None:
             continue
         for fact in bank.facts:
             if fact.kind in ("contact",):
+                continue
+            unlisted = not is_known(term) and fact.kind != "skill"
+            if unlisted and _other_sense(requirement, term, fact):
                 continue
             if mentions(fact.text, term, in_list=fact.kind == "skill"):
                 return _found(requirement, fact, "synonym")
@@ -439,7 +454,11 @@ async def judge(
 ) -> tuple[dict[str, Match], int]:
     """Ask the model about each (requirement, candidate ids). Returns matches and call count."""
     results: dict[str, Match] = {}
-    batches = _batches(items, bank, settings, batch_max)
+    # Duties go by themselves: next to them the model judged unrelated requirements differently
+    # (non-tech labels 0.957 -> 0.946, 2026-12-23).
+    asked = [i for i in items if not i[0].duty]
+    duties = [i for i in items if i[0].duty]
+    batches = [b for part in (asked, duties) for b in _batches(part, bank, settings, batch_max)]
 
     async def ask(batch: list[tuple[Requirement, list[str]]]) -> JudgeReply:
         requirements, candidates = _render_batch(batch, bank)

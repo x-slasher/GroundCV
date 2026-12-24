@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "d5ef2bec36bbe99ec8e11f38784667fbf4deb3fb79d2b28d84df90da26e85d81",
+ "prompt_name": "extract_cv",
+ "response": {
+  "facts": [
+   {
+    "address": "body/sdt[2]/p[1]",
+    "company": "Orchid Learning",
+    "end": "Present",
+    "kind": "role",
+    "start": "Mar 2021",
+    "title": "Frontend Developer"
+   }
+  ]
+ },
+ "schema": "JobLines",
+ "variables_sha256": "4eb8eeef5a992e21cb09990aa331848a67b16573ff7c1316f33387be69aab04f"
+}

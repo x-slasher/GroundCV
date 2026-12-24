@@ -1,0 +1,19 @@
+{
+ "fixed_sha256": "d83bf1149e0fc115a2e00d963b2f691c84fda41a84d8036d2f463988139c4c9f",
+ "prompt_name": "agent_step",
+ "response": {
+  "action": "ask_user",
+  "drop_bullets": [],
+  "format": "",
+  "instruction": "",
+  "keep_extra_page": false,
+  "message": "",
+  "number": 0,
+  "question": "Where did you use Terraform? Name the company or the project.",
+  "reason": "",
+  "remove": [],
+  "tool": "profile_view"
+ },
+ "schema": "AgentStep",
+ "variables_sha256": "606d816de4a27df678cd50d690b4c56afc682fe75ac60c3f0c339789b7a709fb"
+}

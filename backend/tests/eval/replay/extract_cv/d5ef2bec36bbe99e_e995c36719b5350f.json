@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "d5ef2bec36bbe99ec8e11f38784667fbf4deb3fb79d2b28d84df90da26e85d81",
+ "prompt_name": "extract_cv",
+ "response": {
+  "facts": [
+   {
+    "address": "body/p[9]",
+    "company": "Fable Games",
+    "end": "Apr 2021",
+    "kind": "role",
+    "start": "Aug 2018",
+    "title": "DevOps Engineer"
+   }
+  ]
+ },
+ "schema": "JobLines",
+ "variables_sha256": "e995c36719b5350fefe4ad8ba440d6d55cefb1c818be7b2222ae8f5df90289cc"
+}

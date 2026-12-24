@@ -1,0 +1,37 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 5,
+    "kind": "work",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "css yes, every day at work",
+    "what": "every day",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 8,
+    "kind": "work",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "graphql no",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   10
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "f8157d5a57417caa8cccb43d97b6ac77e1c73fc3c1e3266d777c098964616a4c"
+}

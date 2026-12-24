@@ -1,0 +1,26 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 5,
+    "kind": "work",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "dbt yes, we model the whole warehouse with dbt at Coral Payments",
+    "what": "we model the whole warehouse with dbt",
+    "when": "",
+    "where": "Coral Payments"
+   }
+  ],
+  "count": [
+   9
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "51a6f7b64933b278f0365ebbe00925eba011d4aefc7ddfe3217a150132d57784"
+}

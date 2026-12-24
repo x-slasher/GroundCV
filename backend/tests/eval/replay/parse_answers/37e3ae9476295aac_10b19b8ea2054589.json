@@ -1,0 +1,82 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 9,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "unclear",
+    "text": "",
+    "what": "",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 10,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "skip",
+    "text": "skip 10",
+    "what": "",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 11,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "skip",
+    "text": "skip 11",
+    "what": "",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 12,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "skip",
+    "text": "skip 12",
+    "what": "",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 13,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "unclear",
+    "text": "",
+    "what": "",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 14,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "unclear",
+    "text": "",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   13,
+   14
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "10b19b8ea20545896edc6cf0cd62167bcb2be5dcfcc5cc74ba00f512cdf036d3"
+}

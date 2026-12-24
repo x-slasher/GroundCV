@@ -23,6 +23,7 @@ from core.config import Settings, get_settings
 from core.jd_lines import settle
 from core.keys import requirement_key
 from core.llm import READING_TEMPERATURE, LLMClient, build_messages, load_prompt
+from core.places import is_known_place
 from core.retrieval.dense import EmbeddingCache, cosine
 from core.schemas import Category, Requirement, RequirementType
 from core.skill_kinds import core_words, names_something
@@ -30,6 +31,8 @@ from core.synonyms import find_terms
 
 log = logging.getLogger(__name__)
 
+OUTLINE_FROM_WORDS = 400  # the job-count check reads shorter posts in full
+OUTLINE_LINE_WORDS = 12
 MIN_WORDS = 50
 DUPLICATE_COSINE = 0.92  # R49
 PARSE_OUTPUT_TOKENS = 1536
@@ -290,6 +293,19 @@ def looks_english(text: str) -> bool:
     return en >= 0.04 and en >= other
 
 
+def _outline(text: str) -> str:
+    """The start of every line of a long post: enough to see how many jobs it holds, without
+    reading the whole post twice."""
+    lines = text.split("\n")
+    if len(text.split()) < OUTLINE_FROM_WORDS or len(lines) < 8:
+        return text
+    return "\n".join(
+        " ".join(words[:OUTLINE_LINE_WORDS]) + " ..." if len(words) > OUTLINE_LINE_WORDS else line
+        for line in lines
+        for words in [line.split()]
+    )
+
+
 @tracing.traced("jd.check")
 async def check(text: str, llm: LLMClient, settings: Settings | None = None) -> JDCheck:
     """`too_short`, `not_english`, `multiple_jobs` (model yes/no with titles) or `ok`."""
@@ -301,7 +317,7 @@ async def check(text: str, llm: LLMClient, settings: Settings | None = None) -> 
         return JDCheck("not_english")
     titles: list[str] = []
     multiple = False
-    for part in _chunks(clean, "jd_check", CHECK_OUTPUT_TOKENS, settings):
+    for part in _chunks(_outline(clean), "jd_check", CHECK_OUTPUT_TOKENS, settings):
         messages = build_messages("jd_check", {"job_description": part})
         reply = await llm.chat(
             "jd_check", messages, JobsReply, 0.0, max_output_tokens=CHECK_OUTPUT_TOKENS
@@ -482,7 +498,7 @@ def _first_line(text: str) -> str:
     if _HEADER.match(first):
         return ""
     while (part := _LAST_BRACKET.match(first) or _LAST_PART.match(first)) and (
-        _WORK_MODE.match(part[2]) or _is_place(part[2], clean)
+        _WORK_MODE.match(part[2]) or is_known_place(part[2]) or _is_place(part[2], clean)
     ):
         first = part[1]
     return first

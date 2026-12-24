@@ -188,4 +188,4 @@ def test_s8_t03_optimizer_loader_refuses_test() -> None:
     route = load_split("route", ["train"])[0]
     assert set(route.variables) == {"session", "recent", "user_message"}
     answers = load_split("parse_answers", ["dev"])[0]
-    assert set(answers.variables) == {"items", "user_message"}
+    assert set(answers.variables) == {"items", "questions", "user_message"}

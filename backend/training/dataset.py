@@ -37,7 +37,7 @@ from training.config import OUT_DIR, ROOT, load_config
 from training.review import TEACHER_DIR, file_hash, load_outcomes, load_state, status
 from training.tasks import TASKS, Example
 
-PRIVATE_DIR = ROOT / "private"
+PRIVATE_DIR = ROOT.parent / "private"  # next to backend/, as in core/capture.py
 DATASET_DIR = OUT_DIR / "dataset"
 SCHEMAS: dict[str, type[BaseModel]] = {
     "route": RouteReply,

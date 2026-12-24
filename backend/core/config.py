@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     # DECISIONS 40: optional helper for route, parse_answers and extract_jd only; empty = off
     helper_model: str = ""
     embed_model: str = "qwen3-embedding:0.6b"
+    # The model words what is said back to an answer; code checks it (docs/TASKS.md, task 4).
+    natural_replies: bool = False
     ollama_host: str = Field(
         default="http://127.0.0.1:11434",
         validation_alias=AliasChoices("OLLAMA_HOST", "GROUNDCV_OLLAMA_HOST"),

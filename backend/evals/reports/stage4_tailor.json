@@ -7,7 +7,6 @@
    "base_pages": 1,
    "ops": {
     "synonym": 1,
-    "summary": 1,
     "skill": 1,
     "answer": 1,
     "reorder": 15
@@ -67,9 +66,9 @@
    "pages": 1,
    "base_pages": 1,
    "ops": {
+    "summary": 1,
     "skill": 1,
     "reorder": 16,
-    "summary": 1,
     "answer": 1
    },
    "notes": []
@@ -145,21 +144,14 @@
     "Terraform",
     "Redis",
     "Mentoring junior engineers",
-    "BSc in Computer Science or a related field"
+    "BSc in Computer Science or a related field",
+    "Design and build services that handle millions of shipment events a day",
+    "Review code and help other engineers grow"
    ]
   ],
   [
    "backend_python/cv_single_column",
-   "Backend engineer with Python experience on logistics and billing systems. Built REST APIs with FastAPI and PostgreSQL, and migrated a billing service to Kubernetes.",
-   [
-    "Python",
-    "Built REST APIs with FastAPI and PostgreSQL serving 2.3 million requests a day.",
-    "Migrated the billing service to Kubernetes, cutting deploy time by 60%."
-   ]
-  ],
-  [
-   "backend_python/cv_single_column",
-   "Used Kafka for internal tools for the team.",
+   "Used Kafka for internal tools for the team at Northwind Logistics.",
    [
     "internal tools for the team",
     "Northwind Logistics",
@@ -229,17 +221,17 @@
   ],
   [
    "eng_manager/cv_word_template_sdt",
-   "Frontend Developer focused on building fast web applications, including rebuilding the course player in React and TypeScript, and improving accessibility scores.",
+   "Frontend developer experienced in building web applications using React and TypeScript. Has experience improving accessibility, such as raising the Lighthouse score, and optimizing performance by cutting bundle size.",
    [
-    "Rebuilt the course player in React and TypeScript.",
-    "Raised the Lighthouse accessibility score from 62 to 98.",
     "React",
-    "TypeScript"
+    "TypeScript",
+    "Raised the Lighthouse accessibility score from 62 to 98.",
+    "Cut bundle size by 40% with code splitting."
    ]
   ],
   [
    "eng_manager/cv_word_template_sdt",
-   "Used internal tools for the team while hiring engineers at Orchid Learning.",
+   "Used internal tools for the team while hiring engineers.",
    [
     "internal tools for the team",
     "Orchid Learning",
@@ -249,7 +241,17 @@
   ],
   [
    "frontend_react/cv_single_column",
-   "Used React for internal tools for the team at Northwind Logistics.",
+   "Backend engineer with experience in Python, having worked on logistics and billing systems. Experience includes building REST APIs and maintaining services.",
+   [
+    "Python",
+    "Built REST APIs with FastAPI and PostgreSQL serving 2.3 million requests a day.",
+    "Maintained the Django reporting service and its PostgreSQL warehouse.",
+    "Migrated the billing service to Kubernetes, cutting deploy time by 60%."
+   ]
+  ],
+  [
+   "frontend_react/cv_single_column",
+   "Used React for internal tools for the team.",
    [
     "internal tools for the team",
     "Northwind Logistics",
@@ -268,19 +270,8 @@
    ]
   ],
   [
-   "frontend_react/cv_single_column",
-   "Backend engineer with experience in Python, working on logistics and billing systems.",
-   [
-    "Python",
-    "Senior Backend Engineer, Northwind Logistics, Mar 2021 to Present",
-    "Built REST APIs with FastAPI and PostgreSQL serving 2.3 million requests a day.",
-    "Maintained the Django reporting service and its PostgreSQL warehouse.",
-    "Migrated the billing service to Kubernetes, cutting deploy time by 60%."
-   ]
-  ],
-  [
    "fullstack_django/cv_layout_table",
-   "Used JavaScript for internal tools for the team at Meadow Health.",
+   "Used JavaScript for internal tools for the team.",
    [
     "internal tools for the team",
     "Meadow Health",
@@ -310,7 +301,7 @@
   ],
   [
    "mobile_app/cv_textbox_sidebar",
-   "Used Swift to build internal tools for the team at Lantern Systems.",
+   "Used Swift for internal tools for the team.",
    [
     "internal tools for the team",
     "Lantern Systems",
@@ -330,14 +321,14 @@
   ],
   [
    "sre/cv_word_template_sdt",
-   "Frontend Developer focused on building web applications using React and TypeScript, with experience in improving accessibility and performance.",
+   "Frontend Developer experienced in building web applications using React and TypeScript. Work includes rebuilding a course player and improving accessibility scores. Experience also involves optimizing bundle size and developing component libraries.",
    [
-    "Frontend Developer, Orchid Learning, Mar 2021 to Present",
     "Rebuilt the course player in React and TypeScript.",
-    "React",
-    "TypeScript",
     "Raised the Lighthouse accessibility score from 62 to 98.",
-    "Cut bundle size by 40% with code splitting."
+    "Cut bundle size by 40% with code splitting.",
+    "Wrote the component library used by four teams.",
+    "React",
+    "TypeScript"
    ]
   ],
   [

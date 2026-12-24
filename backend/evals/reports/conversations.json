@@ -1,0 +1,30 @@
+{
+ "dev": {
+  "chats_passed": 22,
+  "chats": 22,
+  "jobs_read_well": 4,
+  "jobs": 7,
+  "chat_seconds": 812,
+  "reading_seconds": 337,
+  "failed_chats": {},
+  "failed_jobs": {
+   "museum_frontend": [
+    "score 4.5, expected 5 to 8"
+   ],
+   "software_sales": [
+    "Salesloft: ['partial'], expected missing"
+   ],
+   "maths_school": [
+    "score 4.4, expected 5 to 7.5"
+   ]
+  }
+ },
+ "held": {
+  "chats_passed": 6,
+  "chats": 9,
+  "jobs_read_well": 3,
+  "jobs": 3,
+  "chat_seconds": 274,
+  "reading_seconds": 148
+ }
+}

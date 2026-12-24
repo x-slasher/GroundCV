@@ -1,0 +1,28 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 5,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "5 yes",
+    "what": "write plain CSS daily",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   10
+  ],
+  "count_all": false,
+  "unmapped": [
+   "no css frameworks but I write plain CSS daily"
+  ]
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "89cb278bdb0971d803090141637d92d031c645f07befd0653b4baab0bd7a5363"
+}

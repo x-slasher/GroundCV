@@ -1,0 +1,26 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 6,
+    "kind": "work",
+    "level": "",
+    "scale": "about 500 dollars a month",
+    "status": "yes",
+    "text": "6 yes, about 500 dollars a month on LinkedIn ads at Example Bakery",
+    "what": "LinkedIn ads",
+    "when": "",
+    "where": "Example Bakery"
+   }
+  ],
+  "count": [
+   9
+  ],
+  "count_all": true,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "f418c8a54cb908e2e8ab9790e7b730f65efdd85db0c276705a0cad8d697ccb41"
+}

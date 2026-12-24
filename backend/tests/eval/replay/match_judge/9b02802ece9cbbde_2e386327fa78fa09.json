@@ -27,7 +27,7 @@
     "fact_ids": [
      "F012"
     ],
-    "note": "Your CV shows training teams, which is related to communication but not explicitly stakeholder communication.",
+    "note": "Your CV shows training teams, not communicating with stakeholders.",
     "requirement_id": "R6",
     "status": "partial"
    }

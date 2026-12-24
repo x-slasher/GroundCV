@@ -1,0 +1,26 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 7,
+    "kind": "project",
+    "level": "used",
+    "scale": "",
+    "status": "yes",
+    "text": "spark: only small experiments on my machine",
+    "what": "only small experiments on my machine",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   9
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "9cdc488351eee5c2784075851d5a6493ff81bd60967a769aac81ad72fa9cc33f"
+}

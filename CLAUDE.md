@@ -11,7 +11,7 @@ The full specification is in `docs/PLAN.md`. Decisions are in `docs/DECISIONS.md
 3. **Surgical DOCX edits.** Only edit the XML nodes in the edit list. Every part that was not edited stays byte-identical to the cleaned baseline (after the allowed ingest clean-ups: accepting tracked changes and stripping comments). Never pretty-print XML.
 4. **Never modify the user's uploaded file.** Work on a copy inside the session folder.
 5. **Local only.** At run time the only network calls allowed are to Ollama on localhost. Model downloads happen only at install time, after asking. The API binds to 127.0.0.1. No telemetry.
-6. **Privacy.** Only the profile (base CV copy, fact bank, answers, settings) persists. The one exception is the Stage 9 developer flag, off by default, writing only to `private/training/`. Everything about a job is deleted after 24 hours of inactivity or when a new JD arrives. Logs never contain CV or JD text; log IDs, counts and timings only.
+6. **Privacy.** The profile (base CV copy, fact bank, answers, settings) and the saved chats (messages and delivered files, DECISIONS 49) persist until the user deletes them; the user can turn saving off. The one other exception is the Stage 9 developer flag, off by default, writing only to `private/training/`. The working data of a job is deleted after 24 hours of inactivity or when a new JD arrives. Logs never contain CV or JD text; log IDs, counts and timings only.
 7. **No real personal data in the repo.** Test CVs and JDs must be synthetic. Real files go in `private/`, which is gitignored and must not be read into context. Scripts and tests that open files in `private/` print only metrics and pass/fail results, never file content. Claude Code never runs commands on files in `private/`; the owner runs those human checks.
 8. **MIT-compatible dependencies only.** LGPL is allowed only as an unmodified library dependency listed in the README. No AGPL or GPL Python libraries (for example PyMuPDF, pdf2docx). LibreOffice and Poppler are fine because they run as separate programs.
 9. **Code decides, the LLM writes.** Code controls state, scoring, which edits happen and verification. The LLM extracts, classifies, parses answers and writes wording. Do not move decisions into prompts.
@@ -107,7 +107,7 @@ groundcv/
       render.py          LibreOffice, page count, page images, visual diff
       fonts.py
       letters.py         cover letter and email
-      store/             profile.py (SQLite), session.py, cleanup.py
+      store/             profile.py (SQLite), history.py (saved chats), session.py, cleanup.py
       cli.py
     conversation/        states, router, context, reply, rules, agent (Stage 10)
     api/                 FastAPI app (serves ../frontend/dist)
@@ -122,7 +122,7 @@ groundcv/
       eval/              synthetic JDs and labels (nontech/ for the non-tech set)
       eval/grounding/    synthetic grounding pairs
       eval/replay/       recorded LLM outputs on synthetic data for CI
-      stage0/ ... stage10/
+      stage0/ ... stage14/
   frontend/            React + Vite + TypeScript web app (built into frontend/dist)
   docs/                PLAN.md, DECISIONS.md, FUTURE.md, PROGRESS.md, SETUP.md, stages/
   private/             real files, gitignored, never read into context

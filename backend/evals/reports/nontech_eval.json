@@ -8,9 +8,9 @@
   "label_agreement/cv_teacher": 1.0,
   "recall_at_5": 1.0,
   "schema_errors": 0.0,
-  "judge_calls": 9.0,
-  "median_seconds_per_jd": 36.45064306000131,
-  "median_prompt_eval_seconds": 4.385346999999999
+  "judge_calls": 17.0,
+  "median_seconds_per_jd": 39.80049473549661,
+  "median_prompt_eval_seconds": 3.312208
  },
  "pairs": [
   {
@@ -19,7 +19,7 @@
    "agreed": 9,
    "total": 9,
    "judge_calls": 1,
-   "seconds": 42.18,
+   "seconds": 42.38,
    "error": "",
    "rows": [
     {
@@ -111,7 +111,7 @@
    "agreed": 7,
    "total": 9,
    "judge_calls": 1,
-   "seconds": 36.85,
+   "seconds": 36.5,
    "error": "",
    "rows": [
     {
@@ -170,20 +170,20 @@
     },
     {
      "phrase": "Social media graphics",
-     "expected": "missing",
+     "expected": "partial",
      "got": "matched",
      "requirement": "Social media graphics",
      "method": "judge",
-     "recall_hit": null,
+     "recall_hit": true,
      "requirement_id": "R7"
     },
     {
      "phrase": "Print design",
-     "expected": "missing",
+     "expected": "partial",
      "got": "matched",
      "requirement": "Print design",
      "method": "judge",
-     "recall_hit": null,
+     "recall_hit": true,
      "requirement_id": "R8"
     },
     {
@@ -202,8 +202,8 @@
    "cv": "cv_marketing",
    "agreed": 9,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 25.4,
+   "judge_calls": 1,
+   "seconds": 30.39,
    "error": "",
    "rows": [
     {
@@ -303,8 +303,8 @@
    "cv": "cv_student",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 1,
-   "seconds": 36.05,
+   "judge_calls": 2,
+   "seconds": 40.04,
    "error": "",
    "rows": [
     {
@@ -404,8 +404,8 @@
    "cv": "cv_marketing",
    "agreed": 8,
    "total": 8,
-   "judge_calls": 1,
-   "seconds": 42.91,
+   "judge_calls": 2,
+   "seconds": 50.64,
    "error": "",
    "rows": [
     {
@@ -487,8 +487,8 @@
    "cv": "cv_sales",
    "agreed": 8,
    "total": 8,
-   "judge_calls": 1,
-   "seconds": 37.94,
+   "judge_calls": 2,
+   "seconds": 45.52,
    "error": "",
    "rows": [
     {
@@ -570,8 +570,8 @@
    "cv": "cv_marketing",
    "agreed": 9,
    "total": 9,
-   "judge_calls": 1,
-   "seconds": 35.79,
+   "judge_calls": 2,
+   "seconds": 39.41,
    "error": "",
    "rows": [
     {
@@ -662,8 +662,8 @@
    "cv": "cv_sales",
    "agreed": 8,
    "total": 9,
-   "judge_calls": 1,
-   "seconds": 26.64,
+   "judge_calls": 2,
+   "seconds": 30.98,
    "error": "",
    "rows": [
     {
@@ -754,8 +754,8 @@
    "cv": "cv_student",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 1,
-   "seconds": 52.34,
+   "judge_calls": 2,
+   "seconds": 56.18,
    "error": "",
    "rows": [
     {
@@ -855,8 +855,8 @@
    "cv": "cv_teacher",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 1,
-   "seconds": 32.67,
+   "judge_calls": 2,
+   "seconds": 39.56,
    "error": "",
    "rows": [
     {

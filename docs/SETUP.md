@@ -74,6 +74,7 @@ Settings added after release:
 | Variable | Default | What it does |
 |---|---|---|
 | `GROUNDCV_AGENT` | `on` | Free-form change requests after delivery go to the small capped helper (Stage 10). `off` gives a short fixed reply instead |
+| `GROUNDCV_NATURAL_REPLIES` | off | `1` lets the model word the sentence that says what was noted; code checks it and falls back to the fixed sentence. Replies take longer |
 | `GROUNDCV_HELPER_MODEL` | empty | Optional smaller model for routing, answer parsing and job-post reading only. Not recommended: the Stage 9 trial was faster but less accurate |
 | `GROUNDCV_TRACE` | off | Developer timing traces (step names, counts and timings only) |
 

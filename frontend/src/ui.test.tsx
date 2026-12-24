@@ -260,3 +260,59 @@ describe("UI-T10 composer", () => {
     expect(screen.queryByText("cv.docx")).toBeNull();
   });
 });
+
+describe("UI-T14 fixes from the owner's review (2026-12-24)", () => {
+  const list = (number: number): ServerEvent => ({
+    type: "reply",
+    kind: "additions",
+    data: { items: [{ number, kind: "bullet", location: "Company B", text: `Line ${number}.`, old_text: "" }] } as ServerEvent["data"],
+  });
+  const approve = () => screen.getAllByText("Approve all") as HTMLButtonElement[];
+
+  it("only the newest list can be approved, and none after the CV is made", async () => {
+    await renderApp();
+    api.events = [list(1)];
+    await type("yes");
+    expect(approve().map((b) => b.disabled)).toEqual([false]);
+    api.events = [{ type: "reply", text: "That is up to you." }];
+    await type("should I?");
+    expect(approve().map((b) => b.disabled)).toEqual([false]);
+    api.events = [list(2)];
+    await type("change it");
+    expect(approve().map((b) => b.disabled)).toEqual([true, false]);
+    api.events = [
+      { type: "preview", file_id: "p1", name: "page1.png" },
+      { type: "file", file_id: "f1", name: "cv.docx" },
+      { type: "file", file_id: "f2", name: "cv.pdf" },
+    ];
+    await type("approve");
+    expect(approve().map((b) => b.disabled)).toEqual([true, true]);
+    const files = document.querySelectorAll(".files");
+    expect(files).toHaveLength(1); // the preview and its downloads together
+    expect(files[0].querySelectorAll("a.download")).toHaveLength(2);
+    expect(files[0].querySelectorAll("img")).toHaveLength(1);
+  });
+
+  it("shows a finished reply from its start", async () => {
+    const seen: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) {
+      seen.push(this.textContent ?? "");
+    };
+    await renderApp();
+    api.events = [{ type: "reply", kind: "results", data: view as ServerEvent["data"] }, { type: "reply", text: "And one more thing." }];
+    await type("a job post");
+    expect(seen[seen.length - 1]).toContain(view.reason);
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+  });
+
+  it("folds a long pasted text, not a short one", async () => {
+    await renderApp();
+    await type("short");
+    expect(screen.queryByText("Show all")).toBeNull();
+    const post = "We are looking for an engineer. ".repeat(40).trim();
+    await type(post);
+    expect(screen.getByText(post).className).toContain("folded");
+    fireEvent.click(screen.getByText("Show all"));
+    expect(screen.getByText(post).className).not.toContain("folded");
+  });
+});

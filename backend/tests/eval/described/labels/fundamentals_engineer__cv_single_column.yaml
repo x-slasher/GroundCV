@@ -1,14 +1,21 @@
-# Labels drafted by Claude Code on 2026-12-20, before any run; waiting for the owner's review.
+# Labels drafted by Claude Code on 2026-12-20, before any run; reviewed by the owner on 2026-12-23.
 jd: fundamentals_engineer
 cv: cv_single_column
-draft: true
+draft: false
 items:
 - phrase: "Good grasp of data structures and algorithms"
-  status: missing
+  status: partial
+  evidence:
+  - "BSc Computer Science"
 - phrase: "3–5+ years of hands-on experience in software engineering or a similar developer role"
   status: matched
 - phrase: "Solid knowledge of object-oriented programming"
-  status: missing
+  status: partial
+  evidence:
+  - "BSc Computer Science"
+  - "Python"
+  - "TypeScript"
+  - "PHP"
 - phrase: "Understanding of concurrency and asynchronous processing"
   status: matched
   evidence:

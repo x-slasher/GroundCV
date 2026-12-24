@@ -1,0 +1,37 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 5,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "Google Analytics no",
+    "what": "",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 6,
+    "kind": "work",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "Paid social yes, I ran Facebook and Instagram ads at Example Bakery",
+    "what": "ran Facebook and Instagram ads",
+    "when": "",
+    "where": "Example Bakery"
+   }
+  ],
+  "count": [
+   9
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "9f6fe88aed616f942e741799898ebb60176617fc422a2bc2ab9c68c3cb89639a"
+}

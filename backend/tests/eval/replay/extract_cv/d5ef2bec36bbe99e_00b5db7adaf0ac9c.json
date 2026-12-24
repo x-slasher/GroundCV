@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "d5ef2bec36bbe99ec8e11f38784667fbf4deb3fb79d2b28d84df90da26e85d81",
+ "prompt_name": "extract_cv",
+ "response": {
+  "facts": [
+   {
+    "address": "body/p[3]",
+    "company": "Lantern Systems",
+    "end": "Present",
+    "kind": "role",
+    "start": "May 2021",
+    "title": "Platform Engineer"
+   }
+  ]
+ },
+ "schema": "JobLines",
+ "variables_sha256": "00b5db7adaf0ac9c77cf9d327e0c25108546b9033b12c3cdfefa0e9392953296"
+}

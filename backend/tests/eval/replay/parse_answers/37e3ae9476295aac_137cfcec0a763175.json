@@ -1,0 +1,26 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 10,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "I have 4 years",
+    "what": "4 years",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   10
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "137cfcec0a76317518b201f1e41bc62c748718f28ae4d89e4e8e171ad1c24633"
+}

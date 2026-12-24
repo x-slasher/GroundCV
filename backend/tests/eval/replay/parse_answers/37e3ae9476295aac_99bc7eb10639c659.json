@@ -1,0 +1,27 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 12,
+    "kind": "work",
+    "level": "used",
+    "scale": "",
+    "status": "yes",
+    "text": "I also used Terraform at Company A to set up the test servers",
+    "what": "set up the test servers",
+    "when": "",
+    "where": "Company A"
+   }
+  ],
+  "count": [
+   13,
+   14
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "99bc7eb10639c6599825bc849beb70be60ed12168f196f9a3518e43b422b62b9"
+}

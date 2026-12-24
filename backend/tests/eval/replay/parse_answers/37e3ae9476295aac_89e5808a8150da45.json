@@ -1,0 +1,37 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 8,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "GraphQL no",
+    "what": "",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 7,
+    "kind": "skill",
+    "level": "familiar",
+    "scale": "",
+    "status": "yes",
+    "text": "Next.js I'm learning on my own",
+    "what": "on my own",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   10
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "89e5808a8150da4537b38ede7482f67bfa01c55618bceb1b3bdb65f81bed40a5"
+}

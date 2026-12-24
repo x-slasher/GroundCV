@@ -1,0 +1,18 @@
+{
+ "fixed_sha256": "d5ef2bec36bbe99ec8e11f38784667fbf4deb3fb79d2b28d84df90da26e85d81",
+ "prompt_name": "extract_cv",
+ "response": {
+  "facts": [
+   {
+    "address": "body/p[11]",
+    "company": "Bluefin Analytics",
+    "end": "Feb 2021",
+    "kind": "role",
+    "start": "Jun 2018",
+    "title": "Backend Engineer"
+   }
+  ]
+ },
+ "schema": "JobLines",
+ "variables_sha256": "7b91643cd42a0a412094e8f1f88fc30c916eda17326d32dbfac71bd8498be186"
+}

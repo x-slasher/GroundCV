@@ -32,7 +32,7 @@ GroundCV solves each of these:
 |---|---|
 | Invented experience | Every line it writes must trace back to your CV or to an answer you gave. Each new line is checked before it goes into the file. Job titles are never changed. If it does not know, it asks you. |
 | Broken layout | It edits only the lines that change, directly inside your Word file. Everything else stays byte-for-byte the same. It renders the result and checks that nothing moved. |
-| Privacy | Everything runs on your computer through [Ollama](https://ollama.com). There is no account, no cloud and no telemetry. Data about a job is deleted after 24 hours. |
+| Privacy | Everything runs on your computer through [Ollama](https://ollama.com). There is no account, no cloud and no telemetry. Your chats stay on your computer until you delete them, and you can turn saving off. |
 
 ## What it does
 
@@ -48,6 +48,8 @@ GroundCV solves each of these:
   page".
 - **It remembers your answers.** If the next job asks for the same skill, it does not ask again.
   The **My data** screen shows what it knows, and you can forget one answer or delete it all.
+- **Saved chats.** Find, reread, rename or delete earlier chats and download their files again.
+  Mark a reply as good or wrong to collect examples for improving GroundCV yourself.
 
 ## How it works
 
@@ -149,7 +151,8 @@ There is no telemetry.
 | What | Where | How long |
 |---|---|---|
 | Your profile: a copy of your CV, the facts read from it, your answers (including "no"), settings | `~/.groundcv/profile.db` and `~/.groundcv/profile/` | Until you delete it |
-| Everything about a job: the job post, results, drafts, generated files | `~/.groundcv/sessions/` | Deleted after 24 hours of inactivity, or as soon as you paste a new job post |
+| Your chats: messages, job posts, results and the files you got | `~/.groundcv/history.db` and `~/.groundcv/history/` | Until you delete them. Turn saving off under **My data** |
+| The working data of the current job: the job post, drafts, generated files | `~/.groundcv/sessions/` | Deleted after 24 hours of inactivity, or as soon as you paste a new job post |
 | Logs | Your terminal or service log | IDs, counts and timings only; never CV or job text |
 | Developer timing traces (only with `--trace` or `GROUNDCV_TRACE=1`; off by default) | `~/.groundcv/sessions/<id>/trace.jsonl` | Step names, counts and timings only; deleted with the job |
 

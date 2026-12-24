@@ -1,0 +1,26 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 6,
+    "kind": "project",
+    "level": "used",
+    "scale": "",
+    "status": "yes",
+    "text": "Cypress, yes: I wrote the end-to-end suite for our signup flow at Orchid Learning",
+    "what": "wrote the end-to-end suite for our signup flow",
+    "when": "",
+    "where": "Orchid Learning"
+   }
+  ],
+  "count": [
+   10
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "81e65b40067775d5eff64fedaf8adfd2a0945956d921d1bfa4ff35fa74f6e87c"
+}

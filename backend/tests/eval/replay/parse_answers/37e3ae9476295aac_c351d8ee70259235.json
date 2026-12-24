@@ -1,0 +1,38 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 13,
+    "kind": "certification",
+    "level": "",
+    "scale": "",
+    "status": "yes",
+    "text": "I have the degree",
+    "what": "",
+    "when": "",
+    "where": ""
+   },
+   {
+    "item": 10,
+    "kind": "skill",
+    "level": "",
+    "scale": "",
+    "status": "no",
+    "text": "Kafka no",
+    "what": "",
+    "when": "",
+    "where": ""
+   }
+  ],
+  "count": [
+   13,
+   14
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "c351d8ee7025923596604f5cf05002c9d2fa683cf2b4fb44aa574ecb9317da8e"
+}

@@ -56,7 +56,7 @@ export function ApprovalList({
                       <del>"{item.old_text}"</del> to <ins>"{item.text}"</ins>
                     </span>
                   ) : (
-                    <span>"{item.text}"</span>
+                    <span className="added">"{item.text}"</span>
                   )}
                 </p>
                 <div className="actions">

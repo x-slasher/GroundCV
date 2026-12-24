@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import os
+import signal
 import tempfile
+from collections.abc import Callable, Iterator
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Annotated
@@ -396,6 +399,7 @@ def chat_command() -> None:
     """
     from conversation.engine import Engine
     from core.store.cleanup import cleanup_loop
+    from core.store.history import ChatHistory
     from core.store.profile import Profile
     from core.store.session import FileSessionStore
     from core.tools import ToolContext
@@ -407,7 +411,11 @@ def chat_command() -> None:
         profile = Profile(settings)
         engine = Engine(
             ToolContext(
-                app_ctx.llm, settings, profile, FileSessionStore(settings.home_dir / "sessions")
+                app_ctx.llm,
+                settings,
+                profile,
+                FileSessionStore(settings.home_dir / "sessions"),
+                history=ChatHistory(settings),
             )
         )
         options: list[str] = []
@@ -432,7 +440,7 @@ def chat_command() -> None:
                 if not line and not attachments:
                     continue
                 options = []
-                try:
+                with _ctrl_c_stops(lambda: engine.stop("default")):
                     async for event in engine.handle("default", line, attachments):
                         if event.type == "progress":
                             typer.echo(f"... {event.text}")
@@ -445,8 +453,6 @@ def chat_command() -> None:
                             typer.echo(
                                 f"{'File' if event.type == 'file' else 'Preview'}: {event.path}"
                             )
-                except KeyboardInterrupt:
-                    engine.stop("default")
         finally:
             cleaner.cancel()
             profile.close()
@@ -456,6 +462,23 @@ def chat_command() -> None:
         asyncio.run(run())
     except KeyboardInterrupt:
         typer.echo("")
+
+
+@contextlib.contextmanager
+def _ctrl_c_stops(stop: Callable[[], object]) -> Iterator[None]:
+    """Ctrl+C stops the running step and keeps the chat open; at the prompt it still exits."""
+    loop = asyncio.get_running_loop()
+    before = signal.getsignal(signal.SIGINT)
+    try:
+        loop.add_signal_handler(signal.SIGINT, stop)
+    except (NotImplementedError, ValueError):  # not on this system, or not the main thread
+        yield
+        return
+    try:
+        yield
+    finally:
+        loop.remove_signal_handler(signal.SIGINT)
+        signal.signal(signal.SIGINT, before)
 
 
 MCP_HINT = (

@@ -155,6 +155,9 @@ def next_question(
     """The one next step while gaps are open: the numbered questions not answered yet, else the
     question that would help most among the items not asked about, else a plain invitation."""
     waiting = [str(n) for n, q in enumerate(asked, 1) if not q.answered]
+    if len(waiting) == 1:  # said again, so nobody has to scroll up for "question 1"
+        text = next(q.text for q in asked if not q.answered)
+        return f'One question is left: {text} Or say "go ahead" and I\'ll tailor your CV.', None
     if waiting:
         which = (
             "My questions above are"
@@ -220,7 +223,7 @@ def score_line(before: float | None, after: float | None) -> str:
 
 SCORE_QUESTION = re.compile(
     r"\b(?:why|how)\b[^.?!]*\b(?:score|rating|\d+(?:\.\d)?\s*/\s*10)\b"
-    r"|\bwhy\s+(?:is|was|did|has)\s+(?:it|this|that)\b[^.?!]*\b(?:low|lower|bad|high|down|drop|dropped)\b"
+    r"|\bwhy\s+(?:is|was|did|has)\s+(?:it|this|that)\b[^.?!]*\b(?:low|lower|bad|higher|high|better|down|drop|dropped)\b"
     r"|\b(?:give|provide|tell|show|what'?s|what\s+is)\b[^.?!]*\b(?:my|the|a)\s+(?:\w+\s+)?"
     r"(?:score|rating)\b(?!\s+\w*(?:range|system))"
     r"|\b(?:score|rate)\s+(?:me|my\s+cv|it)\b"

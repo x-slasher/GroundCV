@@ -111,6 +111,7 @@ def build_view(
                     evidence=match.evidence if match else "",
                     note=match.note if match else "",
                     listed=requirement.listed,
+                    duty=requirement.duty,
                     absent=[
                         n for n in requirement.listed if n not in (match.shown if match else [])
                     ]

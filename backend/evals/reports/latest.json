@@ -1,17 +1,17 @@
 {
  "config": "configured",
  "metrics": {
-  "label_agreement": 0.9306122448979591,
+  "label_agreement": 0.9326530612244898,
   "label_agreement/cv_data_tables": 0.9285714285714286,
   "label_agreement/cv_layout_table": 0.8979591836734694,
   "label_agreement/cv_single_column": 0.9591836734693877,
-  "label_agreement/cv_textbox_sidebar": 0.9183673469387755,
+  "label_agreement/cv_textbox_sidebar": 0.9285714285714286,
   "label_agreement/cv_word_template_sdt": 0.9489795918367347,
   "recall_at_5": 0.9912280701754386,
   "schema_errors": 0.0,
-  "judge_calls": 22.0,
-  "median_seconds_per_jd": 26.38147726799798,
-  "median_prompt_eval_seconds": 2.083494
+  "judge_calls": 72.0,
+  "median_seconds_per_jd": 33.78854276900165,
+  "median_prompt_eval_seconds": 2.506035
  },
  "pairs": [
   {
@@ -19,8 +19,8 @@
    "cv": "cv_data_tables",
    "agreed": 9,
    "total": 11,
-   "judge_calls": 1,
-   "seconds": 36.24,
+   "judge_calls": 2,
+   "seconds": 49.46,
    "error": "",
    "rows": [
     {
@@ -129,8 +129,8 @@
    "cv": "cv_layout_table",
    "agreed": 10,
    "total": 11,
-   "judge_calls": 1,
-   "seconds": 30.98,
+   "judge_calls": 2,
+   "seconds": 38.12,
    "error": "",
    "rows": [
     {
@@ -239,8 +239,8 @@
    "cv": "cv_single_column",
    "agreed": 11,
    "total": 11,
-   "judge_calls": 1,
-   "seconds": 32.16,
+   "judge_calls": 2,
+   "seconds": 43.06,
    "error": "",
    "rows": [
     {
@@ -349,8 +349,8 @@
    "cv": "cv_textbox_sidebar",
    "agreed": 9,
    "total": 11,
-   "judge_calls": 1,
-   "seconds": 32.58,
+   "judge_calls": 2,
+   "seconds": 38.85,
    "error": "",
    "rows": [
     {
@@ -437,7 +437,7 @@
     {
      "phrase": "Mentoring junior engineers",
      "expected": "partial",
-     "got": "missing",
+     "got": "matched",
      "requirement": "Mentoring junior engineers",
      "method": "judge",
      "recall_hit": true,
@@ -459,8 +459,8 @@
    "cv": "cv_word_template_sdt",
    "agreed": 10,
    "total": 11,
-   "judge_calls": 1,
-   "seconds": 31.34,
+   "judge_calls": 2,
+   "seconds": 40.82,
    "error": "",
    "rows": [
     {
@@ -569,8 +569,8 @@
    "cv": "cv_data_tables",
    "agreed": 7,
    "total": 9,
-   "judge_calls": 1,
-   "seconds": 30.1,
+   "judge_calls": 2,
+   "seconds": 34.44,
    "error": "",
    "rows": [
     {
@@ -661,8 +661,8 @@
    "cv": "cv_layout_table",
    "agreed": 7,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 25.07,
+   "judge_calls": 1,
+   "seconds": 30.88,
    "error": "",
    "rows": [
     {
@@ -753,8 +753,8 @@
    "cv": "cv_single_column",
    "agreed": 8,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 25.15,
+   "judge_calls": 1,
+   "seconds": 36.47,
    "error": "",
    "rows": [
     {
@@ -845,8 +845,8 @@
    "cv": "cv_textbox_sidebar",
    "agreed": 8,
    "total": 9,
-   "judge_calls": 1,
-   "seconds": 28.54,
+   "judge_calls": 2,
+   "seconds": 35.31,
    "error": "",
    "rows": [
     {
@@ -937,8 +937,8 @@
    "cv": "cv_word_template_sdt",
    "agreed": 8,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 25.17,
+   "judge_calls": 1,
+   "seconds": 31.54,
    "error": "",
    "rows": [
     {
@@ -1029,8 +1029,8 @@
    "cv": "cv_data_tables",
    "agreed": 10,
    "total": 11,
-   "judge_calls": 0,
-   "seconds": 25.9,
+   "judge_calls": 1,
+   "seconds": 35.31,
    "error": "",
    "rows": [
     {
@@ -1139,8 +1139,8 @@
    "cv": "cv_layout_table",
    "agreed": 10,
    "total": 11,
-   "judge_calls": 0,
-   "seconds": 25.58,
+   "judge_calls": 1,
+   "seconds": 33.97,
    "error": "",
    "rows": [
     {
@@ -1249,8 +1249,8 @@
    "cv": "cv_single_column",
    "agreed": 10,
    "total": 11,
-   "judge_calls": 0,
-   "seconds": 25.61,
+   "judge_calls": 1,
+   "seconds": 37.07,
    "error": "",
    "rows": [
     {
@@ -1359,8 +1359,8 @@
    "cv": "cv_textbox_sidebar",
    "agreed": 10,
    "total": 11,
-   "judge_calls": 0,
-   "seconds": 25.51,
+   "judge_calls": 1,
+   "seconds": 31.33,
    "error": "",
    "rows": [
     {
@@ -1469,8 +1469,8 @@
    "cv": "cv_word_template_sdt",
    "agreed": 11,
    "total": 11,
-   "judge_calls": 0,
-   "seconds": 25.57,
+   "judge_calls": 1,
+   "seconds": 31.58,
    "error": "",
    "rows": [
     {
@@ -1579,8 +1579,8 @@
    "cv": "cv_data_tables",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 29.42,
+   "judge_calls": 1,
+   "seconds": 34.3,
    "error": "",
    "rows": [
     {
@@ -1680,8 +1680,8 @@
    "cv": "cv_layout_table",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 28.4,
+   "judge_calls": 1,
+   "seconds": 31.59,
    "error": "",
    "rows": [
     {
@@ -1781,8 +1781,8 @@
    "cv": "cv_single_column",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 28.43,
+   "judge_calls": 1,
+   "seconds": 32.4,
    "error": "",
    "rows": [
     {
@@ -1882,8 +1882,8 @@
    "cv": "cv_textbox_sidebar",
    "agreed": 9,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 28.22,
+   "judge_calls": 1,
+   "seconds": 32.74,
    "error": "",
    "rows": [
     {
@@ -1983,8 +1983,8 @@
    "cv": "cv_word_template_sdt",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 28.36,
+   "judge_calls": 1,
+   "seconds": 31.94,
    "error": "",
    "rows": [
     {
@@ -2084,8 +2084,8 @@
    "cv": "cv_data_tables",
    "agreed": 9,
    "total": 10,
-   "judge_calls": 1,
-   "seconds": 40.57,
+   "judge_calls": 2,
+   "seconds": 53.22,
    "error": "",
    "rows": [
     {
@@ -2185,8 +2185,8 @@
    "cv": "cv_layout_table",
    "agreed": 7,
    "total": 10,
-   "judge_calls": 1,
-   "seconds": 40.73,
+   "judge_calls": 2,
+   "seconds": 50.43,
    "error": "",
    "rows": [
     {
@@ -2286,8 +2286,8 @@
    "cv": "cv_single_column",
    "agreed": 9,
    "total": 10,
-   "judge_calls": 1,
-   "seconds": 36.56,
+   "judge_calls": 2,
+   "seconds": 45.29,
    "error": "",
    "rows": [
     {
@@ -2385,316 +2385,316 @@
   {
    "jd": "eng_manager",
    "cv": "cv_textbox_sidebar",
-   "agreed": 8,
+   "agreed": 9,
    "total": 10,
-   "judge_calls": 1,
+   "judge_calls": 2,
+   "seconds": 51.16,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "Team leadership",
+     "expected": "partial",
+     "got": "partial",
+     "requirement": "Team leadership",
+     "method": "judge",
+     "recall_hit": true,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "7+ years of software engineering experience",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "7+ years of software engineering experience",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "Hiring engineers",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Hiring engineers",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R3"
+    },
+    {
+     "phrase": "Agile or Scrum",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Agile or Scrum",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R4"
+    },
+    {
+     "phrase": "Code review",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Code review",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R5"
+    },
+    {
+     "phrase": "Stakeholder communication",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Stakeholder communication",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R6"
+    },
+    {
+     "phrase": "Fluent English",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Fluent English",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R7"
+    },
+    {
+     "phrase": "Based in London or able to come to the London office twice a week",
+     "expected": "missing",
+     "got": "unparsed",
+     "requirement": "",
+     "method": "",
+     "recall_hit": null,
+     "requirement_id": ""
+    },
+    {
+     "phrase": "Python",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "Python",
+     "method": "exact",
+     "recall_hit": true,
+     "requirement_id": "R9"
+    },
+    {
+     "phrase": "AWS",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "AWS",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R10"
+    }
+   ]
+  },
+  {
+   "jd": "eng_manager",
+   "cv": "cv_word_template_sdt",
+   "agreed": 9,
+   "total": 10,
+   "judge_calls": 2,
+   "seconds": 47.65,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "Team leadership",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Team leadership",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "7+ years of software engineering experience",
+     "expected": "matched",
+     "got": "matched",
+     "requirement": "7+ years of software engineering experience",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "Hiring engineers",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Hiring engineers",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R3"
+    },
+    {
+     "phrase": "Agile or Scrum",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Agile or Scrum",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R4"
+    },
+    {
+     "phrase": "Code review",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Code review",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R5"
+    },
+    {
+     "phrase": "Stakeholder communication",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Stakeholder communication",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R6"
+    },
+    {
+     "phrase": "Fluent English",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Fluent English",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R7"
+    },
+    {
+     "phrase": "Based in London or able to come to the London office twice a week",
+     "expected": "missing",
+     "got": "unparsed",
+     "requirement": "",
+     "method": "",
+     "recall_hit": null,
+     "requirement_id": ""
+    },
+    {
+     "phrase": "Python",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Python",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R9"
+    },
+    {
+     "phrase": "AWS",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "AWS",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R10"
+    }
+   ]
+  },
+  {
+   "jd": "frontend_react",
+   "cv": "cv_data_tables",
+   "agreed": 10,
+   "total": 10,
+   "judge_calls": 2,
+   "seconds": 46.07,
+   "error": "",
+   "rows": [
+    {
+     "phrase": "React",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "React",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R1"
+    },
+    {
+     "phrase": "TypeScript",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "TypeScript",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R2"
+    },
+    {
+     "phrase": "CSS",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "CSS",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R3"
+    },
+    {
+     "phrase": "Accessibility (WCAG)",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Accessibility (WCAG)",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R4"
+    },
+    {
+     "phrase": "End-to-end testing with Playwright or Cypress",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "End-to-end testing with Playwright or Cypress",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R5"
+    },
+    {
+     "phrase": "3+ years of frontend development",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "3+ years of frontend development",
+     "method": "years",
+     "recall_hit": null,
+     "requirement_id": "R6"
+    },
+    {
+     "phrase": "Next.js",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Next.js",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R7"
+    },
+    {
+     "phrase": "GraphQL",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "GraphQL",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R8"
+    },
+    {
+     "phrase": "Design systems",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Design systems",
+     "method": "judge",
+     "recall_hit": null,
+     "requirement_id": "R9"
+    },
+    {
+     "phrase": "Node.js",
+     "expected": "missing",
+     "got": "missing",
+     "requirement": "Node.js",
+     "method": "rerank",
+     "recall_hit": null,
+     "requirement_id": "R10"
+    }
+   ]
+  },
+  {
+   "jd": "frontend_react",
+   "cv": "cv_layout_table",
+   "agreed": 10,
+   "total": 10,
+   "judge_calls": 2,
    "seconds": 38.65,
    "error": "",
    "rows": [
     {
-     "phrase": "Team leadership",
-     "expected": "partial",
-     "got": "partial",
-     "requirement": "Team leadership",
-     "method": "judge",
-     "recall_hit": true,
-     "requirement_id": "R1"
-    },
-    {
-     "phrase": "7+ years of software engineering experience",
-     "expected": "matched",
-     "got": "matched",
-     "requirement": "7+ years of software engineering experience",
-     "method": "years",
-     "recall_hit": null,
-     "requirement_id": "R2"
-    },
-    {
-     "phrase": "Hiring engineers",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "Hiring engineers",
-     "method": "judge",
-     "recall_hit": null,
-     "requirement_id": "R3"
-    },
-    {
-     "phrase": "Agile or Scrum",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "Agile or Scrum",
-     "method": "rerank",
-     "recall_hit": null,
-     "requirement_id": "R4"
-    },
-    {
-     "phrase": "Code review",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "Code review",
-     "method": "judge",
-     "recall_hit": null,
-     "requirement_id": "R5"
-    },
-    {
-     "phrase": "Stakeholder communication",
-     "expected": "missing",
-     "got": "partial",
-     "requirement": "Stakeholder communication",
-     "method": "judge",
-     "recall_hit": null,
-     "requirement_id": "R6"
-    },
-    {
-     "phrase": "Fluent English",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "Fluent English",
-     "method": "rerank",
-     "recall_hit": null,
-     "requirement_id": "R7"
-    },
-    {
-     "phrase": "Based in London or able to come to the London office twice a week",
-     "expected": "missing",
-     "got": "unparsed",
-     "requirement": "",
-     "method": "",
-     "recall_hit": null,
-     "requirement_id": ""
-    },
-    {
-     "phrase": "Python",
-     "expected": "matched",
-     "got": "matched",
-     "requirement": "Python",
-     "method": "exact",
-     "recall_hit": true,
-     "requirement_id": "R9"
-    },
-    {
-     "phrase": "AWS",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "AWS",
-     "method": "rerank",
-     "recall_hit": null,
-     "requirement_id": "R10"
-    }
-   ]
-  },
-  {
-   "jd": "eng_manager",
-   "cv": "cv_word_template_sdt",
-   "agreed": 9,
-   "total": 10,
-   "judge_calls": 1,
-   "seconds": 39.9,
-   "error": "",
-   "rows": [
-    {
-     "phrase": "Team leadership",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "Team leadership",
-     "method": "judge",
-     "recall_hit": null,
-     "requirement_id": "R1"
-    },
-    {
-     "phrase": "7+ years of software engineering experience",
-     "expected": "matched",
-     "got": "matched",
-     "requirement": "7+ years of software engineering experience",
-     "method": "years",
-     "recall_hit": null,
-     "requirement_id": "R2"
-    },
-    {
-     "phrase": "Hiring engineers",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "Hiring engineers",
-     "method": "judge",
-     "recall_hit": null,
-     "requirement_id": "R3"
-    },
-    {
-     "phrase": "Agile or Scrum",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "Agile or Scrum",
-     "method": "rerank",
-     "recall_hit": null,
-     "requirement_id": "R4"
-    },
-    {
-     "phrase": "Code review",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "Code review",
-     "method": "judge",
-     "recall_hit": null,
-     "requirement_id": "R5"
-    },
-    {
-     "phrase": "Stakeholder communication",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "Stakeholder communication",
-     "method": "judge",
-     "recall_hit": null,
-     "requirement_id": "R6"
-    },
-    {
-     "phrase": "Fluent English",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "Fluent English",
-     "method": "rerank",
-     "recall_hit": null,
-     "requirement_id": "R7"
-    },
-    {
-     "phrase": "Based in London or able to come to the London office twice a week",
-     "expected": "missing",
-     "got": "unparsed",
-     "requirement": "",
-     "method": "",
-     "recall_hit": null,
-     "requirement_id": ""
-    },
-    {
-     "phrase": "Python",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "Python",
-     "method": "rerank",
-     "recall_hit": null,
-     "requirement_id": "R9"
-    },
-    {
-     "phrase": "AWS",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "AWS",
-     "method": "rerank",
-     "recall_hit": null,
-     "requirement_id": "R10"
-    }
-   ]
-  },
-  {
-   "jd": "frontend_react",
-   "cv": "cv_data_tables",
-   "agreed": 10,
-   "total": 10,
-   "judge_calls": 1,
-   "seconds": 36.93,
-   "error": "",
-   "rows": [
-    {
-     "phrase": "React",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "React",
-     "method": "rerank",
-     "recall_hit": null,
-     "requirement_id": "R1"
-    },
-    {
-     "phrase": "TypeScript",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "TypeScript",
-     "method": "rerank",
-     "recall_hit": null,
-     "requirement_id": "R2"
-    },
-    {
-     "phrase": "CSS",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "CSS",
-     "method": "rerank",
-     "recall_hit": null,
-     "requirement_id": "R3"
-    },
-    {
-     "phrase": "Accessibility (WCAG)",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "Accessibility (WCAG)",
-     "method": "judge",
-     "recall_hit": null,
-     "requirement_id": "R4"
-    },
-    {
-     "phrase": "End-to-end testing with Playwright or Cypress",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "End-to-end testing with Playwright or Cypress",
-     "method": "rerank",
-     "recall_hit": null,
-     "requirement_id": "R5"
-    },
-    {
-     "phrase": "3+ years of frontend development",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "3+ years of frontend development",
-     "method": "years",
-     "recall_hit": null,
-     "requirement_id": "R6"
-    },
-    {
-     "phrase": "Next.js",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "Next.js",
-     "method": "rerank",
-     "recall_hit": null,
-     "requirement_id": "R7"
-    },
-    {
-     "phrase": "GraphQL",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "GraphQL",
-     "method": "judge",
-     "recall_hit": null,
-     "requirement_id": "R8"
-    },
-    {
-     "phrase": "Design systems",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "Design systems",
-     "method": "judge",
-     "recall_hit": null,
-     "requirement_id": "R9"
-    },
-    {
-     "phrase": "Node.js",
-     "expected": "missing",
-     "got": "missing",
-     "requirement": "Node.js",
-     "method": "rerank",
-     "recall_hit": null,
-     "requirement_id": "R10"
-    }
-   ]
-  },
-  {
-   "jd": "frontend_react",
-   "cv": "cv_layout_table",
-   "agreed": 10,
-   "total": 10,
-   "judge_calls": 1,
-   "seconds": 32.25,
-   "error": "",
-   "rows": [
-    {
      "phrase": "React",
      "expected": "missing",
      "got": "missing",
@@ -2791,8 +2791,8 @@
    "cv": "cv_single_column",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 1,
-   "seconds": 30.06,
+   "judge_calls": 2,
+   "seconds": 34.69,
    "error": "",
    "rows": [
     {
@@ -2892,8 +2892,8 @@
    "cv": "cv_textbox_sidebar",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 1,
-   "seconds": 32.28,
+   "judge_calls": 2,
+   "seconds": 38.78,
    "error": "",
    "rows": [
     {
@@ -2993,8 +2993,8 @@
    "cv": "cv_word_template_sdt",
    "agreed": 9,
    "total": 10,
-   "judge_calls": 1,
-   "seconds": 32.49,
+   "judge_calls": 2,
+   "seconds": 42.45,
    "error": "",
    "rows": [
     {
@@ -3094,8 +3094,8 @@
    "cv": "cv_data_tables",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 24.87,
+   "judge_calls": 1,
+   "seconds": 29.91,
    "error": "",
    "rows": [
     {
@@ -3195,8 +3195,8 @@
    "cv": "cv_layout_table",
    "agreed": 9,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 24.12,
+   "judge_calls": 1,
+   "seconds": 28.79,
    "error": "",
    "rows": [
     {
@@ -3296,8 +3296,8 @@
    "cv": "cv_single_column",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 24.17,
+   "judge_calls": 1,
+   "seconds": 28.89,
    "error": "",
    "rows": [
     {
@@ -3397,8 +3397,8 @@
    "cv": "cv_textbox_sidebar",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 24.16,
+   "judge_calls": 1,
+   "seconds": 28.24,
    "error": "",
    "rows": [
     {
@@ -3498,8 +3498,8 @@
    "cv": "cv_word_template_sdt",
    "agreed": 10,
    "total": 10,
-   "judge_calls": 0,
-   "seconds": 24.18,
+   "judge_calls": 1,
+   "seconds": 28.51,
    "error": "",
    "rows": [
     {
@@ -3599,8 +3599,8 @@
    "cv": "cv_data_tables",
    "agreed": 8,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 24.61,
+   "judge_calls": 1,
+   "seconds": 33.94,
    "error": "",
    "rows": [
     {
@@ -3691,8 +3691,8 @@
    "cv": "cv_layout_table",
    "agreed": 8,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 24.12,
+   "judge_calls": 1,
+   "seconds": 30.25,
    "error": "",
    "rows": [
     {
@@ -3783,8 +3783,8 @@
    "cv": "cv_single_column",
    "agreed": 8,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 24.13,
+   "judge_calls": 1,
+   "seconds": 30.99,
    "error": "",
    "rows": [
     {
@@ -3875,8 +3875,8 @@
    "cv": "cv_textbox_sidebar",
    "agreed": 8,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 24.11,
+   "judge_calls": 1,
+   "seconds": 30.26,
    "error": "",
    "rows": [
     {
@@ -3967,8 +3967,8 @@
    "cv": "cv_word_template_sdt",
    "agreed": 8,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 24.13,
+   "judge_calls": 1,
+   "seconds": 30.39,
    "error": "",
    "rows": [
     {
@@ -4059,8 +4059,8 @@
    "cv": "cv_data_tables",
    "agreed": 9,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 22.55,
+   "judge_calls": 1,
+   "seconds": 29.87,
    "error": "",
    "rows": [
     {
@@ -4151,8 +4151,8 @@
    "cv": "cv_layout_table",
    "agreed": 8,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 21.66,
+   "judge_calls": 1,
+   "seconds": 27.96,
    "error": "",
    "rows": [
     {
@@ -4243,8 +4243,8 @@
    "cv": "cv_single_column",
    "agreed": 9,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 21.61,
+   "judge_calls": 1,
+   "seconds": 28.67,
    "error": "",
    "rows": [
     {
@@ -4335,8 +4335,8 @@
    "cv": "cv_textbox_sidebar",
    "agreed": 9,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 21.51,
+   "judge_calls": 1,
+   "seconds": 27.49,
    "error": "",
    "rows": [
     {
@@ -4427,8 +4427,8 @@
    "cv": "cv_word_template_sdt",
    "agreed": 9,
    "total": 9,
-   "judge_calls": 0,
-   "seconds": 21.57,
+   "judge_calls": 1,
+   "seconds": 27.87,
    "error": "",
    "rows": [
     {
@@ -4519,8 +4519,8 @@
    "cv": "cv_data_tables",
    "agreed": 9,
    "total": 9,
-   "judge_calls": 1,
-   "seconds": 27.33,
+   "judge_calls": 2,
+   "seconds": 35.63,
    "error": "",
    "rows": [
     {
@@ -4611,8 +4611,8 @@
    "cv": "cv_layout_table",
    "agreed": 9,
    "total": 9,
-   "judge_calls": 1,
-   "seconds": 26.39,
+   "judge_calls": 2,
+   "seconds": 32.22,
    "error": "",
    "rows": [
     {
@@ -4703,8 +4703,8 @@
    "cv": "cv_single_column",
    "agreed": 9,
    "total": 9,
-   "judge_calls": 1,
-   "seconds": 26.88,
+   "judge_calls": 2,
+   "seconds": 38.47,
    "error": "",
    "rows": [
     {
@@ -4795,8 +4795,8 @@
    "cv": "cv_textbox_sidebar",
    "agreed": 9,
    "total": 9,
-   "judge_calls": 1,
-   "seconds": 25.83,
+   "judge_calls": 2,
+   "seconds": 32.95,
    "error": "",
    "rows": [
     {
@@ -4887,8 +4887,8 @@
    "cv": "cv_word_template_sdt",
    "agreed": 9,
    "total": 9,
-   "judge_calls": 1,
-   "seconds": 26.37,
+   "judge_calls": 2,
+   "seconds": 33.64,
    "error": "",
    "rows": [
     {

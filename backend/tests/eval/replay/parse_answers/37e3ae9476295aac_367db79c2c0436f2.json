@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [],
+  "count": [
+   9
+  ],
+  "count_all": false,
+  "unmapped": [
+   "count 9"
+  ]
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "367db79c2c0436f259a6fb817f28055cbf8f130e46470e54de4c2862f62f8c84"
+}

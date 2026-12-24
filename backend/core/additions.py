@@ -261,6 +261,8 @@ async def propose(
             continue
         if where.kind == "certification":
             text = (answer.what or answer.text or skill).strip().rstrip(".")
+            if re.match(r"(?:yes\b|i\b|i['’])", text, re.I):  # "I got my ...": no CV line
+                text = ", ".join(t for t in (skill[:1].upper() + skill[1:], answer.when) if t)
             add(
                 kind="certification",
                 location=f"{where.section.capitalize()}: new line",
@@ -291,6 +293,12 @@ async def propose(
             lines.add(same)
         label = _role_label(bank, where.role_id) if where.kind == "bullet" else "personal project"
         text, how = await draft_line(answer, skill, label, llm)
+        if how == "template" and requirement is not None and requirement.duty:
+            # "Used plan the routes" is no sentence; without details there is no line to write.
+            what = answer.what.strip().rstrip(".")
+            text = f"{what[:1].upper()}{what[1:]}." if what else None
+            text = None if text is None or check_draft(text, answer) else text
+            how = "tell me in a few words what you did, and I'll add it"
         if text is None:
             proposal.dropped.append((skill, how))
             continue

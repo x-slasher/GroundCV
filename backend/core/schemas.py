@@ -136,6 +136,7 @@ class Requirement(BaseModel):
     category: Category
     key: str = ""  # canonical requirement key (R35)
     listed: list[str] = Field(default_factory=list)  # names in "tools such as A, B and C"
+    duty: bool = False  # a line of the duties ("Plan the daily routes"), not a skill by name
 
 
 MatchStatus = Literal["matched", "partial", "missing"]
@@ -174,6 +175,7 @@ class ResultItem(BaseModel):
     note: str = ""
     listed: list[str] = Field(default_factory=list)  # names in "tools such as A, B and C"
     absent: list[str] = Field(default_factory=list)  # those the CV doesn't show
+    duty: bool = False  # a line of the duties, asked about as something done
     led_line: str = ""  # leadership items: the start of a CV line that says "Led ..."
     led_where: str = ""  # and the company of that line
 

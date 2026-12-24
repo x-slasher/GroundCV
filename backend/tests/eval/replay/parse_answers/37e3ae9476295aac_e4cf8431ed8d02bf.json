@@ -1,0 +1,26 @@
+{
+ "fixed_sha256": "37e3ae9476295aacc0685dec7aa8cb60779b823acda569c1e8385b97d77839b3",
+ "prompt_name": "parse_answers",
+ "response": {
+  "answers": [
+   {
+    "item": 6,
+    "kind": "work",
+    "level": "used",
+    "scale": "",
+    "status": "yes",
+    "text": "Playwright yes at Orchid Learning for our checkout tests",
+    "what": "checkout tests",
+    "when": "",
+    "where": "Orchid Learning"
+   }
+  ],
+  "count": [
+   10
+  ],
+  "count_all": false,
+  "unmapped": []
+ },
+ "schema": "ParseReply",
+ "variables_sha256": "e4cf8431ed8d02bfc5af47f0e47566abb9d605a0a63c295456fa4c5f86a9976b"
+}

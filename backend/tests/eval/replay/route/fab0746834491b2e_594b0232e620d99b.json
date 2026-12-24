@@ -1,0 +1,16 @@
+{
+ "fixed_sha256": "fab0746834491b2eae7f52368311f306cd8d1b9b0c19c3286ad26ec398b9525a",
+ "prompt_name": "route",
+ "response": {
+  "intents": [
+   {
+    "intent": "skip",
+    "items": [],
+    "option": "",
+    "text": "two pages is fine, keep the extra page"
+   }
+  ]
+ },
+ "schema": "RouteReply",
+ "variables_sha256": "594b0232e620d99bd0cb1940389c2c67ed4869ac19fc50ad9280576ed30648df"
+}
