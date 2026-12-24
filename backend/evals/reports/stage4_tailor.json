@@ -8,10 +8,14 @@
    "ops": {
     "synonym": 1,
     "skill": 1,
+    "summary": 1,
     "answer": 1,
-    "reorder": 15
+    "reorder": 15,
+    "drop": 1
    },
-   "notes": []
+   "notes": [
+    "I removed 1 less relevant bullet(s) to keep your page count."
+   ]
   },
   {
    "pair": "data_analyst/cv_layout_table",
@@ -69,9 +73,12 @@
     "summary": 1,
     "skill": 1,
     "reorder": 16,
-    "answer": 1
+    "answer": 1,
+    "drop": 1
    },
-   "notes": []
+   "notes": [
+    "I removed 1 less relevant bullet(s) to keep your page count."
+   ]
   },
   {
    "pair": "fullstack_django/cv_layout_table",
@@ -170,6 +177,16 @@
    ]
   ],
   [
+   "backend_python/cv_single_column",
+   "Backend engineer with Python experience, including building REST APIs with FastAPI and PostgreSQL, and designing shipment tracking schemas. Experience includes maintaining services and migrating billing services to Kubernetes.",
+   [
+    "Python",
+    "Built REST APIs with FastAPI and PostgreSQL serving 2.3 million requests a day.",
+    "Designed the shipment tracking schema used by 14 internal services.",
+    "Migrated the billing service to Kubernetes, cutting deploy time by 60%."
+   ]
+  ],
+  [
    "data_analyst/cv_layout_table",
    "Used Tableau or Power BI for internal tools for the team.",
    [
@@ -221,17 +238,18 @@
   ],
   [
    "eng_manager/cv_word_template_sdt",
-   "Frontend developer experienced in building web applications using React and TypeScript. Has experience improving accessibility, such as raising the Lighthouse score, and optimizing performance by cutting bundle size.",
+   "Frontend Developer focused on building web applications using React and TypeScript. Experience includes rebuilding a course player, raising Lighthouse accessibility scores, and reducing bundle size through code splitting.",
    [
-    "React",
-    "TypeScript",
+    "Rebuilt the course player in React and TypeScript.",
     "Raised the Lighthouse accessibility score from 62 to 98.",
-    "Cut bundle size by 40% with code splitting."
+    "Cut bundle size by 40% with code splitting.",
+    "React",
+    "TypeScript"
    ]
   ],
   [
    "eng_manager/cv_word_template_sdt",
-   "Used internal tools for the team while hiring engineers.",
+   "Used internal tools for the team while hiring engineers at Orchid Learning.",
    [
     "internal tools for the team",
     "Orchid Learning",
@@ -241,17 +259,16 @@
   ],
   [
    "frontend_react/cv_single_column",
-   "Backend engineer with experience in Python, having worked on logistics and billing systems. Experience includes building REST APIs and maintaining services.",
+   "Backend engineer with Python experience, including work on logistics and billing systems. Experience includes building REST APIs with FastAPI and PostgreSQL, and maintaining services like the Django reporting service.",
    [
     "Python",
     "Built REST APIs with FastAPI and PostgreSQL serving 2.3 million requests a day.",
-    "Maintained the Django reporting service and its PostgreSQL warehouse.",
-    "Migrated the billing service to Kubernetes, cutting deploy time by 60%."
+    "Maintained the Django reporting service and its PostgreSQL warehouse."
    ]
   ],
   [
    "frontend_react/cv_single_column",
-   "Used React for internal tools for the team.",
+   "Used React to build internal tools for the team.",
    [
     "internal tools for the team",
     "Northwind Logistics",
@@ -271,7 +288,7 @@
   ],
   [
    "fullstack_django/cv_layout_table",
-   "Used JavaScript for internal tools for the team.",
+   "Used JavaScript to build internal tools for the team at Meadow Health.",
    [
     "internal tools for the team",
     "Meadow Health",
@@ -301,7 +318,7 @@
   ],
   [
    "mobile_app/cv_textbox_sidebar",
-   "Used Swift for internal tools for the team.",
+   "Used Swift to develop internal tools for the team.",
    [
     "internal tools for the team",
     "Lantern Systems",
@@ -321,14 +338,12 @@
   ],
   [
    "sre/cv_word_template_sdt",
-   "Frontend Developer experienced in building web applications using React and TypeScript. Work includes rebuilding a course player and improving accessibility scores. Experience also involves optimizing bundle size and developing component libraries.",
+   "Frontend Developer experienced in building web applications using React and TypeScript. Has experience improving accessibility, as shown by raising a Lighthouse score, and optimizing performance by cutting bundle size.",
    [
-    "Rebuilt the course player in React and TypeScript.",
-    "Raised the Lighthouse accessibility score from 62 to 98.",
-    "Cut bundle size by 40% with code splitting.",
-    "Wrote the component library used by four teams.",
     "React",
-    "TypeScript"
+    "TypeScript",
+    "Raised the Lighthouse accessibility score from 62 to 98.",
+    "Cut bundle size by 40% with code splitting."
    ]
   ],
   [
