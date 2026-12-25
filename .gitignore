@@ -23,6 +23,7 @@ frontend/dist/
 # Local app data and tools
 .groundcv/
 .claude/settings.local.json
+.claude/worktrees/
 .env
 *.log
 
