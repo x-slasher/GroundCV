@@ -45,6 +45,13 @@ backend frameworks:
   phrases: [backend frameworks, back-end frameworks, web frameworks]
   members: [django, django rest framework, flask, fastapi, spring boot, laravel, express, nestjs, ruby on rails, asp.net]
 
+caching systems:
+  phrases: [caching systems, caching, caching tools, caching technologies]
+  members: [redis, memcached, varnish, caching]
+authorization:
+  phrases: [authorization, authorisation]
+  members: [role-based access control, role based access control, rbac, attribute-based access control, abac, oauth, oauth2, oauth 2.0]
+
 # "AI/ML" as a broad area. "Machine learning" alone is a named skill and stays strict.
 ai:
   phrases: [AI/ML, AI, artificial intelligence, AI and machine learning, AI technologies]
