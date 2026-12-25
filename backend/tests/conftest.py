@@ -8,6 +8,7 @@ import os
 import shutil
 import socket
 import sys
+import threading
 from collections import defaultdict
 from pathlib import Path
 
@@ -19,7 +20,8 @@ __all__ = ["FakeCall", "FakeLLM", "UnqueuedPrompt", "hash_vector"]
 
 ROOT = Path(__file__).resolve().parent.parent
 # The Linux and Mac file rights, shell scripts and links; Windows has its own tests (Stage 16).
-not_on_windows = pytest.mark.skipif(sys.platform == "win32", reason="Linux and Mac only")
+NOT_ON_WINDOWS = "Linux and Mac only"
+not_on_windows = pytest.mark.skipif(sys.platform == "win32", reason=NOT_ON_WINDOWS)
 
 # A test with several markers is counted under the first one here, so a Mac or Windows test that
 # also needs LibreOffice counts as a Mac or Windows test.
@@ -119,9 +121,18 @@ _SKIPPED: dict[str, list[str]] = defaultdict(list)
 _ITEM_MARKER: dict[str, str] = {}
 
 
+def summary_marker(item: pytest.Item, platform: str = sys.platform) -> str:
+    """The marker a test is counted under. On Windows a test for Linux and Mac only is kept
+    apart: scripts/check_skips.py must not take it for one that should have run there."""
+    if platform == "win32" and any(
+        m.kwargs.get("reason") == NOT_ON_WINDOWS for m in item.iter_markers("skipif")
+    ):
+        return "other_system"
+    return next((m for m in MARKERS if item.get_closest_marker(m)), "unmarked")
+
+
 def pytest_itemcollected(item: pytest.Item) -> None:
-    marker = next((m for m in MARKERS if item.get_closest_marker(m)), "unmarked")
-    _ITEM_MARKER[item.nodeid] = marker
+    _ITEM_MARKER[item.nodeid] = summary_marker(item)
 
 
 def pytest_runtest_logreport(report: pytest.TestReport) -> None:
@@ -238,8 +249,11 @@ class SocketGuard:
     def __init__(self, allow_local: bool):
         self.allow_local = allow_local
         self.attempts: list[object] = []
+        self.pairing = threading.local()
 
     def check(self, address: object) -> None:
+        if getattr(self.pairing, "on", False):
+            return
         self.attempts.append(address)
         if not (self.allow_local and _is_local(address)):
             raise AssertionError(f"Test opened a network connection to {address!r}")
@@ -264,6 +278,17 @@ def _install_guard(monkeypatch: pytest.MonkeyPatch, guard: SocketGuard) -> Socke
             guard.check((host, args[0] if args else 0))
         return original_getaddrinfo(host, *args, **kwargs)
 
+    original_socketpair = socket.socketpair
+
+    def socketpair(*args, **kwargs):  # type: ignore[no-untyped-def]
+        # Every asyncio loop makes one for itself; on Windows Python joins it over 127.0.0.1.
+        guard.pairing.on = True
+        try:
+            return original_socketpair(*args, **kwargs)
+        finally:
+            guard.pairing.on = False
+
+    monkeypatch.setattr(socket, "socketpair", socketpair)
     monkeypatch.setattr(socket.socket, "connect", connect)
     monkeypatch.setattr(socket.socket, "connect_ex", connect_ex)
     monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)

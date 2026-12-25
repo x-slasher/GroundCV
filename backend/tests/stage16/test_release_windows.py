@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import json
+import socket
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 import yaml
+
+from tests.conftest import SocketGuard, _install_guard, not_on_windows, summary_marker
 
 REPO = Path(__file__).resolve().parents[3]
 
@@ -38,6 +41,36 @@ def test_s16_t19_skipped_tests_fail_the_job(tmp_path, passed, skipped, code) -> 
     script = REPO / "backend/scripts/check_skips.py"
     run = subprocess.run([sys.executable, str(script), "needs_windows", str(tmp_path)])
     assert run.returncode == code
+
+
+def test_s16_t19_tests_for_other_systems_are_kept_apart(request) -> None:
+    """S16-T19: a test for Linux and Mac only is not counted as one missing on Windows; any
+    other test keeps its marker."""
+    node = request.node
+    node.add_marker(pytest.mark.needs_mcp)
+    assert summary_marker(node, "win32") == "needs_mcp"
+    node.add_marker(not_on_windows)
+    assert summary_marker(node, "win32") == "other_system"
+    assert summary_marker(node, "linux") == "needs_mcp"
+
+
+def test_s16_t19_socket_guard_allows_only_the_loops_own_pair(monkeypatch) -> None:
+    """S16-T19: Windows joins an event loop's own socket pair over 127.0.0.1. That is not a
+    connection of the test; any other one is still refused."""
+    windows_way = getattr(socket, "_fallback_socketpair", socket.socketpair)
+    monkeypatch.setattr(socket, "socketpair", windows_way)
+    no_sockets = _install_guard(monkeypatch, SocketGuard(allow_local=False))
+    first, second = socket.socketpair()
+    first.close()
+    second.close()
+    assert no_sockets.attempts == []
+    with (
+        socket.create_server(("127.0.0.1", 0)) as server,
+        socket.socket() as client,
+        pytest.raises(AssertionError, match="network connection"),
+    ):
+        client.connect(server.getsockname())
+    assert len(no_sockets.attempts) == 1
 
 
 def test_s16_t19_line_endings() -> None:

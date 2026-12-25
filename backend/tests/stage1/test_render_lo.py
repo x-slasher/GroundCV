@@ -21,7 +21,7 @@ def _convert(files: list[Path], out_dir: Path, profile: Path) -> None:
     subprocess.run(
         [
             soffice_path(),
-            f"-env:UserInstallation=file://{profile}",
+            f"-env:UserInstallation={profile.as_uri()}",
             "--headless",
             "--norestore",
             "--convert-to",
