@@ -248,7 +248,7 @@ def local_only() -> None:
             local = host == "localhost" or ipaddress.ip_address(host).is_loopback
         except ValueError:
             local = False
-        if self.family == socket.AF_UNIX or local:
+        if local or self.family == getattr(socket, "AF_UNIX", None):
             return original(self, address)
         raise ConnectionRefusedError("bench_openvino: only 127.0.0.1 is allowed after download")
 

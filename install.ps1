@@ -233,7 +233,9 @@ if (-not $DryRun) {
     $link.Save()
     Start-Process -FilePath $shortcut
     $answers = $false
-    for ($i = 0; $i -lt 60 -and -not $answers; $i++) {
+    # A clock, not a count: on Windows each refused try takes about two seconds itself.
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    while (-not $answers -and $clock.Elapsed.TotalSeconds -lt 90) {
         try { $null = Invoke-WebRequest -Uri $Address -UseBasicParsing -TimeoutSec 2; $answers = $true }
         catch { Start-Sleep 1 }
     }

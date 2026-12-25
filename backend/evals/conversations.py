@@ -378,7 +378,8 @@ async def run(
                 home = Path(tmp) / job_id
                 engine = _engine(home, llm, base, config)
                 start = time.monotonic()
-                events = await _say(engine, job.post, [str(cv)])
+                with engine.ctx.profile:  # Windows cannot delete an open file
+                    events = await _say(engine, job.post, [str(cv)])
                 state = engine.ctx.sessions.get("default")
                 score = state.score.score if state.score else None
                 wrong = check_reading(job, state.view)
@@ -393,7 +394,8 @@ async def run(
                         sys.stdout.write(f"\n--- {chat.id}\n")
                     start = time.monotonic()
                     talk = _engine(copy, llm, base, config)
-                    found = await run_chat(talk, chat, document_text(cv), loud)
+                    with talk.ctx.profile:
+                        found = await run_chat(talk, chat, document_text(cv), loud)
                     took = time.monotonic() - start
                     chats.append(ChatResult(chat.id, split, chat.tags, found, took))
                     sys.stderr.write(f"{split}: {len(chats)} chats done\n")

@@ -79,8 +79,16 @@ class PC:
             own["PATHEXT"] = ".COM;.EXE;.BAT;.CMD"
         return subprocess.run(
             [shell, *options, "-File", str(self.root / script), *args],
-            input=stdin, capture_output=True, text=True, timeout=120,
+            input=stdin, capture_output=True, text=True, timeout=240,
             env={**own, **self.env, "PATH": path, "POWERSHELL_TELEMETRY_OPTOUT": "1", **env},
+        )  # fmt: skip
+
+    def listing(self) -> list[Path]:
+        """Everything in the home folder. PowerShell itself makes empty folders in AppData, so
+        only files count there."""
+        return sorted(
+            p for p in self.home.rglob("*")
+            if p.is_file() or "AppData" not in p.relative_to(self.home).parts
         )  # fmt: skip
 
     def changes(self) -> list[str]:
@@ -94,7 +102,7 @@ def test_s16_t09_dry_run(tmp_path) -> None:
     """S16-T09: the dry run lists the packages, the models with sizes and the shortcut, and
     changes nothing."""
     pc = PC(tmp_path)
-    before = sorted(pc.home.rglob("*"))
+    before = pc.listing()
     got = pc.run("install.ps1", "-DryRun", "-Yes")
     assert got.returncode == 0, got.stdout + got.stderr
     for text in (
@@ -110,7 +118,7 @@ def test_s16_t09_dry_run(tmp_path) -> None:
     ):
         assert text in got.stdout, text
     assert pc.changes() == [] and list(pc.startup.iterdir()) == []
-    assert sorted(pc.home.rglob("*")) == before
+    assert pc.listing() == before
 
 
 @pytest.mark.parametrize(

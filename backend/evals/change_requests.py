@@ -281,6 +281,14 @@ def _engine(home: Path, agent: bool, base: Settings) -> Engine:
     return Engine(ctx)
 
 
+@contextlib.contextmanager
+def _open_engine(home: Path, agent: bool, base: Settings) -> Iterator[Engine]:
+    """An engine whose profile is closed at the end: Windows cannot delete an open file."""
+    engine = _engine(home, agent, base)
+    with engine.ctx.profile:
+        yield engine
+
+
 async def _say(engine: Engine, text: str, attachments: Sequence[str] = ()) -> list:
     return [e async for e in engine.handle("default", text, attachments)]
 
@@ -414,8 +422,10 @@ async def run_case(
     fixtures_dir: Path,
     base: Settings,
 ) -> Outcome:
-    with tempfile.TemporaryDirectory(prefix="groundcv-cr-") as tmp:
-        engine = _engine(Path(tmp) / "home", agent, base)
+    with (
+        tempfile.TemporaryDirectory(prefix="groundcv-cr-") as tmp,
+        _open_engine(Path(tmp) / "home", agent, base) as engine,
+    ):
         await setup(engine, spec, fixtures_dir)
         state = engine.ctx.sessions.get("default")
         before_texts = {i.text for i in state.approved}
