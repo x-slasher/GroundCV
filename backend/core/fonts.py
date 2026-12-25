@@ -23,12 +23,12 @@ from core.ingest.ooxml import qn
 log = logging.getLogger(__name__)
 
 SUBSTITUTES = {
-    "calibri": "carlito",
-    "cambria": "caladea",
-    "arial": "liberation sans",
-    "helvetica": "liberation sans",
-    "times new roman": "liberation serif",
-    "courier new": "liberation mono",
+    "calibri": "Carlito",
+    "cambria": "Caladea",
+    "arial": "Liberation Sans",
+    "helvetica": "Liberation Sans",
+    "times new roman": "Liberation Serif",
+    "courier new": "Liberation Mono",
 }
 MAC_FONT_DIRS = (Path("/System/Library/Fonts"), Path("/Library/Fonts"), Path("~/Library/Fonts"))
 _FONT_FILES = (".ttf", ".otf", ".ttc", ".otc", ".dfont")
@@ -149,7 +149,7 @@ def missing_fonts(pkg: DocxPackage, matcher: Callable[[str], str] = installed_ma
     missing = []
     for font in sorted(used_fonts(pkg)):
         got = matcher(font).lower()
-        wanted = {font.lower(), SUBSTITUTES.get(font.lower(), font.lower())}
+        wanted = {font.lower(), SUBSTITUTES.get(font.lower(), font).lower()}
         if got not in wanted:
             missing.append(font)
     if missing:
