@@ -108,8 +108,8 @@ def build_questions(
         elif item.group == "partial":
             confirm.append(item)
         elif item.duty:
-            done = item.text[:1].lower() + item.text[1:].rstrip(" .")
-            text = f"Part of the job is to {done}. Have you done that, and where?"
+            work = item.text[:1].lower() + item.text[1:].rstrip(" .")
+            text = f"Part of the job is to {work}. Have you done that, and where?"
             open_ones.append((item, GapQuestion(text=text, items=[item.number], kind="open")))
         elif years := _YEARS.match(item.text):
             topic = plain_name(item.text[years.end() :])

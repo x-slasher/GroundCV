@@ -80,6 +80,11 @@ _ANY_JOB = re.compile(
     r"|participate|attend|contribute|keep|stay|share|report|ensure|make\s+sure|be|act|assist)\b",
     re.I,
 )
+# "Acme is building ...", "We are looking for ...": about the employer, not something to do.
+_STATEMENT = re.compile(
+    r"^(?:(?:The|Our|This) \w+|[A-Z][\w&.-]*(?: [A-Z][\w&.-]*){0,2}) "
+    r"(?:is|are|was|were|has|have|believes?|offers?|provides?)\b"
+)
 _CONTRAST = re.compile(r",?\s+(?:rather than|instead of|as opposed to)\b.*$", re.I)
 
 
@@ -440,6 +445,8 @@ def _main_duties(lines: Sequence[_Line], out: Sequence[Requirement]) -> list[Req
         if len(found) == MAX_DUTIES:
             break
         if not line.duty or not MIN_WORDS <= len(text.split()) <= MAX_DUTY_WORDS:
+            continue
+        if _STATEMENT.match(text):
             continue
         if _ANY_JOB.match(text) or _YEARS_ASKED.search(text) or not text[:1].isupper():
             continue

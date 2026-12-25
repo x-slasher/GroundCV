@@ -16,6 +16,7 @@ import logging
 import re
 import shutil
 import sqlite3
+import traceback
 from collections.abc import AsyncIterator, Callable, Iterator, Sequence
 from pathlib import Path
 from typing import IO, Any, Literal
@@ -48,6 +49,7 @@ STOPPED_REPLY = "Stopped. Want me to try again?"
 FAILED_REPLY = "I couldn't reach the language model just now. Say \"try again\" when you're ready."
 TOO_LONG_REPLY = "That message is too long for me to read in one go. Could you send it in parts?"
 ERROR_REPLY = 'Something went wrong on my side. Your work is saved; say "try again" to retry.'
+FAULT_REPLY = "Something went wrong on my side. Your work is saved; please send your message again."
 COUNT_QUICK = "Count them"
 NONE_QUICK = "I have none of the missing ones"
 BUILD_QUICK = "Go ahead"
@@ -87,6 +89,12 @@ def _not_saved_is_fine() -> Iterator[None]:
         yield
     except (OSError, sqlite3.Error) as exc:
         log.warning("chat not saved kind=%s", type(exc).__name__)
+
+
+def _place(exc: BaseException) -> str:
+    """File and line where an error was raised, for the log."""
+    frames = traceback.extract_tb(exc.__traceback__)
+    return f"{Path(frames[-1].filename).name}:{frames[-1].lineno}" if frames else "unknown"
 
 
 def _post(state: SessionState) -> str | None:
@@ -349,8 +357,9 @@ class Engine:
         except ContextTooLarge:
             self._reply(emit, state, TOO_LONG_REPLY)
         except Exception as exc:  # R45: the turn never fails
-            log.error("turn failed kind=%s", type(exc).__name__)  # no message: may hold CV text
-            self._reply(emit, state, ERROR_REPLY, "failed")
+            # The place, but no message: that may hold CV text.
+            log.error("turn failed kind=%s at=%s", type(exc).__name__, _place(exc))
+            self._reply(emit, state, ERROR_REPLY if state.interrupted else FAULT_REPLY, "failed")
         finally:
             self._save(state)
 
@@ -432,7 +441,8 @@ class Engine:
             return
         state.new_cv = None
         state.jd_waiting = None
-        state.interrupted = None
+        # Kept until the whole result is out, so "try again" works if a later part fails.
+        state.interrupted = {"step": "analyze", "jd": jd}
         self._move(state, State.SHOW_RESULT)
         # The card shows the score and the list. What it means and what to do next follow as a
         # message, so the questions are not repeated in the card.
@@ -467,6 +477,7 @@ class Engine:
             options.append(BUILD_QUICK)
         if options:
             emit(Event(type="quick_replies", options=options))
+        state.interrupted = None
 
     # -- gap answers ------------------------------------------------------------
 
