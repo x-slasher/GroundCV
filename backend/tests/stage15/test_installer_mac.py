@@ -25,6 +25,7 @@ TOOLS = ("sh", "sed", "awk", "grep", "head", "tr", "cat", "mkdir", "chmod", "dir
          "sleep", "id")  # fmt: skip
 LABEL = "com.groundcv.app"
 ON_A_MAC = sys.platform == "darwin"
+NOT_ON_A_MAC = pytest.mark.skipif(ON_A_MAC, reason="the Linux steps read /etc/os-release")
 
 # Steps of the Linux dry run (--dry-run --yes) before Stage 15, every package missing. Only
 # poppler-utils was taken out (DECISIONS 52).
@@ -289,7 +290,7 @@ def test_s15_t11_homebrew_does_not_ask_again(tmp_path: Path) -> None:
     assert "no-ask=1" in pc.called()
 
 
-@pytest.mark.skipif(ON_A_MAC, reason="the Linux steps read /etc/os-release")
+@NOT_ON_A_MAC
 def test_s15_t13_linux_steps_unchanged(tmp_path: Path) -> None:
     """S15-T13: on simulated Ubuntu the dry run prints the same steps as before this stage,
     apart from Poppler."""
@@ -419,7 +420,7 @@ def test_s15_t16_scripts_run_in_bash_3_2(tmp_path: Path) -> None:
     assert not pc.plist.exists()
 
 
-@pytest.mark.parametrize("system", ["linux", "mac"])
+@pytest.mark.parametrize("system", [pytest.param("linux", marks=NOT_ON_A_MAC), "mac"])
 @pytest.mark.parametrize(
     ("version", "ok"),
     [
@@ -446,6 +447,7 @@ def test_node_version_that_can_build_the_web_app(
     assert ("22.12 or newer, is needed" in got.stdout) is not ok
 
 
+@NOT_ON_A_MAC
 def test_linux_update_restarts_the_running_app(tmp_path: Path) -> None:
     """`enable --now` leaves a running app alone, so after an update the old one would go on."""
     pc = Machine(tmp_path).linux().with_node()
@@ -462,6 +464,7 @@ def test_linux_update_restarts_the_running_app(tmp_path: Path) -> None:
     ]
 
 
+@NOT_ON_A_MAC
 @pytest.mark.parametrize("node", ["old", "broken", "old from apt"])
 def test_linux_stops_without_a_usable_node_before_downloading(tmp_path: Path, node: str) -> None:
     """On Linux too, an unusable Node.js stops the install before uv and the models. One that is

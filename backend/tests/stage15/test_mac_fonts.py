@@ -114,6 +114,14 @@ def test_s15_t08_mac_fonts(mac, tmp_path) -> None:
     assert "Fancy Script Pro" in fonts.font_warning(fonts.missing_fonts(pkg))
 
 
+def test_s15_t08_substitute_has_its_real_name(mac) -> None:
+    """S15-T08: the substitute is named as the font names itself, as fc-match does on Linux."""
+    _, bundled = mac
+    (bundled / "Carlito-Regular.ttf").write_bytes(_sfnt("Carlito"))
+    assert fonts.installed_match("Calibri") == "Carlito"
+    assert fonts.installed_match("Cambria") == ""
+
+
 def test_s15_t08_every_face_of_a_collection(mac, tmp_path) -> None:
     """S15-T08: all faces of a .ttc file count, also in a folder inside the font folder."""
     folder, _ = mac
