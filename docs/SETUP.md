@@ -2,7 +2,7 @@
 
 GroundCV runs on Ubuntu and Debian, and as an experiment on Macs with an Apple chip and macOS 14
 or newer and on Windows 11. `install.sh` (Windows: `install.ps1`) does all of this for you; this page explains what it installs and why.
-On Linux you can also run it in a container: see [Docker](#docker).
+You can also run it in a container: see [Docker](#docker).
 
 ## Linux packages (apt)
 
@@ -135,10 +135,23 @@ It does not start again by itself after a crash.
 
 ## Docker
 
-For Linux with [Docker Engine](https://docs.docker.com/engine/install/) 25 or newer and its Compose
-plugin, 2.20.2 or newer. The image holds GroundCV, LibreOffice and the fonts (about 1.2 GB), so you need no Node.js, uv or
+| System | You need | File |
+|---|---|---|
+| Linux | [Docker Engine](https://docs.docker.com/engine/install/) 25 or newer with its Compose plugin, 2.24.4 or newer | `compose.yaml` |
+| Mac, Windows (experimental) | [Docker Desktop](https://docs.docker.com/desktop/), a current version | `compose.desktop.yaml` |
+
+The image holds GroundCV, LibreOffice and the fonts (about 1.2 GB), so you need no Node.js, uv or
 Python on your computer. Ollama stays outside: install it as usual (see [Ollama](#ollama)).
-Docker Desktop (also on Mac and Windows) has not been tested; use the installer there.
+
+**With Docker Desktop**, first create a file named `.env` in the project folder with this line. Every
+`docker compose` command on this page then uses the right file:
+
+```
+COMPOSE_FILE=compose.desktop.yaml
+```
+
+Docker Desktop runs containers in a virtual machine, which needs memory next to Ollama's. The setup was tried
+with Docker Desktop on Linux, not yet on a real Mac or Windows computer.
 
 In the project folder:
 
@@ -160,7 +173,7 @@ docker compose run --rm -v ~/.groundcv/models:/from:ro groundcv sh -c \
 
 Then open <http://127.0.0.1:8080>. If you installed GroundCV with `install.sh` too, stop that one
 first (`systemctl --user stop groundcv`), because both use port 8080. To use another port, set
-`GROUNDCV_API_PORT`, for example `GROUNDCV_API_PORT=8090 docker compose up -d`.
+`GROUNDCV_API_PORT`, for example with the line `GROUNDCV_API_PORT=8090` in `.env`.
 
 | To | Run |
 |---|---|
@@ -173,8 +186,11 @@ first (`systemctl --user stop groundcv`), because both use port 8080. To use ano
 
 - **Your data** is in the Docker volume `groundcv_data`, apart from the `~/.groundcv` folder of a normal
   install; the two do not share a profile. Anyone who may use Docker on this computer can read it.
-- **Network:** the container uses your computer's own network, so GroundCV still listens on 127.0.0.1
-  only and reaches Ollama there. A published port (`docker run -p`) does not work.
+- **Network on Linux:** the container uses your computer's own network, so GroundCV still listens on
+  127.0.0.1 only and reaches Ollama there. A published port (`docker run -p`) does not work.
+- **Network with Docker Desktop:** the page is opened on your computer's 127.0.0.1 only. A small script in the
+  container passes connections on to GroundCV, and from GroundCV to Ollama on your computer (port
+  11434), nowhere else. `OLLAMA_HOST` is fixed there.
 - **Rights:** it runs as a normal user on a read-only file system, without any special rights.
 - **Settings** go in your terminal or in a `.env` file next to `compose.yaml`, which lists the ones that are
   passed on. Run `docker compose up -d` after a change.
@@ -186,8 +202,9 @@ first (`systemctl --user stop groundcv`), because both use port 8080. To use ano
   `docker compose logs` says so. Stop the other program or choose another port.
 - **GroundCV says Ollama is not running:** check it with `ollama list`. Ollama must run on the same
   computer.
-- **"Cannot connect to the Docker daemon" at `.docker/desktop/docker.sock`:** Docker is set to Docker Desktop.
-  Put `DOCKER_CONTEXT=default` before the command to use Docker Engine.
+- **Linux, "failed to connect to the docker API" at `.docker/desktop/docker.sock`:** Docker is set to
+  Docker Desktop, which is not running. Put `DOCKER_CONTEXT=default` before the command to use Docker
+  Engine, or start Docker Desktop and use `compose.desktop.yaml`.
 
 ## Python packages
 

@@ -138,7 +138,7 @@ groundcv/
                        on the owner's PC only (gitignored): PLAN, DECISIONS, PROGRESS, FUTURE, TASKS, stages/
   private/             real files, gitignored, never read into context
   install.sh, uninstall.sh      Linux and Mac
-  Dockerfile, compose.yaml, .dockerignore   Docker on Linux (Stage 17), checked by backend/scripts/docker_smoke.sh
+  Dockerfile, compose.yaml, compose.desktop.yaml, .dockerignore   Docker (Stage 17), checked by backend/scripts/docker_smoke.sh
   install.ps1, uninstall.ps1    Windows
 ```
 

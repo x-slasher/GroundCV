@@ -153,7 +153,7 @@ calls the tools directly, which is safe because the rules live inside the tools.
 | `backend/scripts/` | `gate.sh`, `docker_smoke.sh`, benchmarks, model downloads, licence check |
 | `backend/optimize/`, `backend/training/` | Developer experiments: prompt tuning with DSPy and helper-model fine-tuning |
 | `frontend/` | The web app |
-| `Dockerfile`, `compose.yaml` (project folder) | The container for Linux |
+| `Dockerfile`, `compose.yaml`, `compose.desktop.yaml` (project folder) | The container, for Linux and for Docker Desktop |
 | `docs/` | Setup, performance notes, prompt-tuning and fine-tuning notes, this page |
 
 ## A conversation, step by step
@@ -448,12 +448,15 @@ Windows does differently: locks, and files that another program has open. The in
 systemd user service on Linux, a launchd agent on a Mac, and on Windows a Startup shortcut to
 `core/background.py`, which runs the web app without a window.
 
-On Linux the app can also run in a container (`Dockerfile`, `compose.yaml`). The app code is the same.
-The container uses the computer's own network, so "only 127.0.0.1" means the same as without Docker, and
-Ollama stays outside. It runs as a normal user without special rights; only the data volume (`/data`, in
-place of `~/.groundcv`) and a temporary folder in memory are writable. `.dockerignore` lists the files
-that may go into the image, so personal files cannot. The models are not in the image, because they
-are downloaded only after the user agrees.
+The app can also run in a container. The app code is the same. On Linux (`compose.yaml`) the
+container uses the computer's own network, so "only 127.0.0.1" means the same as without Docker, and
+Ollama stays outside. Docker Desktop on a Mac or Windows has no such network, so with
+`compose.desktop.yaml` the script `scripts/container_forward.py` starts the app and passes two
+connections on: from the computer's 127.0.0.1 to the app, and from the app to Ollama on the
+computer. In both cases the app runs as a normal user without special rights; only the data volume
+(`/data`, in place of `~/.groundcv`) and a temporary folder in memory are writable. `.dockerignore`
+lists the files that may go into the image, so personal files cannot. The models are not in the
+image, because they are downloaded only after the user agrees.
 
 All model calls go through `core/llm.py`. JSON calls pass the schema in Ollama's `format`
 field, with thinking turned off. Extraction, routing, answer reading and verification use

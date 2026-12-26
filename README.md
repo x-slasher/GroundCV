@@ -128,12 +128,20 @@ Keep the folder out of OneDrive, which copies files to the cloud; the installer 
 there. Windows may ask for permission when LibreOffice or Node.js is installed. If something goes
 wrong, see [Windows problems and fixes](docs/SETUP.md#windows-problems-and-fixes).
 
-### Run with Docker (Linux)
+### Run with Docker
 
 Use this instead of the installer if you prefer a container. LibreOffice, the fonts, Python and
 the web app are inside it; Ollama and its models stay on your computer. You need
-[Ollama](https://ollama.com) and [Docker Engine](https://docs.docker.com/engine/install/) 25 or
-newer. Docker Desktop has not been tested.
+[Ollama](https://ollama.com) and:
+
+- **Linux:** [Docker Engine](https://docs.docker.com/engine/install/) 25 or newer.
+- **Mac or Windows (experimental):** [Docker Desktop](https://docs.docker.com/desktop/). It has not been
+  checked on a real Mac or Windows computer yet. After `cd groundcv`, create a file named `.env` with
+  this line, so that every command below uses the right setup:
+
+  ```
+  COMPOSE_FILE=compose.desktop.yaml
+  ```
 
 ```bash
 git clone https://github.com/x-slasher/groundcv.git
@@ -243,7 +251,7 @@ asks before deleting your profile and saved chats.
 ## Limitations (v1)
 
 - Linux (Ubuntu, Debian), with experimental support for Macs with an Apple chip and for Windows 11
-  on Intel or AMD processors. The Docker setup is for Linux only.
+  on Intel or AMD processors.
 - DOCX CVs only. A PDF gets a request for the DOCX. Job posts must be in English.
 - CVs exported from design tools (every line a positioned shape) get analysis only: score, gap
   questions, cover letter and email, but no tailored file.
@@ -356,7 +364,8 @@ the ones that were not adopted.
 - `docs/`: architecture, setup, performance, prompt-tuning and fine-tuning notes.
 - `install.sh`, `uninstall.sh`: install and remove GroundCV on Linux and a Mac; `install.ps1` and
   `uninstall.ps1` do it on Windows.
-- `Dockerfile`, `compose.yaml`: run GroundCV in a container on Linux.
+- `Dockerfile`, `compose.yaml`, `compose.desktop.yaml`: run GroundCV in a container, on Linux and
+  with Docker Desktop.
 
 ## Third-party components
 

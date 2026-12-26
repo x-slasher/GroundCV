@@ -16,6 +16,7 @@
 !backend/core
 !backend/mcp_server
 !backend/scripts/__init__.py
+!backend/scripts/container_forward.py
 !backend/scripts/download_models.py
 **/__pycache__
 **/*.docx

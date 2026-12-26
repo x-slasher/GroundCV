@@ -42,9 +42,13 @@ and keep `install.sh` and `uninstall.sh` working in bash 3.2, the version that c
 
 ### Testing the container
 
-`scripts/docker_smoke.sh` (Linux with Docker Engine, no Ollama needed) builds the image and checks it. It
+`scripts/docker_smoke.sh` (Linux with Docker Engine, no Ollama needed) builds the image and checks it;
+`--desktop` does the same with the file for Docker Desktop. It
 uses its own port and data volume, so a GroundCV you already use in Docker keeps its data. A new file or
 folder that the app needs at run time must be added to `.dockerignore`, which lists what may go in.
+
+Do you have Docker Desktop on a Mac or Windows? Follow "Run with Docker" in the
+[README](README.md#run-with-docker), tailor a CV, and tell us in an issue what was unclear or failed.
 
 ### Testing on a Mac
 
