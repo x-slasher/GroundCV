@@ -29,7 +29,7 @@ uv run pytest -m "not live and not needs_lo"   # fast tests, no Ollama, no Libre
 uv run pytest -m needs_lo                       # needs LibreOffice
 uv run pytest -m live --live                    # needs Ollama and the models
 uv run ruff check . && uv run ruff format --check .
-scripts/gate.sh 16                              # lint + every stage's tests
+scripts/gate.sh 17                              # lint + every stage's tests
 cd ../frontend && npm ci && npm test && npm run build   # web app
 ```
 
@@ -39,6 +39,12 @@ where PowerShell (`pwsh`) is installed. Look programs up through `core/programs.
 fixed path, lock, replace and delete files through `core/files.py`, always name the encoding of a
 text file,
 and keep `install.sh` and `uninstall.sh` working in bash 3.2, the version that comes with macOS.
+
+### Testing the container
+
+`scripts/docker_smoke.sh` (Linux with Docker Engine, no Ollama needed) builds the image and checks it. It
+uses its own port and data volume, so a GroundCV you already use in Docker keeps its data. A new file or
+folder that the app needs at run time must be added to `.dockerignore`, which lists what may go in.
 
 ### Testing on a Mac
 

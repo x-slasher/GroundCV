@@ -132,12 +132,13 @@ groundcv/
       eval/grounding/    synthetic grounding pairs
       eval/conversations/  whole made-up chats: dev.yaml, and held.yaml (never tune on it)
       eval/replay/       recorded LLM outputs on synthetic data for CI
-      stage0/ ... stage16/
+      stage0/ ... stage17/
   frontend/            React + Vite + TypeScript web app (built into frontend/dist)
   docs/                public: ARCHITECTURE, SETUP, PERFORMANCE, PROMPT-OPTIMIZATION, FINETUNE;
                        on the owner's PC only (gitignored): PLAN, DECISIONS, PROGRESS, FUTURE, TASKS, stages/
   private/             real files, gitignored, never read into context
   install.sh, uninstall.sh      Linux and Mac
+  Dockerfile, compose.yaml, .dockerignore   Docker on Linux (Stage 17), checked by backend/scripts/docker_smoke.sh
   install.ps1, uninstall.ps1    Windows
 ```
 

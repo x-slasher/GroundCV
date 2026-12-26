@@ -1,0 +1,23 @@
+# Everything is left out unless it is listed here, so personal files (private/, a CV in the
+# project folder) and local notes can never end up in an image.
+*
+!frontend/index.html
+!frontend/my-data
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/public
+!frontend/src
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/api
+!backend/conversation
+!backend/core
+!backend/mcp_server
+!backend/scripts/__init__.py
+!backend/scripts/download_models.py
+**/__pycache__
+**/*.docx
+**/*.pdf
+**/.env

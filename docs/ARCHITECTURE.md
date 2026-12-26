@@ -149,10 +149,11 @@ calls the tools directly, which is safe because the rules live inside the tools.
 | `backend/api/` | FastAPI app. It also serves the built web app from `frontend/dist/` |
 | `backend/mcp_server/` | The optional MCP server |
 | `backend/evals/` | Metrics, eval runners, `baseline.json` and `accept.py` |
-| `backend/tests/` | Tests per stage (`stage0/` to `stage16/`), synthetic fixtures, eval sets and recorded model replies |
-| `backend/scripts/` | `gate.sh`, benchmarks, model downloads, licence check |
+| `backend/tests/` | Tests per stage (`stage0/` to `stage17/`), synthetic fixtures, eval sets and recorded model replies |
+| `backend/scripts/` | `gate.sh`, `docker_smoke.sh`, benchmarks, model downloads, licence check |
 | `backend/optimize/`, `backend/training/` | Developer experiments: prompt tuning with DSPy and helper-model fine-tuning |
 | `frontend/` | The web app |
+| `Dockerfile`, `compose.yaml` (project folder) | The container for Linux |
 | `docs/` | Setup, performance notes, prompt-tuning and fine-tuning notes, this page |
 
 ## A conversation, step by step
@@ -447,6 +448,13 @@ Windows does differently: locks, and files that another program has open. The in
 systemd user service on Linux, a launchd agent on a Mac, and on Windows a Startup shortcut to
 `core/background.py`, which runs the web app without a window.
 
+On Linux the app can also run in a container (`Dockerfile`, `compose.yaml`). The app code is the same.
+The container uses the computer's own network, so "only 127.0.0.1" means the same as without Docker, and
+Ollama stays outside. It runs as a normal user without special rights; only the data volume (`/data`, in
+place of `~/.groundcv`) and a temporary folder in memory are writable. `.dockerignore` lists the files
+that may go into the image, so personal files cannot. The models are not in the image, because they
+are downloaded only after the user agrees.
+
 All model calls go through `core/llm.py`. JSON calls pass the schema in Ollama's `format`
 field, with thinking turned off. Extraction, routing, answer reading and verification use
 temperature 0 to 0.2. Writing uses 0.4 to 0.6. ONNX models are pinned by revision and
@@ -540,5 +548,7 @@ flowchart LR
   [PROMPT-OPTIMIZATION.md](PROMPT-OPTIMIZATION.md) and [FINETUNE.md](FINETUNE.md).
 - **Three systems.** CI runs the tests on Linux, on a Mac with an Apple chip and on Windows, against
   the same baseline.
+- **The container.** `scripts/docker_smoke.sh`, also run by CI, builds the image, starts it and checks its
+  address, rights, contents, PDF fonts and stored data.
 - **Stage gates.** `scripts/gate.sh N` runs lint and every test from stage 0 to N, so a change
   in one stage cannot quietly break an earlier one. `--live` adds the tests that need Ollama.

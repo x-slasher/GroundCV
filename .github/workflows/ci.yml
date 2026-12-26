@@ -25,7 +25,7 @@ jobs:
       - name: Lint
         run: uv run ruff check . && uv run ruff format --check .
       - name: Shell scripts
-        run: uv run shellcheck ../install.sh ../uninstall.sh scripts/gate.sh
+        run: uv run shellcheck ../install.sh ../uninstall.sh scripts/gate.sh scripts/docker_smoke.sh
       - name: Licenses
         run: uv run python scripts/check_licenses.py
       - name: Fast tests
@@ -177,3 +177,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+
+  docker:  # Stage 17: the image, started as compose.yaml says. Ollama is not needed.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: backend/scripts/docker_smoke.sh

@@ -2,6 +2,7 @@
 
 GroundCV runs on Ubuntu and Debian, and as an experiment on Macs with an Apple chip and macOS 14
 or newer and on Windows 11. `install.sh` (Windows: `install.ps1`) does all of this for you; this page explains what it installs and why.
+On Linux you can also run it in a container: see [Docker](#docker).
 
 ## Linux packages (apt)
 
@@ -131,6 +132,62 @@ It does not start again by itself after a crash.
 | "Your Node.js is missing, too old or does not start" | Node.js 20.19 or newer in version 20, or 22.12 or newer, is needed: `winget upgrade OpenJS.NodeJS.LTS` |
 | "GroundCV did not start", or <http://127.0.0.1:8080> does not open | Read the log (table above). If another program uses port 8080, `Get-NetTCPConnection -LocalPort 8080` shows its process number |
 | The PDF looks different from the one made on Linux | Windows has the real Calibri and Cambria, so lines can break in other places. The Word file is the same |
+
+## Docker
+
+For Linux with [Docker Engine](https://docs.docker.com/engine/install/) 25 or newer and its Compose
+plugin, 2.20.2 or newer. The image holds GroundCV, LibreOffice and the fonts (about 1.2 GB), so you need no Node.js, uv or
+Python on your computer. Ollama stays outside: install it as usual (see [Ollama](#ollama)).
+Docker Desktop (also on Mac and Windows) has not been tested; use the installer there.
+
+In the project folder:
+
+```bash
+ollama pull gemma4:e4b                # 6.6 GB, the chat model
+ollama pull qwen3-embedding:0.6b      # 0.6 GB
+docker compose build
+docker compose run --rm groundcv python scripts/download_models.py   # 0.7 GB, asks first
+docker compose up -d
+```
+
+If you already have the two small models from a normal install, copy them instead of downloading
+them again (in place of the `docker compose run` line):
+
+```bash
+docker compose run --rm -v ~/.groundcv/models:/from:ro groundcv sh -c \
+  'mkdir -p /data/models && cp -r /from/jina-reranker-v1-tiny-en /from/nli-deberta-v3-small /data/models/'
+```
+
+Then open <http://127.0.0.1:8080>. If you installed GroundCV with `install.sh` too, stop that one
+first (`systemctl --user stop groundcv`), because both use port 8080. To use another port, set
+`GROUNDCV_API_PORT`, for example `GROUNDCV_API_PORT=8090 docker compose up -d`.
+
+| To | Run |
+|---|---|
+| Stop it / start it again | `docker compose stop` / `docker compose start`. Unless you stopped it, it also starts with the computer and after a crash |
+| See whether it is running | `docker compose ps` |
+| Read its log | `docker compose logs` (never holds text from your CV or a job post) |
+| Update | `git pull`, then `docker compose up -d --build` |
+| Remove it, keep your data | `docker compose down` |
+| Remove it **and delete your profile, saved chats and the two small models** | `docker compose down -v` |
+
+- **Your data** is in the Docker volume `groundcv_data`, apart from the `~/.groundcv` folder of a normal
+  install; the two do not share a profile. Anyone who may use Docker on this computer can read it.
+- **Network:** the container uses your computer's own network, so GroundCV still listens on 127.0.0.1
+  only and reaches Ollama there. A published port (`docker run -p`) does not work.
+- **Rights:** it runs as a normal user on a read-only file system, without any special rights.
+- **Settings** go in your terminal or in a `.env` file next to `compose.yaml`, which lists the ones that are
+  passed on. Run `docker compose up -d` after a change.
+- **Not included:** the MCP server. Use a normal install for that.
+
+### Docker problems and fixes
+
+- **The page does not open:** run `docker compose ps`. "Restarting" often means that port 8080 is in use;
+  `docker compose logs` says so. Stop the other program or choose another port.
+- **GroundCV says Ollama is not running:** check it with `ollama list`. Ollama must run on the same
+  computer.
+- **"Cannot connect to the Docker daemon" at `.docker/desktop/docker.sock`:** Docker is set to Docker Desktop.
+  Put `DOCKER_CONTEXT=default` before the command to use Docker Engine.
 
 ## Python packages
 
