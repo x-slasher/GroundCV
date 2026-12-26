@@ -11,10 +11,13 @@ from pathlib import Path
 import pytest
 import yaml
 
+from tests.conftest import not_on_windows
+
 ROOT = Path(__file__).resolve().parents[2]  # backend/
+NPM = shutil.which("npm") or "npm"  # Windows: npm.cmd, only found by its full name
 REPO = ROOT.parent  # the repository: installer, docs, frontend, CI
 # The Mac steps have their own tests: tests/stage15/test_installer_mac.py.
-LINUX_STEPS = pytest.mark.skipif(sys.platform == "darwin", reason="apt and systemd steps")
+LINUX_STEPS = pytest.mark.skipif(sys.platform != "linux", reason="apt and systemd steps")
 
 
 def _stub_ollama(tmp_path: Path, models: list[str]) -> Path:
@@ -55,16 +58,16 @@ def test_s6_t07_web_build_and_tests() -> None:
     web = REPO / "frontend"
     if not (web / "node_modules").is_dir():
         subprocess.run(
-            ["npm", "ci", "--no-audit", "--no-fund"],
+            [NPM, "ci", "--no-audit", "--no-fund"],
             cwd=web,
             check=True,
             capture_output=True,
             timeout=600,
         )
-    test = subprocess.run(["npm", "test"], cwd=web, capture_output=True, text=True, timeout=300)
+    test = subprocess.run([NPM, "test"], cwd=web, capture_output=True, text=True, timeout=300)
     assert test.returncode == 0, test.stdout[-2000:]
     build = subprocess.run(
-        ["npm", "run", "build"], cwd=web, capture_output=True, text=True, timeout=300
+        [NPM, "run", "build"], cwd=web, capture_output=True, text=True, timeout=300
     )
     assert build.returncode == 0, build.stdout[-2000:]
     assert (web / "dist" / "index.html").is_file()
@@ -195,6 +198,7 @@ async def test_s6_t15_replay_eval_offline(no_sockets) -> None:
     assert no_sockets.attempts == []
 
 
+@not_on_windows
 def test_installer_downloads_only_models_in_use(tmp_path) -> None:
     """Install-time downloads cover the configured reranker and NLI model; `--all` adds the
     evaluation-only candidates (bge-reranker-base)."""

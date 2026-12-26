@@ -72,15 +72,15 @@ GroundCV stays honest even with a small model. The full design, with diagrams, i
 
 ### Requirements
 
-| | Linux | Mac (experimental) |
-|---|---|---|
-| System | Ubuntu or Debian | macOS 14 or newer on an Apple chip (M1 or newer). Intel Macs are not supported |
-| Free disk space | 12 GB, models included | 12 GB, models included |
-| Memory | 16 GB (what it was built and tested on) | 16 GB recommended; with less it may be slow or the model may not start |
-| Install first | [Ollama](https://ollama.com) | [Homebrew](https://brew.sh) and the [Ollama app](https://ollama.com/download) |
+| | Linux | Mac (experimental) | Windows (experimental) |
+|---|---|---|---|
+| System | Ubuntu or Debian | macOS 14 or newer on an Apple chip (M1 or newer). Intel Macs are not supported | Windows 11 on an Intel or AMD processor |
+| Free disk space | 12 GB, models included | 12 GB, models included | 12 GB, models included |
+| Memory | 16 GB (what it was built and tested on) | 16 GB recommended; with less it may be slow or the model may not start | 16 GB recommended |
+| Install first | [Ollama](https://ollama.com), and a newer [Node.js](https://nodejs.org) if your system offers one older than 20.19 | [Homebrew](https://brew.sh) and the [Ollama app](https://ollama.com/download) | [Git](https://git-scm.com/download/win) and the [Ollama app](https://ollama.com/download) |
 
-No GPU is needed. GroundCV was built and tested on a 6-core laptop CPU. Mac support has not been
-checked on a real Mac yet.
+No GPU is needed. GroundCV was built and tested on a 6-core laptop CPU. Mac and
+Windows support has not been checked on a real computer yet.
 
 ### Install on Linux
 
@@ -111,16 +111,32 @@ see [Mac problems and fixes](docs/SETUP.md#mac-problems-and-fixes).
 Do you have a Mac? Reports on how the install went are very welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md#testing-on-a-mac).
 
+### Install on Windows
+
+1. Install [Git](https://git-scm.com/download/win) and the [Ollama app](https://ollama.com/download).
+   Open Ollama once and leave it running.
+2. Open **PowerShell** from the Start menu (not as administrator) and run:
+
+   ```powershell
+   cd ~
+   git clone https://github.com/x-slasher/groundcv.git
+   cd groundcv
+   powershell -ExecutionPolicy Bypass -File .\install.ps1
+   ```
+
+Keep the folder out of OneDrive, which copies files to the cloud; the installer refuses to continue
+there. Windows may ask for permission when LibreOffice or Node.js is installed. If something goes
+wrong, see [Windows problems and fixes](docs/SETUP.md#windows-problems-and-fixes).
+
 ### What the installer does
 
-It checks your system and installs LibreOffice and the other packages, with apt on Linux and with
-Homebrew on a Mac (after asking). It asks before each model download and shows its size; the
+It checks your system and installs LibreOffice and the other packages, with apt on Linux, and with
+Homebrew on a Mac or `winget` on Windows (after asking). It asks before each model download and shows its size; the
 models are about 8 GB in total. Then it builds the web app and starts GroundCV at
-<http://127.0.0.1:8080>, now and each time you log in. Run `./install.sh --dry-run` first to see
-every step without changing anything. Details are in [docs/SETUP.md](docs/SETUP.md).
+<http://127.0.0.1:8080>, now and each time you log in. Run `./install.sh --dry-run` (Windows:
+add `-DryRun` to the command above) first to see every step without changing anything. Details are in [docs/SETUP.md](docs/SETUP.md).
 
-To update, run `git pull` and then `./install.sh` again. On Linux, then also run
-`systemctl --user restart groundcv` if GroundCV was already running.
+To update, run `git pull` and then the install command again.
 
 ## Using GroundCV
 
@@ -134,10 +150,11 @@ On a 6-core laptop CPU, the first score for a sample CV takes about 40 to 60 sec
 session, from upload to download, takes about 2 minutes plus your reading time. A job post that
 describes skills ("understanding of concurrency") instead of naming tools takes longer: about 30
 seconds more for every eight such items. A very long post can take a few minutes. These times are
-from Linux; none have been measured on a Mac yet.
+from Linux; none have been measured on a Mac or on Windows yet.
 
-GroundCV also works from a terminal. In the `backend/` folder, run `uv run groundcv chat` for
-the chat, or `uv run groundcv analyze CV.docx JD.txt` for a quick score.
+GroundCV also works from a terminal. In the `backend/` folder, run `uv run --no-sync groundcv chat`
+for the chat, or `uv run --no-sync groundcv analyze CV.docx JD.txt` for a quick score. Without
+`--no-sync`, uv may first download the developer packages.
 
 ### Change requests after delivery
 
@@ -157,8 +174,8 @@ GroundCV can also serve its tools to an assistant that speaks the Model Context 
 
 ```bash
 cd backend
-uv sync --extra mcp          # or answer yes to the MCP question in ./install.sh
-uv run groundcv mcp          # the command your assistant starts (from backend/)
+uv sync --no-dev --extra mcp      # or answer yes to the MCP question in the installer
+uv run --no-sync groundcv mcp     # the command your assistant starts (from backend/)
 ```
 
 Tools: `analyze` (a job post and the path of your .docx CV; GroundCV copies the file and never
@@ -183,7 +200,7 @@ There is no telemetry.
 | Your profile: a copy of your CV, the facts read from it, your answers (including "no"), settings | `~/.groundcv/profile.db` and `~/.groundcv/profile/` | Until you delete it |
 | Your chats: messages, job posts, results and the files you got | `~/.groundcv/history.db` and `~/.groundcv/history/` | Until you delete them. Turn saving off under **My data** |
 | The working data of the current job: the job post, drafts, generated files | `~/.groundcv/sessions/` | Deleted after 24 hours of inactivity, or as soon as you paste a new job post |
-| Logs | Your terminal or service log; on a Mac `~/.groundcv/server.log` | IDs, counts and timings only; never CV or job text |
+| Logs | Your terminal or service log; on a Mac and on Windows `server.log` in the `.groundcv` folder | IDs, counts and timings only; never CV or job text |
 | Developer timing traces (only with `--trace` or `GROUNDCV_TRACE=1`; off by default) | `~/.groundcv/sessions/<id>/trace.jsonl` | Step names, counts and timings only; deleted with the job |
 
 Your uploaded file is never modified. GroundCV works on a copy. The `~/.groundcv` folder can be
@@ -192,15 +209,16 @@ opened only by your user account, and the app refuses requests that come from an
 To see or delete your data, open **My data** at the top of the page: it lists your answers and
 everything read from your CV, with a Forget button for each answer and a Delete everything
 button. You can also say "what do you know about me?", "forget Kafka" or "delete my profile" in
-the chat, or remove the folder with `rm -rf ~/.groundcv`. That folder also holds two small models
+the chat, or remove the folder with `rm -rf ~/.groundcv` (Windows:
+`Remove-Item -Recurse -Force ~\.groundcv`). That folder also holds two small models
 GroundCV uses, and on a Mac it must exist for GroundCV to start. So to keep using the app, run
-`./install.sh` again afterwards. `./uninstall.sh` removes the app and asks before deleting your
-profile.
+the installer again afterwards. `./uninstall.sh` (Windows: `uninstall.ps1`) removes the app and
+asks before deleting your profile and saved chats.
 
 ## Limitations (v1)
 
-- Linux (Ubuntu, Debian) only, with experimental support for Macs with an Apple chip. No Windows
-  yet.
+- Linux (Ubuntu, Debian), with experimental support for Macs with an Apple chip and for Windows 11
+  on Intel or AMD processors.
 - DOCX CVs only. A PDF gets a request for the DOCX. Job posts must be in English.
 - CVs exported from design tools (every line a positioned shape) get analysis only: score, gap
   questions, cover letter and email, but no tailored file.
@@ -226,7 +244,8 @@ cd ../frontend && npm ci                   # web app dependencies
 ```
 
 LibreOffice is needed for rendering: `sudo apt install libreoffice-writer`, or
-`brew install --cask libreoffice` on a Mac. [docs/SETUP.md](docs/SETUP.md) has the full list,
+`brew install --cask libreoffice` on a Mac, or
+`winget install TheDocumentFoundation.LibreOffice` on Windows. [docs/SETUP.md](docs/SETUP.md) has the full list,
 including fonts and Ollama settings that make it faster.
 
 ### 2. Run it from source
@@ -247,7 +266,7 @@ uv run pytest -m "not live and not needs_lo"   # fast tests: no Ollama, no Libre
 uv run pytest -m needs_lo                      # rendering tests: need LibreOffice
 uv run pytest -m live --live                   # end-to-end tests: need Ollama and the models
 uv run ruff check . && uv run ruff format --check .
-scripts/gate.sh 15                             # lint + every test from every stage
+scripts/gate.sh 16                             # lint + every test from every stage
 cd ../frontend && npm test && npm run build
 ```
 
@@ -262,12 +281,12 @@ GPU or Ollama.
 | Add a skill synonym ("k8s" means "Kubernetes") | `backend/core/synonyms.yaml` |
 | Change how the score is calculated | `backend/core/score.py` |
 | Improve matching between the CV and the job post | `backend/core/match.py` and `backend/core/retrieval/` |
-| Change how gap answers are read | `backend/core/gaps.py` |
+| Change how gap answers are read | `backend/core/gaps.py` and `backend/core/questions.py` |
 | Change how messages are understood | `backend/conversation/router.py` |
 | Change the conversation flow or replies | `backend/conversation/engine.py` and `backend/conversation/rules.py` |
 | Support a new CV layout | `backend/core/ingest/` and a synthetic fixture in `backend/tests/fixtures/build_fixtures.py` |
 | Change how the DOCX is written | `backend/core/writer/` |
-| Fix something that differs between Linux and Mac | `backend/core/programs.py`, `backend/core/fonts.py`, `install.sh` |
+| Fix something that differs between Linux, Mac and Windows | `backend/core/programs.py`, `backend/core/files.py`, `backend/core/fonts.py`, `install.sh`, `install.ps1` |
 | Change the web app | `frontend/src/` |
 | Try a different model | `GROUNDCV_MODEL=<ollama tag>` (see [docs/SETUP.md](docs/SETUP.md)) |
 
@@ -281,6 +300,7 @@ cd backend
 uv run python scripts/ci_evals.py              # evals on recorded model replies, no Ollama needed;
                                                # fails if a metric is worse than evals/baseline.json
 uv run pytest -m live --live                   # live evals with Ollama; reports go to evals/reports/
+uv run python -m evals.conversations           # whole made-up chats with Ollama; prints a pass rate
 uv run python scripts/rerecord.py              # after a prompt change: record fresh replies
 uv run python -m evals.accept --reason "why"   # accept the new numbers as the baseline
 ```
@@ -309,7 +329,8 @@ the ones that were not adopted.
 - `frontend/`: the web app. The installer builds it into `frontend/dist/`, which the server
   serves.
 - `docs/`: architecture, setup, performance, prompt-tuning and fine-tuning notes.
-- `install.sh`, `uninstall.sh`: install and remove GroundCV.
+- `install.sh`, `uninstall.sh`: install and remove GroundCV on Linux and a Mac; `install.ps1` and
+  `uninstall.ps1` do it on Windows.
 
 ## Third-party components
 
@@ -321,7 +342,7 @@ benchmark `backend/scripts/bench_openvino.py`. The optional `optimize` extra (`d
 `optuna`, MIT) is used only for developer prompt tuning in `backend/optimize/` and is never
 installed by `install.sh`; it pulls in `orjson` (MPL-2.0 parts, used unmodified) and `regex`
 (Apache-2.0 and CNRI-Python). The optional `training` extra (`torch`, CPU build, BSD;
-`transformers`, `peft`, `trl`, `datasets`, Apache-2.0) is used only for developer fine-tuning
+`transformers`, `peft`, `sentencepiece`, Apache-2.0) is used only for developer fine-tuning
 in `backend/training/` ([docs/FINETUNE.md](docs/FINETUNE.md)) and is never installed by
 `install.sh`. Page images are made with `pypdfium2` (Apache-2.0 or BSD-3-Clause; it includes
 PDFium). LibreOffice, Ollama and the ONNX models run as separate programs or data files (see

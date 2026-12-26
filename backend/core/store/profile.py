@@ -19,9 +19,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from core import files
 from core.config import Settings, get_settings
 from core.schemas import Answer, Fact, FactBank, Region, TableInfo
 from core.store.private import private_dir, private_file
+from core.store.session import StillOpen
 
 log = logging.getLogger(__name__)
 
@@ -274,6 +276,6 @@ class Profile:
             for table in ("fact_bank", "answers", "settings", "embeddings"):
                 self.conn.execute(f"DELETE FROM {table}")  # noqa: S608 - fixed table names
         self.conn.execute("VACUUM")
-        if self.files.exists():
-            shutil.rmtree(self.files)
+        if self.files.exists() and not files.delete(self.files):
+            raise StillOpen
         log.info("profile deleted")

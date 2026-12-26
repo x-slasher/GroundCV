@@ -21,6 +21,7 @@ from core.config import Settings
 from core.jd import is_url_only, sanitise
 from core.store.profile import Profile
 from core.store.session import FileSessionStore, SessionState
+from tests.conftest import not_on_windows
 from tests.stage5.helpers import make_engine
 
 LOCAL = "http://127.0.0.1:8080"
@@ -258,6 +259,7 @@ def _mode(path: Path) -> int:
     return stat.S_IMODE(path.stat().st_mode)
 
 
+@not_on_windows  # there: S16-T05, T18
 def test_sec4_app_folder_is_private(tmp_path) -> None:
     """SEC-4: new and existing app folders end up owner-only."""
     for name, existing in (("new", False), ("old", True)):

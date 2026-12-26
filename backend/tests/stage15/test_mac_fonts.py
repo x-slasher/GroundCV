@@ -83,6 +83,7 @@ def mac(tmp_path, monkeypatch):
         path.mkdir(parents=True)
     soffice.write_text("")
     monkeypatch.setattr(programs, "is_mac", lambda: True)
+    monkeypatch.setattr(programs, "is_windows", lambda: False)
     monkeypatch.setattr(programs, "MAC_LIBREOFFICE_APPS", (app,))
     monkeypatch.setattr(fonts, "MAC_FONT_DIRS", (folder,))
 
@@ -151,6 +152,7 @@ def test_s15_t08_fonts_are_read_once(mac, tmp_path, monkeypatch) -> None:
 def test_s15_t09_linux_asks_fc_match(tmp_path, monkeypatch) -> None:
     """S15-T09: on Linux every font is still asked of fc-match, and its answer decides."""
     monkeypatch.setattr(programs, "is_mac", lambda: False)
+    monkeypatch.setattr(programs, "is_windows", lambda: False)
     monkeypatch.setattr(programs.shutil, "which", lambda name, path=None: f"/usr/bin/{name}")
     answers = {"Calibri": "Carlito", "House Sans": "House Sans,House Sans Text"}
     commands = []
@@ -172,6 +174,7 @@ def test_s15_t09_linux_asks_fc_match(tmp_path, monkeypatch) -> None:
 def test_s15_t09_without_fc_match(monkeypatch) -> None:
     """S15-T09: with fc-match missing the answer is empty, as before."""
     monkeypatch.setattr(programs, "is_mac", lambda: False)
+    monkeypatch.setattr(programs, "is_windows", lambda: False)
     monkeypatch.setattr(programs.shutil, "which", lambda name, path=None: None)
     assert fonts.fc_match("Calibri") == ""
 

@@ -484,7 +484,8 @@ def generate(
 
 def write(items: Iterable[TaskInput], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("".join(i.model_dump_json() + "\n" for i in items), encoding="utf-8")
+    text = "".join(i.model_dump_json() + "\n" for i in items)
+    path.write_text(text, encoding="utf-8", newline="\n")  # the same bytes on every system
 
 
 def main(argv: list[str] | None = None) -> int:

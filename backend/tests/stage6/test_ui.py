@@ -8,12 +8,14 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+NPM = shutil.which("npm") or "npm"  # Windows: npm.cmd, only found by its full name
 WEB = ROOT.parent / "frontend"
 CSS = (WEB / "src" / "styles.css").read_text(encoding="utf-8")
 
@@ -136,9 +138,9 @@ def test_ui_t02_contrast(theme: str) -> None:
 @pytest.fixture(scope="module")
 def built() -> Path:
     if not (WEB / "node_modules").is_dir():
-        subprocess.run(["npm", "ci", "--no-audit", "--no-fund"], cwd=WEB, check=True, timeout=600)
+        subprocess.run([NPM, "ci", "--no-audit", "--no-fund"], cwd=WEB, check=True, timeout=600)
     out = subprocess.run(
-        ["npm", "run", "build"], cwd=WEB, capture_output=True, text=True, timeout=300
+        [NPM, "run", "build"], cwd=WEB, capture_output=True, text=True, timeout=300
     )
     assert out.returncode == 0, out.stdout[-2000:]
     return WEB / "dist"
@@ -205,7 +207,7 @@ ALLOWED_DEV = ALLOWED_PROD | {"MPL-2.0", "BlueOak-1.0.0"}
 def test_ui_t13_build_tests_and_licences(built: Path) -> None:
     """UI-T13: npm test passes, the build succeeded (fixture), and every web package has an
     allowed licence: runtime packages MIT/BSD/ISC/Apache, build tools also MPL-2.0."""
-    test = subprocess.run(["npm", "test"], cwd=WEB, capture_output=True, text=True, timeout=300)
+    test = subprocess.run([NPM, "test"], cwd=WEB, capture_output=True, text=True, timeout=300)
     assert test.returncode == 0, test.stdout[-2000:]
     assert (built / "index.html").is_file()
     packages = json.loads((WEB / "package-lock.json").read_text(encoding="utf-8"))["packages"]

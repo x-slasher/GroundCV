@@ -12,10 +12,11 @@ import shutil
 import time
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Protocol
+from typing import IO, Protocol
 
 from pydantic import BaseModel, Field
 
+from core import files
 from core.schemas import (
     Answer,
     GapQuestion,
@@ -146,6 +147,28 @@ class MemorySessionStore:
 
 
 STATE_FILE = "state.json"
+BUSY_FILE = ".busy"
+
+
+class StillOpen(OSError):
+    """Stored data could not be deleted, because another program holds a file open."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "Not everything could be deleted: one of the files is open in another program. "
+            "Close it and try again."
+        )
+
+
+def lock_session(folder: Path) -> IO[bytes] | None:
+    """Take the session's busy lock, shared by the web app, the terminal chat and the MCP server
+    (R41). None while a step runs in another process."""
+    folder.mkdir(parents=True, exist_ok=True)
+    return files.try_lock(folder / BUSY_FILE)
+
+
+def unlock_session(lock: IO[bytes]) -> None:
+    files.unlock(lock)
 
 
 class FileSessionStore:
@@ -173,11 +196,16 @@ class FileSessionStore:
         folder = self.folder(state.session_id)
         tmp = folder / (STATE_FILE + ".tmp")
         tmp.write_text(state.model_dump_json(), encoding="utf-8")
-        tmp.replace(folder / STATE_FILE)
+        files.replace(tmp, folder / STATE_FILE)
         touch(folder)
 
     def clear(self, session_id: str = "default") -> None:
-        shutil.rmtree(self.root / session_id, ignore_errors=True)
+        folder = self.root / session_id
+        if folder.is_dir():
+            for child in folder.iterdir():
+                if child.name != BUSY_FILE:  # held by the step that asks for this
+                    files.delete(child)
+        shutil.rmtree(folder, ignore_errors=True)
 
     def readings(self, max_age_s: float) -> list[Reading]:
         """Finished readings in sessions that have not expired, newest first. Looking at one
@@ -203,11 +231,11 @@ class FileSessionStore:
         if not folder.exists():
             return
         for child in folder.iterdir():
-            if child.name in (STATE_FILE, ACTIVITY_FILE, "uploads", ".busy"):
+            if child.name in (STATE_FILE, ACTIVITY_FILE, "uploads", BUSY_FILE):
                 continue
             if any(child in path.parents for path in keep):
                 continue
-            shutil.rmtree(child, ignore_errors=True) if child.is_dir() else child.unlink()
+            files.delete(child)
 
 
 ACTIVITY_FILE = ".last_activity"

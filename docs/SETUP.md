@@ -1,7 +1,7 @@
 # Setup
 
 GroundCV runs on Ubuntu and Debian, and as an experiment on Macs with an Apple chip and macOS 14
-or newer. `install.sh` does all of this for you; this page explains what it installs and why.
+or newer and on Windows 11. `install.sh` (Windows: `install.ps1`) does all of this for you; this page explains what it installs and why.
 
 ## Linux packages (apt)
 
@@ -17,6 +17,21 @@ or newer. `install.sh` does all of this for you; this page explains what it inst
 
 The Node.js package of some Ubuntu and Debian releases is too old. The installer then stops before it
 downloads any model. Install a newer one from <https://nodejs.org> and run `./install.sh` again.
+
+### Start, stop, update and remove on Linux
+
+GroundCV starts when you log in and starts again after a crash.
+
+| To | Run |
+|---|---|
+| Stop it until your next login | `systemctl --user stop groundcv` |
+| Start it again | `systemctl --user start groundcv` |
+| See whether it is running | `systemctl --user status groundcv` |
+| Read its log | `journalctl --user -u groundcv` (never holds text from your CV or a job post) |
+| Update | `git pull`, then `./install.sh` in the project folder |
+| Remove | `./uninstall.sh`. It asks before deleting your profile and saved chats, and leaves Ollama and the apt packages in place |
+
+Without a systemd user session, start it with `~/.local/bin/groundcv-app`.
 
 ## Mac
 
@@ -55,7 +70,7 @@ GroundCV starts when you log in and starts again after a crash.
 
 The GroundCV that starts with your session does not see settings from your terminal, apart from the
 `GROUNDCV_HOME` it was installed with. To use others, stop it as above and run
-`uv run groundcv serve` in the `backend/` folder.
+`uv run --no-sync groundcv serve` in the `backend/` folder.
 
 ### Mac problems and fixes
 
@@ -71,15 +86,63 @@ The GroundCV that starts with your session does not see settings from your termi
 | It stopped working after you deleted `~/.groundcv` | Run `./install.sh` again. That folder also holds two models and the log |
 | It is very slow, or the model does not start | Close other large programs. Less than 16 GB of memory may not be enough |
 
+## Windows
+
+Windows support is experimental: it has not been checked on a real computer yet. You need Windows 11
+on an Intel or AMD processor and 12 GB of free disk space. 16 GB of memory is recommended.
+
+Install the [Ollama app](https://ollama.com/download) first and open it once. The rest is installed
+with `winget`, which comes with Windows 11, only when missing and after asking:
+
+| Package | Why |
+|---|---|
+| `TheDocumentFoundation.LibreOffice` | Converts the tailored DOCX to PDF. It brings its own copies of Carlito, Caladea and the Liberation fonts |
+| `OpenJS.NodeJS.LTS` | Builds the web app once at install time |
+| `astral-sh.uv` | Installs the Python packages, and Python itself if you have none from 3.12 to 3.14 |
+
+GroundCV starts when you sign in, through a shortcut in your Startup folder. It has no window. Your
+data is in `%USERPROFILE%\.groundcv`; only your Windows account can open that folder. Keep it and
+the project folder out of OneDrive.
+
+### Start, stop, update and remove on Windows
+
+Run these in PowerShell. The last two are run in the project folder.
+
+| To | Run |
+|---|---|
+| Start it | `Start-Process shell:startup\GroundCV.lnk` |
+| Stop it until you sign in again | Open Task Manager, Details, and end the `pythonw.exe` tasks (if you use other Python programs, check the command line first) |
+| Read its log | `Get-Content ~\.groundcv\server.log` (never holds text from your CV or a job post; emptied at each start) |
+| Update | `git pull`, then `powershell -ExecutionPolicy Bypass -File .\install.ps1` |
+| Remove | `powershell -ExecutionPolicy Bypass -File .\uninstall.ps1`. It asks before deleting your profile, and leaves the other programs in place |
+
+It does not start again by itself after a crash.
+
+### Windows problems and fixes
+
+| What you see | What to do |
+|---|---|
+| "running scripts is disabled on this system" | Use the full command with `-ExecutionPolicy Bypass` as shown above. It applies to that one run only |
+| "GroundCV needs Windows 11" or "an Intel or AMD processor" | Older Windows and ARM computers are not supported |
+| "Ollama is not running" | Open the Ollama app from the Start menu |
+| "is inside OneDrive" | Move the folder, for example to `C:\Users\you\groundcv`. Desktop and Documents are often in OneDrive |
+| "winget is missing" | Install "App Installer" from the Microsoft Store |
+| "this window cannot see it yet" | Close PowerShell, open it again and run the installer again |
+| "Your Node.js is missing, too old or does not start" | Node.js 20.19 or newer in version 20, or 22.12 or newer, is needed: `winget upgrade OpenJS.NodeJS.LTS` |
+| "GroundCV did not start", or <http://127.0.0.1:8080> does not open | Read the log (table above). If another program uses port 8080, `Get-NetTCPConnection -LocalPort 8080` shows its process number |
+| The PDF looks different from the one made on Linux | Windows has the real Calibri and Cambria, so lines can break in other places. The Word file is the same |
+
 ## Python packages
 
 Python dependencies are installed with [uv](https://docs.astral.sh/uv/) from `pyproject.toml`. One of
 them, `pypdfium2`, draws the page images for the preview and the layout check. Only the installer
-downloads packages; starting GroundCV never does.
+downloads packages; the GroundCV that starts with your session never does. When you type a command
+yourself, use `uv run --no-sync groundcv ...`: without `--no-sync`, uv may first download the developer
+packages.
 
 ## Ollama
 
-GroundCV does not install Ollama for you. On a Mac, get the app from <https://ollama.com/download>
+GroundCV does not install Ollama for you. On a Mac or Windows, get the app from <https://ollama.com/download>
 and open it once. On Linux, use the official command:
 
 ```bash
@@ -103,7 +166,8 @@ Environment="OLLAMA_FLASH_ATTENTION=1"
 Environment="OLLAMA_KV_CACHE_TYPE=q8_0"
 ```
 
-On a Mac the Ollama app does not read settings from your terminal. Set them with
+On Windows, set them as environment variables of your account and restart the Ollama app. On a Mac
+the Ollama app does not read settings from your terminal. Set them with
 `launchctl setenv`, for example `launchctl setenv OLLAMA_FLASH_ATTENTION 1`, and then restart the
 app ([Ollama FAQ](https://docs.ollama.com/faq)). They are optional, and their effect on a Mac has not
 been measured.
@@ -145,12 +209,12 @@ Settings added after release:
 
 ## Optional: MCP server
 
-`install.sh` asks whether to install it. By hand:
+The installer asks whether to install it. By hand:
 
 ```bash
 cd backend
-uv sync --extra mcp
-uv run groundcv mcp   # stdio only; your MCP assistant starts this command (from backend/)
+uv sync --no-dev --extra mcp
+uv run --no-sync groundcv mcp   # stdio only; your MCP assistant starts this command (from backend/)
 ```
 
 It uses the `mcp` Python SDK (MIT). Read the privacy note in the README first: whatever the
