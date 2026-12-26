@@ -128,6 +128,35 @@ Keep the folder out of OneDrive, which copies files to the cloud; the installer 
 there. Windows may ask for permission when LibreOffice or Node.js is installed. If something goes
 wrong, see [Windows problems and fixes](docs/SETUP.md#windows-problems-and-fixes).
 
+### Run with Docker
+
+Use this instead of the installer if you prefer a container. LibreOffice, the fonts, Python and
+the web app are inside it; Ollama and its models stay on your computer. You need
+[Ollama](https://ollama.com) and:
+
+- **Linux:** [Docker Engine](https://docs.docker.com/engine/install/) 25 or newer.
+- **Mac or Windows (experimental):** [Docker Desktop](https://docs.docker.com/desktop/). It has not been
+  checked on a real Mac or Windows computer yet. After `cd groundcv`, create a file named `.env` with
+  this line, so that every command below uses the right setup:
+
+  ```
+  COMPOSE_FILE=compose.desktop.yaml
+  ```
+
+```bash
+git clone https://github.com/x-slasher/groundcv.git
+cd groundcv
+ollama pull gemma4:e4b                # 6.6 GB
+ollama pull qwen3-embedding:0.6b      # 0.6 GB
+docker compose build                  # an image of about 1.2 GB
+docker compose run --rm groundcv python scripts/download_models.py   # 0.7 GB, asks first
+docker compose up -d
+```
+
+Then open <http://127.0.0.1:8080>. GroundCV still listens on your computer only. It starts again
+after a restart until you run `docker compose stop`. How to update or remove it, change settings and fix
+problems is in [docs/SETUP.md](docs/SETUP.md#docker).
+
 ### What the installer does
 
 It checks your system and installs LibreOffice and the other packages, with apt on Linux, and with
@@ -203,6 +232,10 @@ There is no telemetry.
 | Logs | Your terminal or service log; on a Mac and on Windows `server.log` in the `.groundcv` folder | IDs, counts and timings only; never CV or job text |
 | Developer timing traces (only with `--trace` or `GROUNDCV_TRACE=1`; off by default) | `~/.groundcv/sessions/<id>/trace.jsonl` | Step names, counts and timings only; deleted with the job |
 
+With Docker, the same files are in the Docker volume `groundcv_data` instead of `~/.groundcv`, and
+the log is in `docker compose logs`. Anyone who may use Docker on your computer can read that volume.
+`docker compose down -v` deletes it with everything in it.
+
 Your uploaded file is never modified. GroundCV works on a copy. The `~/.groundcv` folder can be
 opened only by your user account, and the app refuses requests that come from any other web page.
 
@@ -266,7 +299,7 @@ uv run pytest -m "not live and not needs_lo"   # fast tests: no Ollama, no Libre
 uv run pytest -m needs_lo                      # rendering tests: need LibreOffice
 uv run pytest -m live --live                   # end-to-end tests: need Ollama and the models
 uv run ruff check . && uv run ruff format --check .
-scripts/gate.sh 16                             # lint + every test from every stage
+scripts/gate.sh 17                             # lint + every test from every stage
 cd ../frontend && npm test && npm run build
 ```
 
@@ -331,6 +364,8 @@ the ones that were not adopted.
 - `docs/`: architecture, setup, performance, prompt-tuning and fine-tuning notes.
 - `install.sh`, `uninstall.sh`: install and remove GroundCV on Linux and a Mac; `install.ps1` and
   `uninstall.ps1` do it on Windows.
+- `Dockerfile`, `compose.yaml`, `compose.desktop.yaml`: run GroundCV in a container, on Linux and
+  with Docker Desktop.
 
 ## Third-party components
 
