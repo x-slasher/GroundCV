@@ -38,7 +38,7 @@ def local_only() -> Iterator[None]:
     original_getaddrinfo = socket.getaddrinfo
 
     def check(sock: socket.socket, address: Any) -> None:
-        if sock.family == socket.AF_UNIX:
+        if sock.family == getattr(socket, "AF_UNIX", None):  # Windows has none
             return
         host = address[0] if isinstance(address, tuple) else address
         if not _is_local(host):

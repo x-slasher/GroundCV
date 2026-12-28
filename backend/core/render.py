@@ -45,15 +45,33 @@ def soffice_path() -> str:
     return path
 
 
+async def _kill(process: asyncio.subprocess.Process) -> None:
+    """End a conversion. On Windows `soffice.exe` starts a second program that does the work and
+    would go on alone, so the whole family is ended there."""
+    if programs.is_windows():
+        with contextlib.suppress(OSError):
+            killer = await asyncio.create_subprocess_exec(
+                programs.windows_tool("taskkill"), "/F", "/T", "/PID", str(process.pid),
+                stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL,
+                creationflags=programs.NO_WINDOW,
+            )  # fmt: skip
+            await killer.wait()
+    with contextlib.suppress(ProcessLookupError):
+        process.kill()
+    await process.wait()
+
+
 @tracing.traced("render")
 async def to_pdf(docx: Path, out_dir: Path, settings: Settings | None = None) -> Path:
     """Convert with a fresh profile; kill and raise RenderError on timeout."""
     settings = settings or get_settings()
     out_dir.mkdir(parents=True, exist_ok=True)  # noqa: ASYNC240
-    with tempfile.TemporaryDirectory(prefix="groundcv-lo-") as profile:
+    with tempfile.TemporaryDirectory(
+        prefix="groundcv-lo-", ignore_cleanup_errors=programs.is_windows()
+    ) as profile:
         args = [
             soffice_path(),
-            f"-env:UserInstallation=file://{profile}/{uuid.uuid4().hex}",
+            f"-env:UserInstallation={(Path(profile) / uuid.uuid4().hex).as_uri()}",
             "--headless",
             "--norestore",
             "--convert-to",
@@ -63,19 +81,20 @@ async def to_pdf(docx: Path, out_dir: Path, settings: Settings | None = None) ->
             str(docx),
         ]
         process = await asyncio.create_subprocess_exec(
-            *args, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL
+            *args,
+            stdout=asyncio.subprocess.DEVNULL,
+            stderr=asyncio.subprocess.DEVNULL,
+            creationflags=programs.NO_WINDOW,
         )
         try:
             await asyncio.wait_for(process.wait(), timeout=settings.soffice_timeout_s)
         except TimeoutError:
-            process.kill()
-            await process.wait()
+            await _kill(process)
             raise RenderError(
                 f"Making the PDF took longer than {settings.soffice_timeout_s} seconds."
             ) from None
         except asyncio.CancelledError:
-            process.kill()
-            await process.wait()
+            await _kill(process)
             raise
     pdf = out_dir / (docx.stem + ".pdf")
     if process.returncode != 0 or not pdf.is_file():  # noqa: ASYNC240

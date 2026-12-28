@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import stat
+import sys
 from pathlib import Path
 
 import pytest
@@ -130,9 +131,13 @@ async def test_s4_t16_timeout_and_parallel(cv_fixtures, tmp_path, monkeypatch) -
     pdfs = await asyncio.gather(to_pdf(a, tmp_path / "pa"), to_pdf(b, tmp_path / "pb"))
     assert all(p.is_file() and page_count(p) >= 1 for p in pdfs)
 
-    hang = tmp_path / "soffice"
-    hang.write_text("#!/bin/sh\nsleep 30\n")
-    hang.chmod(hang.stat().st_mode | stat.S_IEXEC)
+    if sys.platform == "win32":
+        hang = tmp_path / "soffice.bat"
+        hang.write_text("@ping -n 30 127.0.0.1 >nul\n")
+    else:
+        hang = tmp_path / "soffice"
+        hang.write_text("#!/bin/sh\nsleep 30\n")
+        hang.chmod(hang.stat().st_mode | stat.S_IEXEC)
     import core.render as render
 
     monkeypatch.setattr(render, "soffice_path", lambda: str(hang))

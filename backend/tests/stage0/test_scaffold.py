@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -19,9 +20,9 @@ def test_s0_t01_imports_and_cli_help() -> None:
     import core
 
     assert core and conversation and api
-    script = Path(sys.executable).parent / "groundcv"
-    assert script.is_file(), "console script `groundcv` is not installed"
-    result = subprocess.run([str(script), "--help"], capture_output=True, text=True, timeout=60)
+    script = shutil.which("groundcv", path=Path(sys.executable).parent)  # .exe on Windows
+    assert script, "console script `groundcv` is not installed"
+    result = subprocess.run([script, "--help"], capture_output=True, text=True, timeout=60)
     assert result.returncode == 0, result.stderr
     assert "groundcv" in result.stdout.lower()
 

@@ -1,0 +1,4 @@
+# The same bytes on every system: Git for Windows would otherwise change the line endings, which
+# breaks the shell scripts and the recorded test data.
+* text=auto eol=lf
+*.ps1 text eol=crlf

@@ -104,7 +104,7 @@ print(repr(seen), "huggingface_hub" in sys.modules)
 def test_s0_t17_offline_loader(tmp_path: Path, no_sockets) -> None:
     """S0-T17: only download_models.py imports huggingface_hub; HF_HUB_OFFLINE=1 is set
     before onnxruntime/tokenizers load; loading and running an ONNX model opens no socket."""
-    importers = {str(p.relative_to(ROOT)) for p in _python_files() if _imports_hf(p)}
+    importers = {p.relative_to(ROOT).as_posix() for p in _python_files() if _imports_hf(p)}
     assert importers == {"scripts/download_models.py"}
 
     home, registry = _install_tiny(tmp_path)

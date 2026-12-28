@@ -1,0 +1,49 @@
+# GroundCV with Docker Engine on Linux. Steps: docs/SETUP.md, "Docker".
+name: groundcv
+
+services:
+  groundcv:
+    build: .
+    image: groundcv:local
+    # The computer's own network: GroundCV still listens on 127.0.0.1 only, and it finds the
+    # Ollama that runs on this computer at 127.0.0.1:11434. Do not change this to `ports:`.
+    network_mode: host
+    environment:  # passed on only when set in your terminal or in a .env file
+      - OLLAMA_HOST
+      - GROUNDCV_MODEL
+      - GROUNDCV_EMBED_MODEL
+      - GROUNDCV_API_PORT
+      - GROUNDCV_NUM_CTX
+      - GROUNDCV_NUM_THREAD
+      - GROUNDCV_LLM_PARALLEL
+      - GROUNDCV_KEEP_ALIVE
+      - GROUNDCV_AGENT
+      - GROUNDCV_NATURAL_REPLIES
+    volumes:
+      - data:/data  # profile, saved chats and the two small models
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true  # LibreOffice starts programs of its own
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import os, urllib.request
+          port = os.environ.get("GROUNDCV_API_PORT", "8080")
+          urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=4)
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 2s
+
+volumes:
+  data:

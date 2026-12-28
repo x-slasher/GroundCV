@@ -149,10 +149,11 @@ calls the tools directly, which is safe because the rules live inside the tools.
 | `backend/api/` | FastAPI app. It also serves the built web app from `frontend/dist/` |
 | `backend/mcp_server/` | The optional MCP server |
 | `backend/evals/` | Metrics, eval runners, `baseline.json` and `accept.py` |
-| `backend/tests/` | Tests per stage (`stage0/` to `stage15/`), synthetic fixtures, eval sets and recorded model replies |
-| `backend/scripts/` | `gate.sh`, benchmarks, model downloads, licence check |
+| `backend/tests/` | Tests per stage (`stage0/` to `stage17/`), synthetic fixtures, eval sets and recorded model replies |
+| `backend/scripts/` | `gate.sh`, `docker_smoke.sh`, benchmarks, model downloads, licence check |
 | `backend/optimize/`, `backend/training/` | Developer experiments: prompt tuning with DSPy and helper-model fine-tuning |
 | `frontend/` | The web app |
+| `Dockerfile`, `compose.yaml`, `compose.desktop.yaml` (project folder) | The container, for Linux and for Docker Desktop |
 | `docs/` | Setup, performance notes, prompt-tuning and fine-tuning notes, this page |
 
 ## A conversation, step by step
@@ -267,15 +268,18 @@ never more than a partial match.
 After the model has read the job post, code traces every requirement back to its line
 (`core/jd_lines.py`): "A, B, or C" that was split becomes one requirement again, and a line of a
 requirements section that led to nothing is added in the post's own words. Tools that only the
-duties mention count as nice to have, and "tools such as A, B and C" is one requirement.
+duties mention count as nice to have, and "tools such as A, B and C" is one requirement. Up to two
+main duties that name no tool are also listed as nice to have and asked about.
 
 ## Gap questions and answers
 
 Each partial or missing item gets a numbered question. The user can answer several at once, in
 any order and in their own words: "10 yes, at Company B for order events. 12 no".
 
-1. The model (`parse_answers.md`) maps the message to item numbers and pulls out status,
-   company, what they did, scale, dates and level (`familiar`, `used`, `production`, `led`).
+1. The model (`parse_answers.md`) sees the message together with the questions that are open. It
+   maps the message to item numbers and pulls out status, company, what they did, scale, dates and
+   level (`familiar`, `used`, `production`, `led`). It can also say "unclear", and then the app
+   asks again.
 2. Code then checks the result against the user's own words (`core/gaps.py`):
    - an item the message never mentions is dropped (no guessed answers);
    - the number the user wrote wins over the model's number;
@@ -288,6 +292,10 @@ any order and in their own words: "10 yes, at Company B for order events. 12 no"
 5. Answers, including an explicit "no", are stored in the profile by requirement, so the next
    job post that asks for the same skill does not ask again.
 6. The score is recomputed after each batch of answers.
+
+The sentence that says what was noted is fixed text. With `GROUNDCV_NATURAL_REPLIES=1` (off by
+default) the model rewords it, and code falls back to the fixed sentence if a name, number or "no"
+is not the same (`core/same_facts.py`).
 
 ## Proposed lines
 
@@ -432,10 +440,23 @@ on 30 held-out requests, with no rule broken. `GROUNDCV_AGENT=off` turns it off.
 | LibreOffice | system package | separate process | DOCX to PDF, page count |
 | `pypdfium2` (PDFium) | Python package | in process, worker thread | Page images for the preview and the layout check |
 
-`core/programs.py` finds the outside programs on both systems: on PATH and, on a Mac, also in
-Homebrew's folder and the Applications folders. `core/fonts.py` checks whether the CV's fonts are
-installed: it asks `fc-match` on Linux and reads the font files on a Mac, where LibreOffice does not
-use fontconfig. The installer sets up a systemd user service on Linux and a launchd agent on a Mac.
+`core/programs.py` finds the outside programs on every system: on PATH, on a Mac also in
+Homebrew's folder and the Applications folders, and on Windows in Program Files. `core/fonts.py` checks whether the CV's fonts are
+installed: it asks `fc-match` on Linux and reads the font files on a Mac and on
+Windows, where LibreOffice does not use fontconfig. `core/files.py` holds the file operations that
+Windows does differently: locks, and files that another program has open. The installer sets up a
+systemd user service on Linux, a launchd agent on a Mac, and on Windows a Startup shortcut to
+`core/background.py`, which runs the web app without a window.
+
+The app can also run in a container. The app code is the same. On Linux (`compose.yaml`) the
+container uses the computer's own network, so "only 127.0.0.1" means the same as without Docker, and
+Ollama stays outside. Docker Desktop on a Mac or Windows has no such network, so with
+`compose.desktop.yaml` the script `scripts/container_forward.py` starts the app and passes two
+connections on: from the computer's 127.0.0.1 to the app, and from the app to Ollama on the
+computer. In both cases the app runs as a normal user without special rights; only the data volume
+(`/data`, in place of `~/.groundcv`) and a temporary folder in memory are writable. `.dockerignore`
+lists the files that may go into the image, so personal files cannot. The models are not in the
+image, because they are downloaded only after the user agrees.
 
 All model calls go through `core/llm.py`. JSON calls pass the schema in Ollama's `format`
 field, with thinking turned off. Extraction, routing, answer reading and verification use
@@ -519,14 +540,18 @@ flowchart LR
   every call, so a test can check prompts and call counts.
 - **Recorded replies** (`tests/eval/replay/`) let CI run the evals on synthetic data without
   Ollama.
-- **Eval sets** in `tests/eval/` are synthetic and labelled: tech and non-tech job posts,
-  routing cases, gap answers, grounding pairs and change requests. Each has train, dev and test
-  splits. Tuning uses train and dev only; adoption decisions use the held-out test split.
+- **Eval sets** in `tests/eval/` are synthetic and labelled: tech and non-tech job posts, posts that
+  describe skills, routing cases, gap answers, grounding pairs, change requests and whole
+  conversations. Routing cases, gap answers and change requests are split: tuning never uses the
+  test split, and adoption decisions use only that one. Some conversations are kept aside in the
+  same way (`held.yaml`).
 - **Measure before claiming.** A new AI component is adopted only if the evals show it helps.
   Two experiments were measured and not adopted: DSPy prompt tuning (no gain over the current
   prompts) and a fine-tuned 0.6B helper model (faster, but less accurate). The reports are in
   [PROMPT-OPTIMIZATION.md](PROMPT-OPTIMIZATION.md) and [FINETUNE.md](FINETUNE.md).
-- **Two systems.** CI runs the tests on Linux and on a Mac with an Apple chip, against the same
-  baseline.
+- **Three systems.** CI runs the tests on Linux, on a Mac with an Apple chip and on Windows, against
+  the same baseline.
+- **The container.** `scripts/docker_smoke.sh`, also run by CI, builds the image, starts it and checks its
+  address, rights, contents, PDF fonts and stored data.
 - **Stage gates.** `scripts/gate.sh N` runs lint and every test from stage 0 to N, so a change
   in one stage cannot quietly break an earlier one. `--live` adds the tests that need Ollama.

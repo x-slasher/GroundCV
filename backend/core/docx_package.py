@@ -16,6 +16,7 @@ from pathlib import Path
 
 from lxml import etree
 
+from core import files
 from core.config import Settings
 from core.ingest.ooxml import NS
 from core.ingest.safe_unzip import UnsafeDocument, read_parts
@@ -66,7 +67,9 @@ class DocxPackage:
 
     def save(self, target: Path) -> Path:
         target = Path(target).resolve()
-        if self.original is not None and target == self.original:
+        if self.original is not None and (
+            target == self.original or files.same_file(target, self.original)
+        ):
             raise ValueError("Refusing to overwrite the uploaded file.")
         if target == self.path and self.original is None and self.modified:
             raise ValueError("Save to a new file; this package was read from that path.")
@@ -83,7 +86,7 @@ class DocxPackage:
                 entry.comment = info.comment
                 archive.writestr(entry, self.raw(info.filename))
             archive.comment = self.comment
-        tmp.replace(target)
+        files.replace(tmp, target)
         return target
 
     # -- parts -------------------------------------------------------------

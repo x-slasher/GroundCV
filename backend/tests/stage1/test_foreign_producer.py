@@ -38,7 +38,7 @@ def test_libreoffice_written_docx_ingests_the_same(cv_fixtures, tmp_path) -> Non
     for name in cv_fixtures.good():
         shutil.copy(cv_fixtures.path(name), src / f"{name}.docx")
     subprocess.run(
-        [soffice_path(), f"-env:UserInstallation=file://{tmp_path / 'p'}",
+        [soffice_path(), f"-env:UserInstallation={(tmp_path / 'p').as_uri()}",
          "--headless", "--norestore", "--convert-to", "docx:MS Word 2007 XML",
          "--outdir", str(out), *sorted(map(str, src.glob("*.docx")))],
         check=True, capture_output=True, timeout=300,

@@ -321,21 +321,19 @@ async def test_s10_r41_one_session_and_busy_lock(tmp_path) -> None:
     """R41 (resolution over build 14): MCP attaches to the one active session per install and
     takes the engine's busy lock, so a call while a web or terminal step runs gets the busy
     reply and runs nothing."""
-    import fcntl
-
     from conversation.engine import BUSY_REPLY as ENGINE_BUSY
+    from core.store.session import lock_session, unlock_session
     from mcp_server.server import BUSY_REPLY, SESSION
 
     assert SESSION == "default" and BUSY_REPLY == ENGINE_BUSY
     ctx = make_ctx(tmp_path, _fake())
     folder = ctx.settings.home_dir / "sessions" / SESSION
-    folder.mkdir(parents=True, exist_ok=True)
-    with (folder / ".busy").open("w") as held:
-        fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)  # a step is running elsewhere
-        async with _client(ctx) as client:
-            result = await client.call_tool("profile_view", {})
-        assert result.is_error and result.content[0].text == BUSY_REPLY
-        fcntl.flock(held, fcntl.LOCK_UN)
+    held = lock_session(folder)  # a step is running elsewhere
+    assert held is not None
+    async with _client(ctx) as client:
+        result = await client.call_tool("profile_view", {})
+    assert result.is_error and result.content[0].text == BUSY_REPLY
+    unlock_session(held)
     async with _client(ctx) as client:
         result = await client.call_tool("profile_view", {})
     assert not result.is_error

@@ -1163,7 +1163,7 @@ def build_bad(out: Path, base: list[tuple[str, bytes]]) -> dict[str, dict]:
     w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
     xxe_doc = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
-        f'<!DOCTYPE w:document [<!ENTITY xxe SYSTEM "file://{secret.resolve()}">]>\n'
+        f'<!DOCTYPE w:document [<!ENTITY xxe SYSTEM "{secret.resolve().as_uri()}">]>\n'
         f'<w:document xmlns:w="{w}"><w:body>'
         "<w:p><w:r><w:t>Name: &xxe;</w:t></w:r></w:p>"
         "<w:p><w:r><w:t>Experience at Example Corp.</w:t></w:r></w:p>"
