@@ -83,7 +83,9 @@ async def test_s11_t01_llm_parallel_caps_requests_in_flight() -> None:
 async def test_s11_t02_tool_reads_cv_and_jd_at_the_same_time(tmp_path, cv_fixtures) -> None:
     """S11-T02: with a new CV, the JD check and CV extraction overlap, and the analysis takes
     less time than the model calls one after another."""
-    fake = slow_scripted(delay=0.05, jd_check=0.3, extract_cv=0.1)
+    # The overlap saves up to the shorter of the two waits; make it far larger than the
+    # tool's own work (DOCX reading, matching), which is slower on Windows runners.
+    fake = slow_scripted(delay=0.05, jd_check=0.9, extract_cv=0.3)
     ctx = make_ctx(tmp_path, fake)
     started = time.monotonic()
     out = await analyze_reference(ctx, cv_fixtures)
