@@ -11,7 +11,7 @@ from conversation import wording
 from conversation.states import State
 from core.jd import ParsedRequirement, merge_requirements
 from core.jd_lines import _STATEMENT, settle
-from core.match import kind_match
+from core.match import describes_something, exact_match, kind_match
 from core.questions import build_questions
 from core.schemas import ResultItem, ResultsView
 from tests.stage2.helpers import bank, fact, req
@@ -122,9 +122,9 @@ def test_s13_t54_authorization_is_shown_by_its_methods(shown: str) -> None:
     assert kind_match(asked, bank(fact("F1", "skill", "Single sign-on"))) is None
 
 
-def test_s13_t55_a_caching_system_is_shown_by_its_name() -> None:
-    """S13-T55: Redis is a caching system; MySQL is not."""
-    asked = req("R1", "caching systems", "nice")
-    found = kind_match(asked, bank(fact("F1", "skill", "Redis")))
-    assert found is not None and found.status == "matched"
-    assert kind_match(asked, bank(fact("F1", "skill", "MySQL"))) is None
+def test_s13_t55_redis_alone_does_not_decide_caching() -> None:
+    """S13-T55 (owner, 2026-12-26): Redis is also used for queues, so its name alone is no full
+    match for caching. The model reads the lines and decides."""
+    asked, cv = req("R1", "caching systems", "nice"), bank(fact("F1", "skill", "Redis"))
+    assert exact_match(asked, cv) is None and kind_match(asked, cv) is None
+    assert describes_something(asked)
