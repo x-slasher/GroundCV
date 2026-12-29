@@ -1,4 +1,4 @@
-# GroundCV with Docker Desktop on a Mac or Windows. Steps: docs/SETUP.md, "Docker".
+# GroundCV with Docker Desktop on a Mac or Windows. Steps: docs/SETUP.md.
 # Everything is as in compose.yaml except the network.
 name: groundcv
 

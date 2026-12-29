@@ -1,4 +1,5 @@
-"""S6-T07 to T10, T13 to T15: web build, installer, repo hygiene, CI, replay evals."""
+"""S6-T07, T09, T10, T14, T15: web build, repo hygiene, CI, replay evals. T08 and T13 checked
+install.sh, which is gone: GroundCV runs in Docker only (DECISIONS 63)."""
 
 from __future__ import annotations
 
@@ -11,46 +12,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-from tests.conftest import not_on_windows
-
 ROOT = Path(__file__).resolve().parents[2]  # backend/
-NPM = shutil.which("npm") or "npm"  # Windows: npm.cmd, only found by its full name
-REPO = ROOT.parent  # the repository: installer, docs, frontend, CI
-# The Mac steps have their own tests: tests/stage15/test_installer_mac.py.
-LINUX_STEPS = pytest.mark.skipif(sys.platform != "linux", reason="apt and systemd steps")
-
-
-def _stub_ollama(tmp_path: Path, models: list[str]) -> Path:
-    """A fake `ollama` on PATH that reports the given models."""
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir(exist_ok=True)
-    listing = "NAME ID SIZE MODIFIED\\n" + "".join(f"{m} abc 1GB now\\n" for m in models)
-    script = bin_dir / "ollama"
-    version = 'echo "ollama version is 0.40.17"'
-    script.write_text(
-        f'#!/bin/sh\nif [ "$1" = "list" ]; then printf "{listing}"; else {version}; fi\n'
-    )
-    script.chmod(0o755)
-    return bin_dir
-
-
-def _installer(args: list[str], path: str, stdin: str = "") -> subprocess.CompletedProcess:
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GROUNDCV_")}
-    env["PATH"] = path
-    return subprocess.run(
-        ["bash", str(REPO / "install.sh"), *args],
-        input=stdin,
-        capture_output=True,
-        text=True,
-        env=env,
-        timeout=120,
-    )
-
-
-def _system_path() -> str:
-    """PATH without /usr/local/bin (where the real ollama lives), keeping uv."""
-    uv_dir = str(Path(shutil.which("uv") or "/usr/bin/uv").parent)
-    return f"{uv_dir}:/usr/bin:/bin"
+NPM = shutil.which("npm") or "npm"
+REPO = ROOT.parent  # the repository: docs, frontend, CI
 
 
 def test_s6_t07_web_build_and_tests() -> None:
@@ -71,54 +35,6 @@ def test_s6_t07_web_build_and_tests() -> None:
     )
     assert build.returncode == 0, build.stdout[-2000:]
     assert (web / "dist" / "index.html").is_file()
-
-
-@LINUX_STEPS
-def test_s6_t08_dry_run_and_shellcheck(tmp_path) -> None:
-    """S6-T08: with Ollama and models present, `install.sh --dry-run` lists every step and
-    exits 0; shellcheck is clean."""
-    bin_dir = _stub_ollama(tmp_path, ["gemma4:e4b", "qwen3-embedding:0.6b"])
-    got = _installer(["--dry-run"], f"{bin_dir}:{_system_path()}")
-    assert got.returncode == 0, got.stdout + got.stderr
-    for step in (
-        "Checking the system",
-        "Ollama",
-        "System packages",
-        "uv (Python package manager)",
-        "Language models",
-        "Python dependencies",
-        "ONNX models",
-        "Web app",
-        "App folder and service",
-        "Done",
-    ):
-        assert f"== {step}" in got.stdout
-    assert "gemma4:e4b: installed." in got.stdout and "$ uv sync" in got.stdout
-    shellcheck = shutil.which("shellcheck") or str(Path(sys.executable).parent / "shellcheck")
-    lint = subprocess.run(
-        [shellcheck, "install.sh", "uninstall.sh"], cwd=REPO, capture_output=True, text=True
-    )
-    assert lint.returncode == 0, lint.stdout
-
-
-@LINUX_STEPS
-def test_s6_t13_installer_without_ollama_and_models(tmp_path) -> None:
-    """S6-T13: without Ollama, the dry run prints the install command and exits non-zero; with
-    a model missing it shows the size and asks ("n" skips); --dry-run --yes only prints."""
-    missing = _installer(["--dry-run"], _system_path())
-    assert missing.returncode != 0
-    assert "curl -fsSL https://ollama.com/install.sh | sh" in missing.stdout
-
-    bin_dir = _stub_ollama(tmp_path, ["qwen3-embedding:0.6b"])
-    path = f"{bin_dir}:{_system_path()}"
-    asked = _installer(["--dry-run"], path, stdin="n\n")
-    assert asked.returncode == 0
-    assert "Download gemma4:e4b (6.6 GB)?" in asked.stdout and "Skipped gemma4:e4b" in asked.stdout
-    assert "ollama pull" not in asked.stdout
-    yes = _installer(["--dry-run", "--yes"], path)
-    assert yes.returncode == 0 and "Would download gemma4:e4b (6.6 GB)." in yes.stdout
-    assert "Download gemma4:e4b (6.6 GB)?" not in yes.stdout and "$ ollama pull" not in yes.stdout
-    assert "--yes --dry-run" in yes.stdout  # ONNX download step also only prints
 
 
 def test_s6_t09_repo_hygiene() -> None:
@@ -198,9 +114,8 @@ async def test_s6_t15_replay_eval_offline(no_sockets) -> None:
     assert no_sockets.attempts == []
 
 
-@not_on_windows
-def test_installer_downloads_only_models_in_use(tmp_path) -> None:
-    """Install-time downloads cover the configured reranker and NLI model; `--all` adds the
+def test_model_step_downloads_only_models_in_use(tmp_path) -> None:
+    """Downloads cover the configured reranker and NLI model; `--all` adds the
     evaluation-only candidates (bge-reranker-base)."""
     env = {k: v for k, v in os.environ.items() if not k.startswith("GROUNDCV_")}
     env["GROUNDCV_HOME"] = str(tmp_path / "home")

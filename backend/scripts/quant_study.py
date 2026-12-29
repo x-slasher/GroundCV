@@ -49,7 +49,7 @@ from evals.metrics import compare, load_baseline  # noqa: E402
 
 DEFAULT_OUT = ROOT.parent / "docs" / "PERFORMANCE.md"
 REPORT_JSON = ROOT / "evals" / "reports" / "stage7_quant.json"
-# Download sizes shown before asking (same figures as install.sh). Other tags: Ollama shows
+# Download sizes shown before asking (same figures as docs/SETUP.md). Other tags: Ollama shows
 # the size when the download starts, and the question says so.
 KNOWN_SIZES = {
     "gemma4:e4b": "6.6 GB",

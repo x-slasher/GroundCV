@@ -1,4 +1,4 @@
-# GroundCV with Docker Engine on Linux. Steps: docs/SETUP.md, "Docker".
+# GroundCV with Docker Engine on Linux. Steps: docs/SETUP.md.
 name: groundcv
 
 services:

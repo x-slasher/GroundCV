@@ -33,12 +33,9 @@ scripts/gate.sh 17                              # lint + every stage's tests
 cd ../frontend && npm ci && npm test && npm run build   # web app
 ```
 
-CI runs these tests on Linux, on a Mac with an Apple chip and on Windows. Tests marked `needs_mac` or
-`needs_windows` run only there and are skipped elsewhere; the installer tests for Windows also run
-where PowerShell (`pwsh`) is installed. Look programs up through `core/programs.py`, never with a
-fixed path, lock, replace and delete files through `core/files.py`, always name the encoding of a
-text file,
-and keep `install.sh` and `uninstall.sh` working in bash 3.2, the version that comes with macOS.
+GroundCV runs in Docker only, so the code and these tests are for Linux (on Windows, use WSL). CI runs
+them there, and builds and checks the image on Intel/AMD and on ARM. Lock and delete stored files through
+`core/files.py`, and always name the encoding of a text file.
 
 ### Testing the container
 
@@ -48,48 +45,13 @@ uses its own port and data volume, so a GroundCV you already use in Docker keeps
 folder that the app needs at run time must be added to `.dockerignore`, which lists what may go in.
 
 Do you have Docker Desktop on a Mac or Windows? Follow "Run with Docker" in the
-[README](README.md#run-with-docker), tailor a CV, and tell us in an issue what was unclear or failed.
+[README](README.md#run-with-docker), tailor a CV, and tell us in an issue what was unclear or failed, with your
+system, memory and the seconds until the first score. Look at the DOCX in Word and at the PDF: are the fonts,
+the sidebar and the page count right? Never attach your CV or a job post, and check screenshots for personal
+details.
 
-### Testing on a Mac or a Windows PC
-
-[docs/TESTING-ON-MAC-AND-WINDOWS.md](docs/TESTING-ON-MAC-AND-WINDOWS.md) is a checklist with a form to
-fill in. The GitHub check "Real install (Mac and Windows)" runs the same steps on GitHub's machines when
-an installer changes: install, tailor a made-up CV in the running app (`backend/scripts/installed_check.py`),
-start again, uninstall. It cannot show how the files look in Word, how fast a normal computer is, or that
-Windows 11 itself behaves the same: its machine runs Windows Server, and its Mac uses a smaller model.
-
-### Testing on a Mac
-
-Mac support is experimental until someone has checked it on a real Mac (Apple chip, macOS 14 or
-newer). If you have one, this helps most:
-
-1. Follow "Install on a Mac" in the [README](README.md#install-on-a-mac) and note every step that was
-   unclear or failed. `./install.sh --dry-run` shows the steps first without changing anything.
-2. Tailor a CV and open the DOCX in Word or Pages and the PDF in Preview. Are the fonts, the sidebar
-   and the page count right?
-3. Restart the Mac. Is <http://127.0.0.1:8080> there again?
-4. Note the seconds until the first score, your chip and your memory.
-5. Run `./uninstall.sh`. Is anything left that it did not mention?
-
-Open an issue with what went wrong, your macOS version (`sw_vers -productVersion`) and the message
-you saw. Known problems are in [docs/SETUP.md](docs/SETUP.md#mac-problems-and-fixes). Never attach
-your CV or a job post, and check screenshots for personal details.
-
-To run the tests on a Mac, use `uv sync --extra optimize --extra mcp`, as CI does there; the
-`training` extra is not tested on a Mac.
-
-### Testing on Windows
-
-The same five steps with `install.ps1` and `uninstall.ps1` ([README](README.md#install-on-windows)); for
-step 3, sign out and in again. To run the tests there, in `backend`:
-
-```powershell
-$env:PYTHONUTF8 = "1"                              # only for the tests' own files
-uv sync --extra optimize --extra mcp
-uv run pytest -m "not live and not needs_lo"       # fast tests
-uv run pytest -m needs_lo                          # needs LibreOffice
-uv run pytest -m live --live                       # needs Ollama and the models; a few hours
-```
+`uv run python scripts/installed_check.py --out FOLDER` tailors a made-up CV through a running GroundCV with
+Ollama and checks both files. It replaces the CV stored there, so do not run it against one in use.
 
 Performance work (Stage 7): `uv run groundcv --trace chat` (or `GROUNDCV_TRACE=1`) writes
 step timings, never content, to the session folder; `uv run groundcv trace report` summarises

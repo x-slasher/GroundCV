@@ -196,7 +196,7 @@ class FileSessionStore:
         folder = self.folder(state.session_id)
         tmp = folder / (STATE_FILE + ".tmp")
         tmp.write_text(state.model_dump_json(), encoding="utf-8")
-        files.replace(tmp, folder / STATE_FILE)
+        tmp.replace(folder / STATE_FILE)
         touch(folder)
 
     def clear(self, session_id: str = "default") -> None:

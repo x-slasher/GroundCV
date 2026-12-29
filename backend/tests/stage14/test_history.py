@@ -9,7 +9,6 @@ import os
 import signal
 import sqlite3
 import stat
-import sys
 import time
 
 import pytest
@@ -252,9 +251,8 @@ def test_s14_t10_private(web, caplog) -> None:
         client.post(f"/api/chats/{chat}/rename", json={"title": f"{MARKER} title"})
     ours = [r for r in caplog.records if r.name.split(".")[0] in ("core", "api", "conversation")]
     assert not any(MARKER in r.getMessage() for r in ours)
-    if sys.platform != "win32":  # there: S16-T18
-        mode = stat.S_IMODE(os.stat(state.settings.home_dir / "history.db").st_mode)
-        assert mode == 0o600
+    mode = stat.S_IMODE(os.stat(state.settings.home_dir / "history.db").st_mode)
+    assert mode == 0o600
     evil = {"origin": "http://evil.example"}
     assert client.get("/api/chats", headers=evil).status_code == 403
     assert client.get("/api/checked-replies", headers=evil).status_code == 403

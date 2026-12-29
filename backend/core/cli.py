@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import os
-import re
 import signal
 import tempfile
 from collections.abc import Callable, Iterator
@@ -15,7 +14,7 @@ from typing import Annotated
 
 import typer
 
-from core import files, programs
+from core import files
 from core.app_context import build_app_context
 from core.config import get_settings
 from core.llm import LLMError, build_messages
@@ -397,12 +396,8 @@ def tailor_command(
 
 
 def _typed_path(text: str) -> str:
-    """The path after /upload. A file dropped on a Mac terminal arrives with a backslash before
-    each space or special character; Linux terminals put the path in quotes."""
-    path = text.strip()
-    quoted = path[:1] in ("'", '"')
-    path = path.strip("'\"")
-    return re.sub(r"\\(.)", r"\1", path) if programs.is_mac() and not quoted else path
+    """The path after /upload; terminals put a dropped path in quotes."""
+    return text.strip().strip("'\"")
 
 
 @app.command("chat")
@@ -486,13 +481,6 @@ def _ctrl_c_stops(stop: Callable[[], object]) -> Iterator[None]:
     before = signal.getsignal(signal.SIGINT)
     try:
         loop.add_signal_handler(signal.SIGINT, stop)
-    except NotImplementedError:  # Windows: a plain handler that wakes the loop
-        signal.signal(signal.SIGINT, lambda *_: loop.call_soon_threadsafe(stop))
-        try:
-            yield
-        finally:
-            signal.signal(signal.SIGINT, before)
-        return
     except ValueError:  # not the main thread
         yield
         return

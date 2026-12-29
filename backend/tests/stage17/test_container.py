@@ -150,17 +150,29 @@ def test_s17_t04_no_model_download_while_building() -> None:
     assert "--yes" not in text
 
 
-def test_s17_t05_same_packages_as_the_installer() -> None:
-    """S17-T05: the image has the LibreOffice and font packages of install.sh, and uses the
-    locked Python and web packages."""
-    block = re.search(r"APT_PACKAGES=\(([^)]*)\)", _read("install.sh"))
-    assert block
-    packages = set(block[1].split()) - {"nodejs", "npm", "curl"}  # build tools
+def test_s17_t05_packages_in_the_image() -> None:
+    """S17-T05: the image has LibreOffice and the metric-compatible fonts, and uses the locked
+    Python and web packages."""
     dockerfile = _read("Dockerfile")
-    for package in packages:
+    for package in ("libreoffice-writer", "fonts-crosextra-carlito", "fonts-crosextra-caladea",
+                    "fonts-liberation", "fontconfig"):  # fmt: skip
         assert package in dockerfile, package
     assert dockerfile.count("uv sync --frozen --no-dev") == 2
     assert "npm ci" in dockerfile
+
+
+def test_docker_is_the_only_way_to_run_it() -> None:
+    """DECISIONS 63: no installer, and the guides never send anyone to one
+    (Ollama has its own; the old uninstaller is mentioned)."""
+    assert not [p.name for p in REPO.glob("*install*")]
+    for name in ("README.md", "docs/SETUP.md", "CONTRIBUTING.md"):
+        assert not re.search(r"(?<!un)(?<!ollama\.com/)install\.(sh|ps1)", _read(name)), name
+    assert "docker compose up -d" in _read("README.md")
+
+
+def test_line_endings() -> None:
+    """Git for Windows keeps the line endings of the scripts that run in the container."""
+    assert "* text=auto eol=lf" in _read(".gitattributes").splitlines()
 
 
 def test_s17_t11_ci_builds_and_checks_the_image() -> None:

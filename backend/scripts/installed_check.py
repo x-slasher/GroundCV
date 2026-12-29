@@ -1,8 +1,8 @@
-"""Use an installed GroundCV the way a person does, with a made-up CV and job post (Stages 15, 16).
+"""Use a running GroundCV the way a person does, with a made-up CV and job post.
 
 Talks to the running web app: checks its health, uploads a CV, goes through one chat, downloads
-the DOCX and the PDF and looks inside them. For a computer nobody has tested yet, for example
-the Mac and Windows machines of .github/workflows/real-install.yml. It replaces the CV stored in
+the DOCX and the PDF and looks inside them. Needs Ollama, which scripts/docker_smoke.sh
+does without. It replaces the CV stored in
 that app, so do not run it against one that is in use.
 
 Usage: uv run --no-sync python scripts/installed_check.py --out FOLDER [--url http://127.0.0.1:8080]

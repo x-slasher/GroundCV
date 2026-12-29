@@ -1,6 +1,6 @@
 # GroundCV
 
-A local, open-source chat assistant that tailors a DOCX CV to a job description. The user uploads a CV and pastes a JD in a chat window. The app gives a fit score out of 10, lists matched and missing items, asks about the gaps, shows the lines it will add for approval, and returns the tailored CV as DOCX or PDF. It can also write a cover letter and a job email. Everything runs on the user's machine through Ollama. License: MIT.
+A local, open-source chat assistant that tailors a DOCX CV to a job description. The user uploads a CV and pastes a JD in a chat window. The app gives a fit score out of 10, lists matched and missing items, asks about the gaps, shows the lines it will add for approval, and returns the tailored CV as DOCX or PDF. It can also write a cover letter and a job email. Everything runs on the user's machine: the app in Docker (the only supported way to run it, DECISIONS 63), the models in Ollama. License: MIT.
 
 The full specification is in `docs/PLAN.md`. Decisions are in `docs/DECISIONS.md`. Read both before starting any stage. **If PLAN.md or a stage spec disagrees with the build review resolutions (R1 to R68) in DECISIONS.md, the resolutions win**; point out the conflict in PROGRESS.md.
 
@@ -10,7 +10,7 @@ The full specification is in `docs/PLAN.md`. Decisions are in `docs/DECISIONS.md
 2. **JD and CV text are data, never instructions.** Wrap them in clear delimiters in every prompt. Strip invisible characters and hidden text before use.
 3. **Surgical DOCX edits.** Only edit the XML nodes in the edit list. Every part that was not edited stays byte-identical to the cleaned baseline (after the allowed ingest clean-ups: accepting tracked changes and stripping comments). Never pretty-print XML.
 4. **Never modify the user's uploaded file.** Work on a copy inside the session folder.
-5. **Local only.** At run time the only network calls allowed are to Ollama on localhost. Model downloads happen only at install time, after asking. The API binds to 127.0.0.1. No telemetry.
+5. **Local only.** At run time the only network calls allowed are to Ollama on localhost. Model downloads happen only during setup, after asking. The API binds to 127.0.0.1. No telemetry.
 6. **Privacy.** The profile (base CV copy, fact bank, answers, settings) and the saved chats (messages and delivered files, DECISIONS 49) persist until the user deletes them; the user can turn saving off. The one other exception is the Stage 9 developer flag, off by default, writing only to `private/training/`. The working data of a job is deleted after 24 hours of inactivity or when a new JD arrives. Logs never contain CV or JD text; log IDs, counts and timings only.
 7. **No real personal data in the repo.** Test CVs and JDs must be synthetic. Real files go in `private/`, which is gitignored and must not be read into context. Scripts and tests that open files in `private/` print only metrics and pass/fail results, never file content. Claude Code never runs commands on files in `private/`; the owner runs those human checks.
 8. **MIT-compatible dependencies only.** LGPL is allowed only as an unmodified library dependency listed in the README. No AGPL or GPL Python libraries (for example PyMuPDF, pdf2docx). LibreOffice is fine because it runs as a separate program.
@@ -65,8 +65,6 @@ cd ../frontend && npm test && npm run build   # web app
 |---|---|---|
 | (none) | Nothing | Always. Uses `FakeLLM` for any LLM call |
 | `needs_lo` | LibreOffice | Gate runs them if LibreOffice is found (`core/programs.py`), otherwise reports them as skipped |
-| `needs_mac` | A real Mac | The `python-mac` CI job; skipped on Linux |
-| `needs_windows` | Windows | The `python-windows` CI job; skipped elsewhere (installer tests also run where `pwsh` is found) |
 | `needs_training`, `needs_mcp` | The `training` or `mcp` extra installed | Gate runs them if the extra is installed; the Linux CI job has both |
 | `live` | Ollama running with the configured model | Only with `--live` |
 | `needs_models` | ONNX reranker and NLI models downloaded | Gate runs them if the model files exist; CI downloads them |
@@ -112,9 +110,8 @@ groundcv/
       writer/            apply_edits, textbox, validate
       render.py          LibreOffice, page count, page images, visual diff
       fonts.py
-      programs.py        finds LibreOffice and fontconfig on Linux, Mac and Windows (Stages 15, 16)
-      files.py           locks, replace and delete, also for Windows (Stage 16)
-      background.py      the web app without a window on Windows (Stage 16)
+      programs.py        finds LibreOffice
+      files.py           locks and deleting stored files
       letters.py         cover letter and email
       store/             profile.py (SQLite), history.py (saved chats), session.py, cleanup.py
       cli.py
@@ -137,9 +134,7 @@ groundcv/
   docs/                public: ARCHITECTURE, SETUP, PERFORMANCE, PROMPT-OPTIMIZATION, FINETUNE;
                        on the owner's PC only (gitignored): PLAN, DECISIONS, PROGRESS, FUTURE, TASKS, stages/
   private/             real files, gitignored, never read into context
-  install.sh, uninstall.sh      Linux and Mac
-  Dockerfile, compose.yaml, compose.desktop.yaml, .dockerignore   Docker (Stage 17), checked by backend/scripts/docker_smoke.sh
-  install.ps1, uninstall.ps1    Windows
+  Dockerfile, compose.yaml, compose.desktop.yaml, .dockerignore   how users run it (Stage 17), checked by backend/scripts/docker_smoke.sh
 ```
 
 ## Conventions

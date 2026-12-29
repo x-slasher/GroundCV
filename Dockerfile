@@ -1,4 +1,4 @@
-# GroundCV in a container (docs/SETUP.md, "Docker").
+# GroundCV in a container (docs/SETUP.md).
 # Ollama and all models stay outside the image. Start it with compose.yaml (Linux) or
 # compose.desktop.yaml (Docker Desktop on a Mac or Windows), not by hand:
 # the app listens on 127.0.0.1 only, so a published port (docker run -p) cannot reach it.

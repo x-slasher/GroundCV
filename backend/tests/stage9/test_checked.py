@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import stat
-import sys
 
 import pytest
 
@@ -55,8 +54,7 @@ def test_checked_reads_the_real_export(tmp_path) -> None:
     assert [m["role"] for m in second] == ["user", "assistant", "user", "assistant"]
     assert second[1]["content"] == "Hi. Upload your CV."
     assert second[-1]["content"] == "Yes, it runs on your computer."
-    if sys.platform != "win32":
-        assert stat.S_IMODE((tmp_path / "out" / "examples.jsonl").stat().st_mode) == 0o600
+    assert stat.S_IMODE((tmp_path / "out" / "examples.jsonl").stat().st_mode) == 0o600
 
 
 def test_checked_drops_and_counts(tmp_path) -> None:

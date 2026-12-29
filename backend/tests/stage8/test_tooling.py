@@ -39,7 +39,7 @@ def test_s8_t08_app_never_imports_dspy() -> None:
             if any(f"import {m}" in text or f"from {m}" in text for m in ("dspy", "litellm")):
                 users.append(str(path.relative_to(ROOT)))
     assert users == []
-    assert "optimize" not in (ROOT.parent / "install.sh").read_text(encoding="utf-8")
+    assert "optimize" not in (ROOT.parent / "Dockerfile").read_text(encoding="utf-8")
 
 
 def _fake_factory(fake: FakeLLM):  # type: ignore[no-untyped-def]

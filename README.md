@@ -70,84 +70,43 @@ GroundCV stays honest even with a small model. The full design, with diagrams, i
 
 ## Quick start
 
+GroundCV runs in [Docker](https://www.docker.com). LibreOffice, the fonts, Python and the web app are
+inside the container, so they are the same on every computer. Only [Ollama](https://ollama.com) and its
+models are installed on your computer itself.
+
 ### Requirements
 
-| | Linux | Mac (experimental) | Windows (experimental) |
+| | Linux | Mac | Windows |
 |---|---|---|---|
-| System | Ubuntu or Debian | macOS 14 or newer on an Apple chip (M1 or newer). Intel Macs are not supported | Windows 11 on an Intel or AMD processor |
-| Free disk space | 12 GB, models included | 12 GB, models included | 12 GB, models included |
-| Memory | 16 GB (what it was built and tested on) | 16 GB recommended; with less it may be slow or the model may not start | 16 GB recommended |
-| Install first | [Ollama](https://ollama.com), and a newer [Node.js](https://nodejs.org) if your system offers one older than 20.19 | [Homebrew](https://brew.sh) and the [Ollama app](https://ollama.com/download) | [Git](https://git-scm.com/download/win) and the [Ollama app](https://ollama.com/download) |
+| Docker | [Docker Engine](https://docs.docker.com/engine/install/) 25 or newer | [Docker Desktop](https://docs.docker.com/desktop/) | [Docker Desktop](https://docs.docker.com/desktop/) |
+| Also needed | [Ollama](https://ollama.com), Git | [Ollama](https://ollama.com/download), Git | [Ollama](https://ollama.com/download), [Git](https://git-scm.com/download/win) |
 
-No GPU is needed. GroundCV was built and tested on a 6-core laptop CPU. The automated tests also run on
-Mac and Windows, but nobody has reported using it on a real Mac or Windows computer yet, so support there
-is still called experimental. If you have one, this [checklist](docs/TESTING-ON-MAC-AND-WINDOWS.md) helps
-to change that.
+You need about 12 GB of free disk space, models included, and 16 GB of memory is recommended. Docker
+Desktop needs some memory of its own next to Ollama's. No GPU is needed.
 
-### Install on Linux
+GroundCV was built and tested on Linux with a 6-core laptop CPU. The Docker Desktop setup was tried on
+Linux only; nobody has reported using it on a real Mac or Windows computer yet. If you do,
+[tell us how it went](CONTRIBUTING.md#testing-the-container).
+
+### Install and start
+
+Start Ollama and Docker, then open a terminal (PowerShell on Windows):
 
 ```bash
-curl -fsSL https://ollama.com/install.sh | sh    # only if you don't have Ollama yet
 git clone https://github.com/x-slasher/groundcv.git
 cd groundcv
-./install.sh
 ```
 
-### Install on a Mac
+**Mac and Windows only:** in this folder, create a file named `.env` with the line below, so that every
+command uses the setup for Docker Desktop.
 
-1. Install [Homebrew](https://brew.sh).
-2. Install the [Ollama app](https://ollama.com/download), open it once and leave it running.
-3. Open Terminal and run:
+```
+COMPOSE_FILE=compose.desktop.yaml
+```
 
-   ```bash
-   cd ~
-   git clone https://github.com/x-slasher/groundcv.git
-   cd groundcv
-   ./install.sh
-   ```
-
-Keep the folder out of Desktop, Documents, Downloads and iCloud Drive: macOS stops background
-programs from reading them, so the installer refuses to continue there. If something goes wrong,
-see [Mac problems and fixes](docs/SETUP.md#mac-problems-and-fixes).
-
-Do you have a Mac? Reports on how the install went are very welcome: see
-[CONTRIBUTING.md](CONTRIBUTING.md#testing-on-a-mac).
-
-### Install on Windows
-
-1. Install [Git](https://git-scm.com/download/win) and the [Ollama app](https://ollama.com/download).
-   Open Ollama once and leave it running.
-2. Open **PowerShell** from the Start menu (not as administrator) and run:
-
-   ```powershell
-   cd ~
-   git clone https://github.com/x-slasher/groundcv.git
-   cd groundcv
-   powershell -ExecutionPolicy Bypass -File .\install.ps1
-   ```
-
-Keep the folder out of OneDrive, which copies files to the cloud; the installer refuses to continue
-there. Windows may ask for permission when LibreOffice or Node.js is installed. If something goes
-wrong, see [Windows problems and fixes](docs/SETUP.md#windows-problems-and-fixes).
-
-### Run with Docker
-
-Use this instead of the installer if you prefer a container. LibreOffice, the fonts, Python and
-the web app are inside it; Ollama and its models stay on your computer. You need
-[Ollama](https://ollama.com) and:
-
-- **Linux:** [Docker Engine](https://docs.docker.com/engine/install/) 25 or newer.
-- **Mac or Windows (experimental):** [Docker Desktop](https://docs.docker.com/desktop/). It has not been
-  checked on a real Mac or Windows computer yet. After `cd groundcv`, create a file named `.env` with
-  this line, so that every command below uses the right setup:
-
-  ```
-  COMPOSE_FILE=compose.desktop.yaml
-  ```
+Then, on every system:
 
 ```bash
-git clone https://github.com/x-slasher/groundcv.git
-cd groundcv
 ollama pull gemma4:e4b                # 6.6 GB
 ollama pull qwen3-embedding:0.6b      # 0.6 GB
 docker compose build                  # an image of about 1.2 GB
@@ -155,19 +114,12 @@ docker compose run --rm groundcv python scripts/download_models.py   # 0.7 GB, a
 docker compose up -d
 ```
 
-Then open <http://127.0.0.1:8080>. GroundCV still listens on your computer only. It starts again
-after a restart until you run `docker compose stop`. How to update or remove it, change settings and fix
-problems is in [docs/SETUP.md](docs/SETUP.md#docker).
+Open <http://127.0.0.1:8080>. GroundCV listens on your computer only. It starts again after a restart
+until you run `docker compose stop`.
 
-### What the installer does
-
-It checks your system and installs LibreOffice and the other packages, with apt on Linux, and with
-Homebrew on a Mac or `winget` on Windows (after asking). It asks before each model download and shows its size; the
-models are about 8 GB in total. Then it builds the web app and starts GroundCV at
-<http://127.0.0.1:8080>, now and each time you log in. Run `./install.sh --dry-run` (Windows:
-add `-DryRun` to the command above) first to see every step without changing anything. Details are in [docs/SETUP.md](docs/SETUP.md).
-
-To update, run `git pull` and then the install command again.
+To update, run `git pull` and then `docker compose up -d --build`. How to remove it, change settings and
+fix problems is in [docs/SETUP.md](docs/SETUP.md). If you used the old installer, see
+[Coming from the old installer](docs/SETUP.md#coming-from-the-old-installer).
 
 ## Using GroundCV
 
@@ -181,11 +133,7 @@ On a 6-core laptop CPU, the first score for a sample CV takes about 40 to 60 sec
 session, from upload to download, takes about 2 minutes plus your reading time. A job post that
 describes skills ("understanding of concurrency") instead of naming tools takes longer: about 30
 seconds more for every eight such items. A very long post can take a few minutes. These times are
-from Linux; none have been measured on a Mac or on Windows yet.
-
-GroundCV also works from a terminal. In the `backend/` folder, run `uv run --no-sync groundcv chat`
-for the chat, or `uv run --no-sync groundcv analyze CV.docx JD.txt` for a quick score. Without
-`--no-sync`, uv may first download the developer packages.
+from Linux without Docker; none have been measured on a Mac or on Windows yet.
 
 ### Change requests after delivery
 
@@ -201,11 +149,12 @@ requests, with no rule broken). Set `GROUNDCV_AGENT=off` to get a short fixed re
 ### Use from an MCP assistant (optional)
 
 GroundCV can also serve its tools to an assistant that speaks the Model Context Protocol
-(MCP). It uses stdio only, so no network port is opened.
+(MCP). It uses stdio only, so no network port is opened. It is not in the Docker image: it needs a
+[development copy](#1-set-up-a-development-copy) on Linux.
 
 ```bash
 cd backend
-uv sync --no-dev --extra mcp      # or answer yes to the MCP question in the installer
+uv sync --no-dev --extra mcp
 uv run --no-sync groundcv mcp     # the command your assistant starts (from backend/)
 ```
 
@@ -228,27 +177,20 @@ There is no telemetry.
 
 | What | Where | How long |
 |---|---|---|
-| Your profile: a copy of your CV, the facts read from it, your answers (including "no"), settings | `~/.groundcv/profile.db` and `~/.groundcv/profile/` | Until you delete it |
-| Your chats: messages, job posts, results and the files you got | `~/.groundcv/history.db` and `~/.groundcv/history/` | Until you delete them. Turn saving off under **My data** |
-| The working data of the current job: the job post, drafts, generated files | `~/.groundcv/sessions/` | Deleted after 24 hours of inactivity, or as soon as you paste a new job post |
-| Logs | Your terminal or service log; on a Mac and on Windows `server.log` in the `.groundcv` folder | IDs, counts and timings only; never CV or job text |
-| Developer timing traces (only with `--trace` or `GROUNDCV_TRACE=1`; off by default) | `~/.groundcv/sessions/<id>/trace.jsonl` | Step names, counts and timings only; deleted with the job |
+| Your profile: a copy of your CV, the facts read from it, your answers (including "no"), settings | `profile.db` and `profile/` | Until you delete it |
+| Your chats: messages, job posts, results and the files you got | `history.db` and `history/` | Until you delete them. Turn saving off under **My data** |
+| The working data of the current job: the job post, drafts, generated files | `sessions/` | Deleted after 24 hours of inactivity, or as soon as you paste a new job post |
+| Logs | `docker compose logs` | IDs, counts and timings only; never CV or job text |
+| Developer timing traces (only with `--trace` or `GROUNDCV_TRACE=1`; off by default) | `sessions/<id>/trace.jsonl` | Step names, counts and timings only; deleted with the job |
 
-With Docker, the same files are in the Docker volume `groundcv_data` instead of `~/.groundcv`, and
-the log is in `docker compose logs`. Anyone who may use Docker on your computer can read that volume.
-`docker compose down -v` deletes it with everything in it.
-
-Your uploaded file is never modified. GroundCV works on a copy. The `~/.groundcv` folder can be
-opened only by your user account, and the app refuses requests that come from any other web page.
+These files are in the Docker volume `groundcv_data`, together with two small models GroundCV uses.
+Anyone who may use Docker on your computer can read that volume. The app refuses requests that come
+from any other web page, and it never modifies your uploaded file: it works on a copy.
 
 To see or delete your data, open **My data** at the top of the page: it lists your answers and
 everything read from your CV, with a Forget button for each answer and a Delete everything
 button. You can also say "what do you know about me?", "forget Kafka" or "delete my profile" in
-the chat, or remove the folder with `rm -rf ~/.groundcv` (Windows:
-`Remove-Item -Recurse -Force ~\.groundcv`). That folder also holds two small models
-GroundCV uses, and on a Mac it must exist for GroundCV to start. So to keep using the app, run
-the installer again afterwards. `./uninstall.sh` (Windows: `uninstall.ps1`) removes the app and
-asks before deleting your profile and saved chats.
+the chat. `docker compose down -v` removes the app and deletes the volume with everything in it.
 
 ## Limitations (v1)
 
@@ -266,6 +208,9 @@ Vite and TypeScript).
 
 ### 1. Set up a development copy
 
+To use GroundCV, follow the [Quick start](#quick-start). To change its code, you need this copy on Linux
+(on Windows, inside WSL); it runs without Docker, and other systems are not supported.
+
 ```bash
 git clone https://github.com/x-slasher/groundcv.git
 cd groundcv/backend
@@ -276,10 +221,15 @@ uv run python scripts/download_models.py   # reranker and NLI models (asks first
 cd ../frontend && npm ci                   # web app dependencies
 ```
 
-LibreOffice is needed for rendering: `sudo apt install libreoffice-writer`, or
-`brew install --cask libreoffice` on a Mac, or
-`winget install TheDocumentFoundation.LibreOffice` on Windows. [docs/SETUP.md](docs/SETUP.md) has the full list,
-including fonts and Ollama settings that make it faster.
+You also need [Node.js](https://nodejs.org) 20.19 or newer in version 20, or 22.12 or newer, and for
+rendering LibreOffice and the fonts:
+
+```bash
+sudo apt install libreoffice-writer fonts-crosextra-carlito fonts-crosextra-caladea fonts-liberation fontconfig
+```
+
+[docs/SETUP.md](docs/SETUP.md#ollama) has Ollama settings that make it faster. A development copy keeps its
+data in `~/.groundcv`, apart from the Docker volume.
 
 ### 2. Run it from source
 
@@ -288,8 +238,12 @@ cd backend && uv run groundcv serve        # API and built web app on http://127
 cd frontend && npm run dev                 # optional: live-reloading web app on http://127.0.0.1:5173
 ```
 
-The dev server forwards `/api` calls to the backend, so run both while you work on the web app.
-For backend work, `uv run groundcv chat` is often quicker than the browser.
+Stop the container first (`docker compose stop`), because both use port 8080. The dev server forwards
+`/api` calls to the backend, so run both while you work on the web app. For backend work,
+`uv run groundcv chat` is often quicker than the browser, and `uv run groundcv analyze CV.docx JD.txt`
+gives a quick score.
+
+To try your change in the container, run `docker compose up -d --build`.
 
 ### 3. Run the tests
 
@@ -319,7 +273,7 @@ GPU or Ollama.
 | Change the conversation flow or replies | `backend/conversation/engine.py` and `backend/conversation/rules.py` |
 | Support a new CV layout | `backend/core/ingest/` and a synthetic fixture in `backend/tests/fixtures/build_fixtures.py` |
 | Change how the DOCX is written | `backend/core/writer/` |
-| Fix something that differs between Linux, Mac and Windows | `backend/core/programs.py`, `backend/core/files.py`, `backend/core/fonts.py`, `install.sh`, `install.ps1` |
+| Change the container | `Dockerfile`, `compose.yaml`, `compose.desktop.yaml` and `backend/scripts/container_forward.py` |
 | Change the web app | `frontend/src/` |
 | Try a different model | `GROUNDCV_MODEL=<ollama tag>` (see [docs/SETUP.md](docs/SETUP.md)) |
 
@@ -359,11 +313,8 @@ the ones that were not adopted.
 
 - `backend/`: the Python project. App code is in `core/`, `conversation/`, `api/` and
   `mcp_server/`, next to tests, evals and developer tools. Run `uv` commands from here.
-- `frontend/`: the web app. The installer builds it into `frontend/dist/`, which the server
-  serves.
+- `frontend/`: the web app. It is built into `frontend/dist/`, which the server serves.
 - `docs/`: architecture, setup, performance, prompt-tuning and fine-tuning notes.
-- `install.sh`, `uninstall.sh`: install and remove GroundCV on Linux and a Mac; `install.ps1` and
-  `uninstall.ps1` do it on Windows.
 - `Dockerfile`, `compose.yaml`, `compose.desktop.yaml`: run GroundCV in a container, on Linux and
   with Docker Desktop.
 
@@ -374,12 +325,12 @@ All Python dependencies are MIT, BSD or Apache-2.0 licensed (checked by
 traces use `opentelemetry-api` and `opentelemetry-sdk` (Apache-2.0, local file output only).
 The optional `openvino` extra (`openvino-genai`, Apache-2.0) is used only by the developer
 benchmark `backend/scripts/bench_openvino.py`. The optional `optimize` extra (`dspy` and
-`optuna`, MIT) is used only for developer prompt tuning in `backend/optimize/` and is never
-installed by `install.sh`; it pulls in `orjson` (MPL-2.0 parts, used unmodified) and `regex`
+`optuna`, MIT) is used only for developer prompt tuning in `backend/optimize/` and is not in
+the Docker image; it pulls in `orjson` (MPL-2.0 parts, used unmodified) and `regex`
 (Apache-2.0 and CNRI-Python). The optional `training` extra (`torch`, CPU build, BSD;
 `transformers`, `peft`, `sentencepiece`, Apache-2.0) is used only for developer fine-tuning
-in `backend/training/` ([docs/FINETUNE.md](docs/FINETUNE.md)) and is never installed by
-`install.sh`. Page images are made with `pypdfium2` (Apache-2.0 or BSD-3-Clause; it includes
+in `backend/training/` ([docs/FINETUNE.md](docs/FINETUNE.md)) and is not in the Docker
+image. Page images are made with `pypdfium2` (Apache-2.0 or BSD-3-Clause; it includes
 PDFium). LibreOffice, Ollama and the ONNX models run as separate programs or data files (see
 [docs/SETUP.md](docs/SETUP.md)).
 

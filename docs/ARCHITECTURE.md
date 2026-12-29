@@ -440,16 +440,11 @@ on 30 held-out requests, with no rule broken. `GROUNDCV_AGENT=off` turns it off.
 | LibreOffice | system package | separate process | DOCX to PDF, page count |
 | `pypdfium2` (PDFium) | Python package | in process, worker thread | Page images for the preview and the layout check |
 
-`core/programs.py` finds the outside programs on every system: on PATH, on a Mac also in
-Homebrew's folder and the Applications folders, and on Windows in Program Files. `core/fonts.py` checks whether the CV's fonts are
-installed: it asks `fc-match` on Linux and reads the font files on a Mac and on
-Windows, where LibreOffice does not use fontconfig. `core/files.py` holds the file operations that
-Windows does differently: locks, and files that another program has open. The installer sets up a
-systemd user service on Linux, a launchd agent on a Mac, and on Windows a Startup shortcut to
-`core/background.py`, which runs the web app without a window.
+`core/programs.py` finds LibreOffice, `core/fonts.py` asks `fc-match` whether the CV's fonts are installed, and
+`core/files.py` holds the file locks and the deletion of stored files.
 
-The app can also run in a container. The app code is the same. On Linux (`compose.yaml`) the
-container uses the computer's own network, so "only 127.0.0.1" means the same as without Docker, and
+The app runs in a container. On Linux (`compose.yaml`) the
+container uses the computer's own network, so "only 127.0.0.1" keeps its meaning, and
 Ollama stays outside. Docker Desktop on a Mac or Windows has no such network, so with
 `compose.desktop.yaml` the script `scripts/container_forward.py` starts the app and passes two
 connections on: from the computer's 127.0.0.1 to the app, and from the app to Ollama on the
@@ -549,8 +544,6 @@ flowchart LR
   Two experiments were measured and not adopted: DSPy prompt tuning (no gain over the current
   prompts) and a fine-tuned 0.6B helper model (faster, but less accurate). The reports are in
   [PROMPT-OPTIMIZATION.md](PROMPT-OPTIMIZATION.md) and [FINETUNE.md](FINETUNE.md).
-- **Three systems.** CI runs the tests on Linux, on a Mac with an Apple chip and on Windows, against
-  the same baseline.
 - **The container.** `scripts/docker_smoke.sh`, also run by CI, builds the image, starts it and checks its
   address, rights, contents, PDF fonts and stored data.
 - **Stage gates.** `scripts/gate.sh N` runs lint and every test from stage 0 to N, so a change

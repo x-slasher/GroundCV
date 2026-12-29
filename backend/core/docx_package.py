@@ -86,7 +86,7 @@ class DocxPackage:
                 entry.comment = info.comment
                 archive.writestr(entry, self.raw(info.filename))
             archive.comment = self.comment
-        files.replace(tmp, target)
+        tmp.replace(target)
         return target
 
     # -- parts -------------------------------------------------------------
