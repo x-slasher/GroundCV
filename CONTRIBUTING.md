@@ -50,6 +50,14 @@ folder that the app needs at run time must be added to `.dockerignore`, which li
 Do you have Docker Desktop on a Mac or Windows? Follow "Run with Docker" in the
 [README](README.md#run-with-docker), tailor a CV, and tell us in an issue what was unclear or failed.
 
+### Testing on a Mac or a Windows PC
+
+[docs/TESTING-ON-MAC-AND-WINDOWS.md](docs/TESTING-ON-MAC-AND-WINDOWS.md) is a checklist with a form to
+fill in. The GitHub check "Real install (Mac and Windows)" runs the same steps on GitHub's machines when
+an installer changes: install, tailor a made-up CV in the running app (`backend/scripts/installed_check.py`),
+start again, uninstall. It cannot show how the files look in Word, how fast a normal computer is, or that
+Windows 11 itself behaves the same: its machine runs Windows Server, and its Mac uses a smaller model.
+
 ### Testing on a Mac
 
 Mac support is experimental until someone has checked it on a real Mac (Apple chip, macOS 14 or
