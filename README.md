@@ -79,8 +79,10 @@ GroundCV stays honest even with a small model. The full design, with diagrams, i
 | Memory | 16 GB (what it was built and tested on) | 16 GB recommended; with less it may be slow or the model may not start | 16 GB recommended |
 | Install first | [Ollama](https://ollama.com), and a newer [Node.js](https://nodejs.org) if your system offers one older than 20.19 | [Homebrew](https://brew.sh) and the [Ollama app](https://ollama.com/download) | [Git](https://git-scm.com/download/win) and the [Ollama app](https://ollama.com/download) |
 
-No GPU is needed. GroundCV was built and tested on a 6-core laptop CPU. Mac and
-Windows support has not been checked on a real computer yet.
+No GPU is needed. GroundCV was built and tested on a 6-core laptop CPU. The automated tests also run on
+Mac and Windows, but nobody has reported using it on a real Mac or Windows computer yet, so support there
+is still called experimental. If you have one, this [checklist](docs/TESTING-ON-MAC-AND-WINDOWS.md) helps
+to change that.
 
 ### Install on Linux
 
@@ -250,8 +252,6 @@ asks before deleting your profile and saved chats.
 
 ## Limitations (v1)
 
-- Linux (Ubuntu, Debian), with experimental support for Macs with an Apple chip and for Windows 11
-  on Intel or AMD processors.
 - DOCX CVs only. A PDF gets a request for the DOCX. Job posts must be in English.
 - CVs exported from design tools (every line a positioned shape) get analysis only: score, gap
   questions, cover letter and email, but no tailored file.
