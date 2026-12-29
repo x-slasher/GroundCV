@@ -61,8 +61,13 @@ function Get-Output([string]$program, [string[]]$arguments) {
 function Update-Path {
     # A program that was just installed is on the PATH of new windows only.
     if ($env:OS -ne 'Windows_NT') { return }
+    # Each folder once: cmd finds no program at all when the PATH gets longer than 8191 characters.
     $parts = @($env:Path) + @('Machine', 'User' | ForEach-Object { [Environment]::GetEnvironmentVariable('Path', $_) })
-    $env:Path = ($parts | Where-Object { $_ }) -join ';'
+    $seen = @{}  # does not tell upper and lower case apart
+    $env:Path = @(($parts -join ';') -split ';' | Where-Object {
+        $folder = $_.Trim().TrimEnd('\')
+        if ($folder -and -not $seen.ContainsKey($folder)) { $seen[$folder] = $true; $true }
+    }) -join ';'
 }
 function Get-ModelSize([string]$model) {
     switch ($model) {

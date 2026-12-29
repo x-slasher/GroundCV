@@ -221,3 +221,27 @@ def test_s16_t09_plain_ascii() -> None:
     """Windows PowerShell 5.1 reads a file without a mark as the old Windows character set."""
     for script in ("install.ps1", "uninstall.ps1"):
         assert (REPO / script).read_bytes().isascii()
+
+
+def test_path_does_not_grow_with_each_installed_program(tmp_path) -> None:
+    """The installer reads the PATH again after each program. Each folder is added once: `cmd`
+    finds no program at all when the PATH passes about 8,000 characters, and the web app was then
+    not built ("tsc is not recognized", first real install on 2026-12-30)."""
+    pc = PC(tmp_path)
+    script = pc.root / "update-path.ps1"
+    script.write_text(
+        "$ast = [Management.Automation.Language.Parser]::ParseFile("
+        f"'{pc.root / 'install.ps1'}', [ref]$null, [ref]$null)\n"
+        "$found = $ast.Find({ param($n) $n.Name -eq 'Update-Path' }, $true)\n"
+        ". ([ScriptBlock]::Create($found.Extent.Text))\n"
+        "$env:OS = 'Windows_NT'\n"
+        "$env:Path = 'C:\\First;C:\\Second\\;;c:\\first;C:\\Third'\n"
+        "1..3 | ForEach-Object { Update-Path }\n"
+        "Write-Output $env:Path\n",
+        encoding="ascii",
+    )
+    got = pc.run("update-path.ps1")
+    assert got.returncode == 0, got.stdout + got.stderr
+    folders = [f.rstrip("\\").lower() for f in got.stdout.strip().split(";")]
+    assert folders[:3] == ["c:\\first", "c:\\second", "c:\\third"]  # the order is kept
+    assert len(folders) == len(set(folders)) and "" not in folders
