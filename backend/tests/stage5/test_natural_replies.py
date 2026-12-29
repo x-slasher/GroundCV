@@ -176,6 +176,35 @@ def test_chat_t09_names_read_like_speech() -> None:
         "Kafka": "Kafka",
     }
     assert {k: plain_name(k) for k in names} == names
+    # What a requirement asks for is said without its lead-in...
+    lead_ins = {
+        "Exposure to cloud platforms": "cloud platforms",
+        "Exposure to AWS": "AWS",
+        "Strong background in data engineering": "data engineering",
+        "Demonstrated proficiency with SQL tools": "SQL tools",
+        "Experience designing APIs": "designing APIs",
+        "Working with legacy systems": "legacy systems",
+        "Familiar with Docker": "Docker",
+        "Have worked with Kubernetes": "Kubernetes",
+        "You have experience with Kafka": "Kafka",
+        "Has experience in sales": "sales",
+        "Have a strong background in finance": "finance",
+        "Have used forklifts": "forklifts",
+        "Worked in retail": "retail",
+        "Using Excel": "Excel",
+        "Used Salesforce": "Salesforce",
+        "Experience SQL": "SQL",
+    }
+    assert {k: plain_name(k) for k in lead_ins} == lead_ins
+    # ...but a name that only starts with such a word keeps it.
+    whole = {
+        "Work ethic": "Work ethic",
+        "Knowledge sharing": "knowledge sharing",
+        "Used car sales": "Used car sales",
+        "Working capital management": "working capital management",
+        "Background in": "Background in",
+    }
+    assert {k: plain_name(k) for k in whole} == whole
     assert wording.and_list(["a", "b", "c"]) == "a, b and c"
     assert wording.and_list(["a", "b", "c", "d", "e"]) == "a, b, c and 2 more"
     assert wording.and_list(["SQL", "Java or Kotlin"]) == "SQL, and Java or Kotlin"
