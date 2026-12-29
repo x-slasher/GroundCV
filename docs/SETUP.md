@@ -270,7 +270,10 @@ into `~/.groundcv/models/`. At run time they load offline.
 
 Environment variables: `GROUNDCV_MODEL`, `GROUNDCV_EMBED_MODEL`, `OLLAMA_HOST`,
 `GROUNDCV_HOME` (default `~/.groundcv`), and `GROUNDCV_<SETTING>` for any setting in
-`backend/core/config.py` (for example `GROUNDCV_NUM_THREAD=12`).
+`backend/core/config.py` (for example `GROUNDCV_NUM_CTX=8192`).
+
+GroundCV lets Ollama choose how many processor threads to use. `GROUNDCV_NUM_THREAD=4` sets the number
+yourself. Do not set more than your processor has: replies then become much slower and can time out.
 
 Settings added after release:
 

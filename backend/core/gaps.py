@@ -51,9 +51,15 @@ def short_name(text: str) -> str:
     return name or text
 
 
+# "Exposure to cloud platforms" asks for cloud platforms. Only whole phrases: "Work ethic" and
+# "Knowledge sharing" are names themselves.
 _LEAD_IN = re.compile(
-    r"^(?:(?:strong|solid|good|proven|demonstrated)\s+)?(?:experience|exposure to|background in|"
-    r"familiarity with|proficiency (?:in|with))\s+(?=\S+\s+\S)",
+    r"^(?:(?:you\s+)?(?:have|has)\s+(?:an?\s+)?)?(?:(?:strong|solid|good|proven|demonstrated)\s+)*"
+    r"(?:exposure to|background in|familiarity with|familiar with|"
+    r"(?:proficiency|proficient|knowledge|experience|experienced) (?:in|with|of)|"
+    r"work(?:ed|ing)? with|worked in|using|(?:(?<=have )|(?<=has ))used|"
+    # "Used Salesforce" and "Experience SQL", but not "Used car sales" or "Experience required"
+    r"used(?=\s+(?-i:[A-Z]))|experience(?=\s+(?:\w+ing\b|(?-i:[A-Z]))))\s+(?=\S)",
     re.I,
 )
 _DETAIL = re.compile(
@@ -147,7 +153,7 @@ _PROPER = re.compile(r"[A-Z][\w+#.-]*(?: [A-Z][\w+#.-]*){0,2}")
 
 
 # "Power BI, or have worked with Docker": the second option is Docker.
-_LEAD_IN = re.compile(
+_OPTION_LEAD_IN = re.compile(
     r"^(?:(?:you\s+)?(?:have\s+|has\s+)?(?:worked|work|working|used|using|experience|"
     r"familiar(?:ity)?|knowledge)\s+(?:with\s+|of\s+|in\s+)?)",
     re.I,
@@ -165,7 +171,7 @@ def options(requirement: Requirement) -> list[str]:
     if len(parts) > 1 and all(is_known(p) for p in parts):
         return parts
     # Names no word list has ("HubSpot, Klaviyo or Marketo") are told by how they are written.
-    parts = [_LEAD_IN.sub("", p.strip()) for p in _OPTION.split(name) if p.strip()]
+    parts = [_OPTION_LEAD_IN.sub("", p.strip()) for p in _OPTION.split(name) if p.strip()]
     named = re.search(r"\bor\b", name) and all(_PROPER.fullmatch(p) for p in parts)
     return parts if len(parts) > 1 and named else []
 

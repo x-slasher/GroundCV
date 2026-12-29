@@ -268,7 +268,7 @@ class OllamaClient:
         options: dict[str, Any] = {
             "temperature": temperature,
             "num_ctx": self.settings.num_ctx,
-            "num_thread": self.settings.num_thread,
+            **self.settings.ollama_threads,
         }
         if num_predict is not None:
             options["num_predict"] = num_predict

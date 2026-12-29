@@ -127,7 +127,7 @@ def load_onnx_session(
     import onnxruntime as ort
 
     options = ort.SessionOptions()
-    threads = num_threads or get_settings().num_thread
+    threads = num_threads or get_settings().onnx_threads
     options.intra_op_num_threads = threads
     options.inter_op_num_threads = 1
     log.info("loading onnx model name=%s", name)

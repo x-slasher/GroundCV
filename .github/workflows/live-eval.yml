@@ -40,4 +40,4 @@ jobs:
             fonts-crosextra-caladea fonts-liberation
       - run: uv sync && uv run python scripts/download_models.py --yes --all
       - name: Live answer-mapping and grounding evals (small subset)
-        run: uv run pytest tests/stage3/test_live.py tests/stage4/test_grounding.py -m live --live -k "l01_bulk or l02" -q
+        run: uv run pytest tests/stage3/test_live.py tests/stage4/test_grounding.py -m live --live -k "l01_bulk or l02" -q --durations=0

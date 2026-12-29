@@ -46,6 +46,27 @@ async def test_s0_t03_schema_call_sends_format_think_and_options() -> None:
     assert body["messages"] == MESSAGES
 
 
+async def test_ollama_picks_the_thread_count_unless_one_is_set() -> None:
+    """No thread count is sent by default: a fixed 6 made computers with fewer CPUs time out."""
+    for overrides, sent in (({}, None), ({"num_thread": 4}, 4)):
+        recorder = Recorder([chat_reply('{"ok": true, "word": "hello"}')])
+        client = OllamaClient(settings(**overrides), transport=recorder.transport())
+        await client.chat("ping", MESSAGES, Ping)
+        await client.aclose()
+        options = recorder.requests[0]["options"]
+        assert options.get("num_thread") == sent
+        assert ("num_thread" in options) is (sent is not None)
+
+
+@pytest.mark.parametrize(
+    ("cpus", "fixed", "expected"), [(2, 0, 2), (4, 0, 4), (12, 0, 6), (None, 0, 1), (4, 8, 8)]
+)
+def test_small_models_never_use_more_threads_than_cpus(monkeypatch, cpus, fixed, expected) -> None:
+    """The ONNX models use up to 6 threads, fewer on a small computer, or the number set."""
+    monkeypatch.setattr("os.cpu_count", lambda: cpus)
+    assert settings(num_thread=fixed).onnx_threads == expected
+
+
 async def test_s0_t04_invalid_then_valid_retries_once_with_error() -> None:
     """S0-T04: invalid JSON then valid JSON -> one retry carrying the validation error."""
     recorder = Recorder(
