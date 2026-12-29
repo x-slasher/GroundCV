@@ -92,7 +92,7 @@ class OllamaEngine:
                 "options": {
                     "temperature": 0.7 if temperature is None else temperature,
                     "num_ctx": self.num_ctx,
-                    "num_thread": self.settings.num_thread,
+                    **self.settings.ollama_threads,
                     "num_predict": max_tokens,
                 },
             }

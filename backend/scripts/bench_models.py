@@ -171,7 +171,8 @@ async def main_async(args: argparse.Namespace) -> int:
         f"CV text: {len(cv_text)} characters"
         + (f" (first of {parts} parts; the full CV does not fit num_ctx)" if parts > 1 else "")
     )
-    print(f"num_ctx={settings.num_ctx} num_thread={settings.num_thread} runs={args.runs}\n")
+    threads = settings.num_thread or "automatic"
+    print(f"num_ctx={settings.num_ctx} num_thread={threads} runs={args.runs}\n")
 
     results = []
     async with OllamaClient(settings) as client:

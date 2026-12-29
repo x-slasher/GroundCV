@@ -319,7 +319,7 @@ async def test_s11_t09_keep_alive_on_every_chat_request() -> None:
     for value, expected in (("30m", "30m"), ("1h", "1h"), ("", None)):
         recorder = Recorder([chat_reply('{"ok": true, "word": "hello"}')])
         overrides = {} if value == "30m" else {"keep_alive": value}
-        client = OllamaClient(Settings(**overrides), transport=recorder.transport())  # type: ignore[arg-type]
+        client = OllamaClient(Settings(num_thread=6, **overrides), transport=recorder.transport())  # type: ignore[arg-type]
         await client.chat("ping", messages, Ping, temperature=0.2)
         await client.aclose()
         body = recorder.requests[0]

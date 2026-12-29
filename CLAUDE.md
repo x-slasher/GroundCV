@@ -148,7 +148,7 @@ groundcv/
 - Python 3.12+, managed with uv. Type hints everywhere. Pydantic v2 for all data crossing module boundaries.
 - Ruff for lint and format. No `print` in library code; use `logging`.
 - Prompts live in `core/prompts/*.md`, loaded by name. Each prompt states its JSON schema and its rules.
-- LLM settings: temperature 0 to 0.2 for extraction, routing, answer parsing and verification. 0.4 to 0.6 for rewriting, cover letters and emails. `num_ctx` 4096, `num_thread` 6 by default (configurable). JSON calls pass the schema in Ollama's `format` field with thinking turned off.
+- LLM settings: temperature 0 to 0.2 for extraction, routing, answer parsing and verification. 0.4 to 0.6 for rewriting, cover letters and emails. `num_ctx` 4096, `num_thread` not sent by default, so Ollama chooses (configurable). JSON calls pass the schema in Ollama's `format` field with thinking turned off.
 - Config via environment variables: `GROUNDCV_MODEL`, `GROUNDCV_EMBED_MODEL`, `OLLAMA_HOST` (default `http://127.0.0.1:11434`), `GROUNDCV_HOME` (default `~/.groundcv`).
 - Prompt layout for prefix caching: fixed parts first (rules, instructions, schema, examples), variable parts last. No timestamps or IDs in the fixed part.
 - ONNX models: pinned revision and SHA-256 in `core/models/registry.yaml`; loaded from `GROUNDCV_HOME/models`; `HF_HUB_OFFLINE=1` at run time.

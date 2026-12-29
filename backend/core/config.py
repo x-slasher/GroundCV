@@ -10,6 +10,7 @@ GROUNDCV_HELPER_MODEL names an optional helper model for three JSON prompts (DEC
 from __future__ import annotations
 
 import ipaddress
+import os
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -35,7 +36,9 @@ class Settings(BaseSettings):
 
     # LLM call settings
     num_ctx: int = 4096
-    num_thread: int = 6
+    # 0 = automatic: Ollama picks the number for this computer. A fixed number above the CPUs a
+    # computer has makes the threads wait for each other, and replies then time out.
+    num_thread: int = Field(default=0, ge=0)
     llm_timeout_s: float = 300.0
     llm_connect_timeout_s: float = 5.0
     chars_per_token: float = 3.85  # R63: set from tests/stage0/token_refs.json
@@ -107,6 +110,16 @@ class Settings(BaseSettings):
     @property
     def home_dir(self) -> Path:
         return self.home.expanduser()
+
+    @property
+    def ollama_threads(self) -> dict[str, int]:
+        """The thread option of an Ollama request; none when automatic, so that Ollama decides."""
+        return {"num_thread": self.num_thread} if self.num_thread else {}
+
+    @property
+    def onnx_threads(self) -> int:
+        """Threads for the small ONNX models: at most 6, and never more than there are CPUs."""
+        return self.num_thread or min(6, os.cpu_count() or 1)
 
     @property
     def models_dir(self) -> Path:

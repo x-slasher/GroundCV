@@ -38,7 +38,7 @@ def test_s0_t02_config_overrides_and_defaults(monkeypatch: pytest.MonkeyPatch) -
     assert defaults.home == Path("~/.groundcv")
     assert (defaults.rerank_low, defaults.rerank_high) == (0.55, 0.60)  # tuned in Stage 2 (R19)
     assert (defaults.nli_pass, defaults.nli_fail) == (0.80, 0.50)
-    assert (defaults.num_ctx, defaults.num_thread, defaults.tau_low) == (4096, 6, 0.35)
+    assert (defaults.num_ctx, defaults.num_thread, defaults.tau_low) == (4096, 0, 0.35)
     assert defaults.session_ttl_hours == 24
     assert (defaults.max_upload_mb, defaults.max_unzipped_mb, defaults.soffice_timeout_s) == (
         10,
