@@ -31,7 +31,7 @@ GroundCV solves each of these:
 | Problem | What GroundCV does |
 |---|---|
 | Invented experience | Every line it writes must trace back to your CV or to an answer you gave. Each new line is checked before it goes into the file. Job titles are never changed. If it does not know, it asks you. |
-| Broken layout | It edits only the lines that change, directly inside your Word file. Everything else stays byte-for-byte the same. It renders the result and checks that nothing moved. |
+| Broken layout | It edits only the lines that change, directly inside your Word file. Everything else stays byte-for-byte the same. It renders the result and checks the layout. In a CV made of positioned shapes, the lines below a new one move down to make room. |
 | Privacy | Everything runs on your computer through [Ollama](https://ollama.com). There is no account, no cloud and no telemetry. Your chats stay on your computer until you delete them, and you can turn saving off. |
 
 ## What it does
@@ -137,7 +137,8 @@ On a 6-core laptop CPU, the first score for a sample CV takes about 40 to 60 sec
 session, from upload to download, takes about 2 minutes plus your reading time. A job post that
 describes skills ("understanding of concurrency") instead of naming tools takes longer: about 30
 seconds more for every eight such items. A very long post can take a few minutes. These times are
-from Linux without Docker; none have been measured on a Mac or on Windows yet.
+from Linux without Docker. In the container, two sample CVs took 76 and 92 seconds to the first score;
+nothing has been measured on a Mac or on Windows yet.
 
 ### Change requests after delivery
 
@@ -223,7 +224,7 @@ uv sync --all-extras                       # Python 3.12 to 3.14 and every depen
 ollama pull gemma4:e4b                     # chat model
 ollama pull qwen3-embedding:0.6b           # embedding model
 uv run python scripts/download_models.py   # reranker and NLI models (asks first)
-cd ../frontend && npm ci                   # web app dependencies
+cd ../frontend && npm ci && npm run build  # web app: dependencies, then the page itself
 ```
 
 You also need [Node.js](https://nodejs.org) 20.19 or newer in version 20, or 22.12 or newer, and for
@@ -238,13 +239,21 @@ data in `~/.groundcv`, apart from the Docker volume.
 
 ### 2. Run it from source
 
+Stop the container first (`docker compose stop`), because both use port 8080. Then, from the `groundcv`
+folder:
+
 ```bash
 cd backend && uv run groundcv serve        # API and built web app on http://127.0.0.1:8080
-cd frontend && npm run dev                 # optional: live-reloading web app on http://127.0.0.1:5173
 ```
 
-Stop the container first (`docker compose stop`), because both use port 8080. The dev server forwards
-`/api` calls to the backend, so run both while you work on the web app. For backend work,
+To work on the web app, keep that running and open a second terminal in the `groundcv` folder:
+
+```bash
+cd frontend && npm run dev                 # live-reloading web app on http://127.0.0.1:5173
+```
+
+The dev server forwards `/api` calls to the backend. The page on port 8080 shows your web changes only
+after `npm run build` in `frontend/`. For backend work,
 `uv run groundcv chat` is often quicker than the browser, and `uv run groundcv analyze CV.docx JD.txt`
 gives a quick score.
 
@@ -254,7 +263,7 @@ To try your change in the container, run `docker compose up -d --build`.
 
 ```bash
 cd backend
-uv run pytest -m "not live and not needs_lo"   # fast tests: no Ollama, no LibreOffice (seconds)
+uv run pytest -m "not live and not needs_lo"   # fast tests: no Ollama, no LibreOffice (minutes)
 uv run pytest -m needs_lo                      # rendering tests: need LibreOffice
 uv run pytest -m live --live                   # end-to-end tests: need Ollama and the models
 uv run ruff check . && uv run ruff format --check .
@@ -262,8 +271,8 @@ scripts/gate.sh 18                             # lint + every test from every st
 cd ../frontend && npm test && npm run build
 ```
 
-The fast tests replace the language model with a fake one, so they run in seconds and need no
-GPU or Ollama.
+The fast tests replace the language model with a fake one, so they need no GPU or Ollama. All of
+them take about 6 minutes on a laptop; while you work, run one folder, such as `tests/stage4`.
 
 ### 4. Find the right place to change
 
