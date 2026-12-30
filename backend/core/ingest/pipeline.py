@@ -13,7 +13,7 @@ from core import tracing
 from core.config import Settings
 from core.docx_package import DocxPackage
 from core.ingest.comments import strip_comments
-from core.ingest.region_map import EDITABLE_RATIO_MIN, RegionMap, build_region_map, editable_ratio
+from core.ingest.region_map import RegionMap, build_region_map, edit_mode, editable_ratio
 from core.ingest.tracked_changes import accept_all, has_tracked_changes
 
 BASELINE_NAME = "baseline.docx"
@@ -30,7 +30,7 @@ class IngestResult:
 
     @property
     def analysis_only(self) -> bool:
-        return self.editable_ratio < EDITABLE_RATIO_MIN
+        return edit_mode(self.region_map.regions) == "none"
 
     @property
     def hidden_chars(self) -> int:
@@ -54,5 +54,5 @@ def ingest(path: Path, work_dir: Path, settings: Settings | None = None) -> Inge
         region_map=region_map,
         had_tracked_changes=tracked,
         had_comments=had_comments,
-        editable_ratio=editable_ratio(region_map),
+        editable_ratio=editable_ratio(region_map.regions),
     )

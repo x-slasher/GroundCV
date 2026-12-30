@@ -16,6 +16,7 @@ from core.llm import LLMUnavailable
 from core.store.cleanup import cleanup
 from core.store.session import SessionState
 from tests.stage5.helpers import make_engine, replies, say, state_of
+from tests.stage18.helpers import grouped
 
 JD_NAME = "jd_reference.txt"
 
@@ -322,10 +323,11 @@ async def test_s5_t17_tracked_changes(cv_fixtures, tmp_path) -> None:
 
 
 async def test_s5_t18_uneditable_cv(cv_fixtures, tmp_path) -> None:
-    """S5-T18: the canva fixture gives results and gap questions, then explains that a tailored
-    file is not possible, and still offers the cover letter and email."""
+    """S5-T18: a CV made of grouped shapes gives results and gap questions, then explains that
+    a tailored file is not possible, and still offers the cover letter and email."""
     engine = make_engine(tmp_path)
-    events = await say(engine, _jd(cv_fixtures), [_cv(cv_fixtures, "cv_canva_style")])
+    cv = grouped(cv_fixtures.path("cv_canva_style"), tmp_path / "grouped.docx")
+    events = await say(engine, _jd(cv_fixtures), [str(cv)])
     texts = replies(events)
     assert texts[0].startswith("Your match is")
     assert any("can't make a tailored file" in t and "cover letter" in t for t in texts)

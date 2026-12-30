@@ -617,8 +617,8 @@ class Engine:
         ]
         lines += out.dropped + out.ask_where
         lines.append(
-            "I'll also reorder bullets and use the job's wording where your CV already says "
-            "the same thing. OK?"
+            f"I'll also {'reorder bullets and ' if out.reorders else ''}use the job's wording "
+            "where your CV already says the same thing. OK?"
         )
         state.last_numbers = [i.number for i in out.items]
         self._move(state, State.PROPOSE_ADDITIONS)

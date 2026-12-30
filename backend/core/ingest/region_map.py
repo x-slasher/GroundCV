@@ -11,8 +11,10 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
+from typing import Literal
 
 from lxml import etree
 
@@ -72,7 +74,7 @@ SECTION_KEYWORDS: list[tuple[str, tuple[str, ...]]] = [
 MAX_HEADING_WORDS = 6
 SHORT_BOLD_MAX_WORDS = 5
 SHORT_BOLD_MAX_CHARS = 40
-_BULLET_TEXT = re.compile(r"^\s*[•▪◦‣●○■□➢►✓–—\-*·]\s+")
+BULLET_SIGN = re.compile(r"^\s*[•▪◦‣●○■□➢►✓–—\-*·]\s+")
 
 
 def section_for(text: str) -> str | None:
@@ -218,7 +220,7 @@ class _Walker:
         text = result.text
         p_style = paragraph_style(p)
         numbering = paragraph_numbering(p, self.styles)
-        is_bullet = bool(numbering) or bool(_BULLET_TEXT.match(text))
+        is_bullet = bool(numbering) or bool(BULLET_SIGN.match(text))
         is_heading = self._is_heading(p, p_style, text, result, is_bullet)
         if ctx.kind != "locked" and part == MAIN_PART and is_heading and text.strip():
             self._update_section(text, p_style)
@@ -383,7 +385,30 @@ def resolve_address(
     return node
 
 
-def editable_ratio(region_map: RegionMap) -> float:
+EditMode = Literal["normal", "shapes", "none"]
+
+
+def edit_mode(regions: Sequence[Region]) -> EditMode:
+    """How this CV can be edited. `normal`: enough experience bullets are in running text or in
+    boxes with several lines. `shapes`: its lines are single shapes at fixed places (Stage 18,
+    core/writer/shapes.py). `none`: analysis only (PLAN 6.8)."""
+    if editable_ratio(regions) >= EDITABLE_RATIO_MIN:
+        return "normal"
+    lines = [
+        r
+        for r in regions
+        if r.part == MAIN_PART and r.section == "experience" and not r.is_heading and r.text.strip()
+    ]
+    alone = [r for r in lines if in_own_shape(r)]
+    return "shapes" if lines and 2 * len(alone) >= len(lines) else "none"
+
+
+def in_own_shape(region: Region) -> bool:
+    """The only line of a text box that may be edited."""
+    return region.region == "text_box" and region.textbox_paragraphs == 1
+
+
+def editable_ratio(regions: Sequence[Region]) -> float:
     """Share of experience bullets in editable regions (PLAN 6.8, R21).
 
     Body and layout-table bullets are editable. Text-box bullets count only when their box
@@ -391,7 +416,7 @@ def editable_ratio(region_map: RegionMap) -> float:
     """
     bullets = [
         r
-        for r in region_map.regions
+        for r in regions
         if r.part == MAIN_PART and r.section == "experience" and r.is_bullet and r.text.strip()
     ]
     if not bullets:

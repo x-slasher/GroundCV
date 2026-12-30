@@ -24,6 +24,7 @@ from pathlib import Path
 
 from core import programs, tracing
 from core.config import Settings, get_settings
+from core.writer.shapes import Shape, Shapes
 
 log = logging.getLogger(__name__)
 
@@ -130,6 +131,7 @@ class Word:
     top: float
     font: str
     size: float
+    x1: float = 0.0
 
 
 def pdf_words(pdf: Path) -> list[Word]:
@@ -140,7 +142,7 @@ def pdf_words(pdf: Path) -> list[Word]:
         for number, page in enumerate(doc.pages):
             for w in page.extract_words(extra_attrs=["fontname", "size"], keep_blank_chars=False):
                 size = round(w["size"], 1)
-                out.append(Word(number, w["text"], w["x0"], w["top"], w["fontname"], size))
+                out.append(Word(number, w["text"], w["x0"], w["top"], w["fontname"], size, w["x1"]))
     return out
 
 
@@ -261,6 +263,7 @@ def check_pixels(
     page_size_pt: tuple[float, float],
     boxes: Sequence[Box] = (),
     first_edit: tuple[int, float] | None = None,
+    footer: bool = True,
 ) -> list[str]:
     """(b) header and footer bands and page-anchored boxes; (c) content before the first edit
     (page index and y in points from the top of that page)."""
@@ -272,7 +275,9 @@ def check_pixels(
         width, height = a.size
         sx, sy = width / page_size_pt[0], height / page_size_pt[1]
         band = int(height * HEADER_BAND)
-        areas = {"header": (0, 0, width, band), "footer": (0, height - band, width, height)}
+        areas = {"header": (0, 0, width, band)}
+        if footer:
+            areas["footer"] = (0, height - band, width, height)
         for box in boxes:
             if box.page == index:
                 areas["text box"] = (
@@ -337,4 +342,80 @@ async def layout_check(
         boxes,
         first_edit_position(base_words, edited_texts),
     )
+    return report
+
+
+# ---------------------------------------------------------------------------
+# CVs made of shapes (Stage 18)
+
+
+def _in_shape(word: Word, rect: tuple[float, float, float, float], slack: float) -> bool:
+    x, y, w, h = rect
+    return x - 2 <= word.x0 and word.x1 <= x + w + 2 and y - 2 <= word.top <= y + h + slack
+
+
+def _squeeze(text: str) -> str:
+    return "".join(text.split())
+
+
+def check_shapes(base: list[Word], edited: list[Word], shapes: Shapes) -> list[str]:
+    """Every word that was not edited has the same font, size and place, moved down by exactly
+    the distance of its shape. Every other word belongs to a line that was changed or added and
+    stays inside its shape. Problems hold no text (hard rule 6)."""
+    problems: list[str] = []
+    every = [s for s in [*shapes.items, *shapes.removed] if s.before and s.text]
+    gone = {id(s) for s in shapes.removed}
+    left = list(edited)
+    for word in base:
+        owners = [
+            s for s in every
+            if s.page == word.page and word.text in s.old_text.split()
+            and _in_shape(word, s.before, s.h)  # type: ignore[arg-type]
+        ]  # fmt: skip
+        if any(s.edited or id(s) in gone for s in owners):
+            continue  # checked as a changed line below, or taken out
+        found = next(
+            (
+                other for shift in ({s.shift for s in owners} or {0.0}) for other in left
+                if other.page == word.page and other.text == word.text
+                and other.font == word.font and abs(other.size - word.size) <= 0.05
+                and abs(other.x0 - word.x0) <= X_TOLERANCE
+                and abs(other.top - word.top - shift) <= X_TOLERANCE
+            ),
+            None,
+        )  # fmt: skip
+        if found is None:
+            problems.append(f"a line that should stay the same changed (page {word.page + 1})")
+        else:
+            left.remove(found)
+    changed: list[Shape] = [s for s in shapes.items if s.edited and s.text]
+    for shape in changed:
+        rect = (shape.x, shape.y, shape.w, shape.h)
+        inside = [w for w in left if w.page == shape.page and _in_shape(w, rect, -w.size / 2)]
+        if _squeeze(shape.text) not in _squeeze("".join(w.text for w in inside)):
+            problems.append(f"a changed line does not fit its place (page {shape.page + 1})")
+        left = [w for w in left if not any(w is i for i in inside)]
+    if left:
+        problems.append(f"something unexpected is on page {left[0].page + 1}")
+    return list(dict.fromkeys(problems))
+
+
+async def shape_check(
+    base_pdf: Path, edited_pdf: Path, shapes: Shapes, work_dir: Path
+) -> LayoutReport:
+    if page_count(base_pdf) != page_count(edited_pdf):
+        return LayoutReport(["the number of pages changed"])
+    base_words = await asyncio.to_thread(pdf_words, base_pdf)
+    edited_words = await asyncio.to_thread(pdf_words, edited_pdf)
+    report = LayoutReport(await asyncio.to_thread(check_shapes, base_words, edited_words, shapes))
+    touched = [s for s in [*shapes.items, *shapes.removed] if s.edited or s.shift or s not in
+               shapes.items]  # fmt: skip
+    first = min(((s.page, min(s.y, s.before[1] if s.before else s.y)) for s in touched),
+                default=None)  # fmt: skip
+    base_pages = await page_images(base_pdf, work_dir / "base")
+    edited_pages = await page_images(edited_pdf, work_dir / "edited")
+    report.problems += await asyncio.to_thread(
+        check_pixels, base_pages, edited_pages, page_size(base_pdf), (), first,
+        footer=not shapes.changed,
+    )  # fmt: skip
     return report

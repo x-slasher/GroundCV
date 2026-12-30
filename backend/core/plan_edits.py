@@ -21,6 +21,7 @@ import re
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
 
+from core.ingest.region_map import edit_mode, in_own_shape
 from core.keys import skill_key
 from core.llm import LLMClient
 from core.retrieval.dense import EmbeddingCache, cosine, query_text
@@ -144,6 +145,7 @@ def plan_edits(
 ) -> Plan:
     """The edit list without drops (drops come from the page budget loop)."""
     by_address = {r.address: r for r in regions}
+    shapes = edit_mode(regions) == "shapes"  # lines at fixed places: never reordered
     plan = Plan(scores=scores)
     by_req = {m.requirement_id: m for m in matches}
 
@@ -159,7 +161,7 @@ def plan_edits(
             if fact is None or fact.kind != "bullet" or not fact.address or fact.address in frozen:
                 continue
             region = by_address.get(fact.address)
-            if not _region_ok(region):
+            if not _region_ok(region) and not (shapes and region and in_own_shape(region)):
                 continue
             current = swapped.get(fact.address, region.text)  # type: ignore[union-attr]
             new = swap_to_jd_term(current, term)

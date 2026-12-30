@@ -32,12 +32,30 @@ from core.ingest.ooxml import (
     W_VAL,
     XML_SPACE,
     StyleSheet,
+    paragraph_numbering,
     paragraph_style,
     qn,
     run_hidden,
 )
-from core.ingest.region_map import RegionMap, build_region_map
+from core.ingest.region_map import (
+    BULLET_SIGN,
+    RegionMap,
+    build_region_map,
+    edit_mode,
+    in_own_shape,
+)
 from core.schemas import EditOp, Region
+from core.writer.shapes import (
+    OVERLAP,
+    Shape,
+    ShapeProblem,
+    Shapes,
+    check_page,
+    check_target,
+    drop_shape,
+    insert_shape,
+    read_shapes,
+)
 from core.writer.textbox import fits_in_box, twin_address
 
 log = logging.getLogger(__name__)
@@ -153,10 +171,17 @@ def replace_text(p: etree._Element, styles: StyleSheet, new_text: str) -> None:
         raise EditRefused("the new text could not be placed in this paragraph")
 
 
-def clone_for_insert(anchor: etree._Element, text: str) -> etree._Element:
+def clone_for_insert(
+    anchor: etree._Element, text: str, styles: StyleSheet | None = None
+) -> etree._Element:
     """A copy of a sibling paragraph (same pPr, so the same bullet numbering) holding one
-    plain run with the first run's formatting and the new text. A section break in the pPr
+    plain run with the first run's formatting and the new text. A bullet sign that is typed in
+    the sibling's text is typed here too. A section break in the pPr
     stays with the sibling only: a copy would start an extra section after the new line."""
+    styles = styles or StyleSheet()
+    sign = BULLET_SIGN.match(paragraph_plain(anchor, styles))
+    if sign and not paragraph_numbering(anchor, styles) and not BULLET_SIGN.match(text):
+        text = sign.group(0) + text
     new = etree.Element(W_P, nsmap=anchor.nsmap)
     ppr = anchor.find(W_PPR)
     if ppr is not None:
@@ -231,9 +256,10 @@ class ApplyResult:
     applied: list[EditOp] = field(default_factory=list)
     skipped: list[tuple[EditOp, str]] = field(default_factory=list)
     inserted: dict[int, str] = field(default_factory=dict)  # op index -> anchor address
+    shapes: Shapes | None = None  # where every shape is now (only for a CV made of shapes)
 
 
-def _check_region(op: EditOp, region: Region) -> None:
+def _check_region(op: EditOp, region: Region, shapes: Shapes | None) -> None:
     """PLAN 6.4 per-region rules."""
     if region.region == "locked" or region.part != MAIN_PART:
         raise EditRefused("locked region")
@@ -246,23 +272,54 @@ def _check_region(op: EditOp, region: Region) -> None:
             op.op in ("add_skill", "reorder_skills") and region.section != "skills"
         ):
             raise EditRefused("data table cells are only edited as skill lists")
-    if region.region == "text_box" and op.op == "insert":
+    alone = shapes is not None and in_own_shape(region)
+    if region.region == "text_box" and op.op == "insert" and not alone:
         raise EditRefused("no new paragraphs in text boxes")
+    if alone and op.op == "move":
+        raise EditRefused("a line in its own shape is not moved")
 
 
 @tracing.traced("docx.write")
 def apply_edits(baseline: Path, ops: list[EditOp], out: Path, work_dir: Path) -> ApplyResult:
-    """Apply `ops` to a copy of `baseline` and save the result to `out`."""
+    """Apply `ops` to a copy of `baseline` and save the result to `out`. In a CV made of shapes,
+    lines that the page cannot take are left out one by one, the last one first."""
+    refused: dict[int, str] = {}
+    while True:
+        folder = work_dir.with_name(f"{work_dir.name}_{len(refused)}") if refused else work_dir
+        result = _apply(baseline, ops, out, folder, refused)
+        problem = ""
+        if result.shapes is not None and result.shapes.changed:
+            try:
+                check_page(result.shapes)
+            except ShapeProblem as exc:
+                problem = str(exc)
+        if not problem:
+            return result
+        order = ("drop", "insert") if problem == OVERLAP else ("insert", "drop")
+        applied = [i for i, op in enumerate(ops) if any(op is a for a in result.applied)]
+        last = next(i for kind in order for i in reversed(applied) if ops[i].op == kind)
+        log.info("edit skipped op=%s reason=page", ops[last].op)
+        refused[last] = problem
+
+
+def _apply(
+    baseline: Path, ops: list[EditOp], out: Path, work_dir: Path, refused: dict[int, str]
+) -> ApplyResult:
     pkg = DocxPackage.open(baseline, work_dir)
     rmap: RegionMap = build_region_map(pkg)
     styles = rmap.styles
-    result = ApplyResult(path=out)
+    shapes = read_shapes(rmap) if edit_mode(rmap.regions) == "shapes" else None
+    result = ApplyResult(path=out, shapes=shapes)
+    lines: dict[str, tuple[Shape, etree._Element]] = {}  # address -> last new shape after it
     resolved: list[tuple[int, EditOp, etree._Element, Region]] = []
     for index, op in enumerate(ops):
+        if index in refused:
+            result.skipped.append((op, refused[index]))
+            continue
         try:
             region = rmap.get(op.address)
             element = rmap.resolve(op.address)
-            _check_region(op, region)
+            _check_region(op, region, shapes)
         except (KeyError, LookupError, EditRefused) as exc:
             result.skipped.append((op, str(exc) or "unknown address"))
             log.info("edit skipped op=%s reason=%s", op.op, type(exc).__name__)
@@ -278,8 +335,13 @@ def apply_edits(baseline: Path, ops: list[EditOp], out: Path, work_dir: Path) ->
         anchors[region.address] = element
     for _index, op, element, region in sorted(resolved, key=lambda r: (ORDER[r[1].op], r[0])):
         try:
-            _apply_one(op, element, region, rmap, styles, anchors)
-        except (EditRefused, LookupError) as exc:
+            if shapes is not None and in_own_shape(region) and op.op in ("insert", "drop"):
+                _change_shapes(op, element, region, shapes, styles, lines)
+            else:
+                _apply_one(op, element, region, rmap, styles, anchors)
+                if shapes is not None and (shape := shapes.of(element)) is not None:
+                    shape.edited, shape.text = True, paragraph_plain(element, styles)
+        except (EditRefused, ShapeProblem, LookupError) as exc:
             result.skipped.append((op, str(exc)))
             log.info("edit skipped op=%s reason=%s", op.op, type(exc).__name__)
             continue
@@ -288,6 +350,32 @@ def apply_edits(baseline: Path, ops: list[EditOp], out: Path, work_dir: Path) ->
         pkg.mark_modified(MAIN_PART)
     pkg.save(out)
     return result
+
+
+def _change_shapes(
+    op: EditOp,
+    element: etree._Element,
+    region: Region,
+    shapes: Shapes,
+    styles: StyleSheet,
+    lines: dict[str, tuple[Shape, etree._Element]],
+) -> None:
+    """A line added to or taken from a CV made of shapes."""
+    if op.op == "drop":
+        drop_shape(shapes, check_target(shapes, shapes.of(element)))
+        return
+    line, p = lines.get(region.address) or (shapes.of(element), element)
+    line = check_target(
+        shapes, line, bullet_missing=region.section == "experience" and not region.is_bullet
+    )
+
+    def fill(old: etree._Element, text: str) -> etree._Element:
+        return clone_for_insert(old, text, styles)
+
+    new = insert_shape(shapes, line, p, fill, op.new_text, styles)
+    copied = next(q for q in new.anchor.iter(W_P) if paragraph_plain(q, styles).strip())
+    new.text = paragraph_plain(copied, styles)
+    lines[region.address] = (new, copied)
 
 
 def _apply_one(
@@ -306,7 +394,9 @@ def _apply_one(
                 replace_text(element, styles, old)
                 raise EditRefused("the skill does not fit in the text box")
         else:
-            if region.region == "text_box" and len(norm(op.new_text)) > len(norm(old)):
+            longer = len(norm(op.new_text)) > len(norm(old))
+            alone = in_own_shape(region) and fits_in_box(rmap, region, op.new_text)
+            if region.region == "text_box" and longer and not alone:
                 raise EditRefused("text box lines may not get longer")
             merge_runs(element)
             replace_text(element, styles, op.new_text)
@@ -329,7 +419,7 @@ def _apply_one(
         if anchor is None and op.after_address:
             anchor = rmap.resolve(op.after_address)
         anchor = anchor if anchor is not None else element
-        new = clone_for_insert(element, op.new_text)
+        new = clone_for_insert(element, op.new_text, styles)
         anchor.addnext(new)
         anchors[key] = new  # the next insert after the same paragraph goes after this one
         return

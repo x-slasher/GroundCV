@@ -18,6 +18,7 @@ from core.schemas import ProposedAddition
 from core.tools import BuildInput as ToolInput
 from core.verify import Verdict
 from tests.stage4.helpers import TODAY, build_llm, job_for
+from tests.stage18.helpers import grouped
 
 
 def _text(path: Path, tmp: Path) -> str:
@@ -47,9 +48,11 @@ def fake_render(monkeypatch, tmp_path):
     return state
 
 
-async def test_s4_t18_canva_style_is_analysis_only(cv_fixtures, tmp_path) -> None:
-    """S4-T18: cv_canva_style returns analysis-only with a reason and writes no file."""
-    result = ingest(cv_fixtures.path("cv_canva_style"), tmp_path / "in")
+async def test_s4_t18_grouped_shapes_are_analysis_only(cv_fixtures, tmp_path) -> None:
+    """S4-T18: a CV that cannot be edited returns analysis-only with a reason and writes no file.
+    Until Stage 18 that was cv_canva_style; now it is the same CV with grouped shapes."""
+    cv = grouped(cv_fixtures.path("cv_canva_style"), tmp_path / "grouped.docx")
+    result = ingest(cv, tmp_path / "in")
     from core.schemas import FactBank
 
     job = BuildInput(

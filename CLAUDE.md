@@ -107,7 +107,7 @@ groundcv/
       placement.py, additions.py
       build.py, plan_edits.py, rewrite.py, verify.py
       my_data.py         the "My data" screen (Stage 12)
-      writer/            apply_edits, textbox, validate
+      writer/            apply_edits, textbox, shapes (Stage 18), validate
       render.py          LibreOffice, page count, page images, visual diff
       fonts.py
       programs.py        finds LibreOffice
@@ -129,7 +129,7 @@ groundcv/
       eval/grounding/    synthetic grounding pairs
       eval/conversations/  whole made-up chats: dev.yaml, and held.yaml (never tune on it)
       eval/replay/       recorded LLM outputs on synthetic data for CI
-      stage0/ ... stage17/
+      stage0/ ... stage18/
   frontend/            React + Vite + TypeScript web app (built into frontend/dist)
   docs/                public: ARCHITECTURE, SETUP, PERFORMANCE, PROMPT-OPTIMIZATION, FINETUNE;
                        on the owner's PC only (gitignored): PLAN, DECISIONS, PROGRESS, FUTURE, TASKS, stages/

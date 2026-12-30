@@ -302,6 +302,13 @@ async def propose(
         if text is None:
             proposal.dropped.append((skill, how))
             continue
+        if any(
+            i.target_address == where.target_address and normalise(i.text) == normalise(text)
+            for i in proposal.items
+        ):  # one answer can cover two requirements: the CV needs its line once
+            if where.kind == "bullet" and names:
+                add_skills(names, common)
+            continue
         location = f"{label}, new bullet" if where.kind == "bullet" else "Projects: new line"
         add(
             kind=where.kind,

@@ -15,7 +15,6 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any, ClassVar
 
 from pydantic import BaseModel, Field, ValidationError
@@ -425,17 +424,17 @@ class AnalyzeTool(Tool):
         state.score.reason = analysis.score.reason  # type: ignore[union-attr]
         state.view.reason = analysis.score.reason
         items, not_in_profile = _open_items(ctx, state)
-        from core.ingest.region_map import EDITABLE_RATIO_MIN, editable_ratio
+        from core.ingest.region_map import edit_mode
         from core.results import render
 
         base = ctx.profile.load_base_cv()
-        ratio = editable_ratio(SimpleNamespace(regions=base[1])) if base else 0.0  # type: ignore[arg-type]
+        mode = edit_mode(base[1]) if base else "none"
         return AnalyzeOutput(
             ok=True,
             view=state.view,
             text=render(state.view),
             card=render(state.view.model_copy(update={"other_question": "", "closing": ""})),
-            analysis_only=ratio < EDITABLE_RATIO_MIN,
+            analysis_only=mode == "none",
             questions=[i.question() for i in items],
             not_in_profile=[f"{i.number}. {i.text} (not in your profile)" for i in not_in_profile],
             told_no=[i.number for i in not_in_profile],
@@ -814,6 +813,7 @@ class ProposeOutput(BaseModel):
     items: list[ProposedAddition] = Field(default_factory=list)
     dropped: list[str] = Field(default_factory=list)
     ask_where: list[str] = Field(default_factory=list)
+    reorders: bool = True  # False when every line of the CV has a fixed place (Stage 18)
 
 
 @register
@@ -828,6 +828,7 @@ class ProposeAdditionsTool(Tool):
 
     async def run(self, ctx: ToolContext, state: SessionState, data: Empty) -> ProposeOutput:
         from core.gaps import Correction
+        from core.ingest.region_map import edit_mode
 
         base = ctx.profile.load_base_cv()
         regions = base[1] if base else []
@@ -857,6 +858,7 @@ class ProposeAdditionsTool(Tool):
                 f"{'which one' if a.needs()[0] == 'which' else 'how you used it'}."
                 for a in unfinished
             ],
+            reorders=edit_mode(regions) != "shapes",
         )
 
 

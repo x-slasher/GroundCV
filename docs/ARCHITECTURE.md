@@ -360,8 +360,12 @@ flowchart LR
 
 The cleaned baseline is saved once. Every later comparison and every byte-identical check uses
 it. Paragraph addresses look like `body/tbl[2]/tr[3]/tc[1]/p[0]`, so an edit always points to
-one exact place in the XML. A CV made of positioned shapes (common in design-tool exports)
-cannot be edited safely, so it gets analysis only: score, questions, cover letter and email.
+one exact place in the XML. In a CV made of positioned
+shapes (common in design-tool exports) nothing flows, so `core/writer/shapes.py` adds a line as a
+copy of the shape above it and moves the shapes below down by the same distance; a check of every
+word on the rendered page follows. If there is no room, or a position cannot be read, the line is
+left out and the user is told why. Grouped or locked shapes get analysis only: score, questions,
+cover letter and email.
 
 ## Checking every new line
 

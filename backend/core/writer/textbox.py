@@ -20,13 +20,12 @@ def twin_address(region: Region) -> str | None:
 def _box_width_pt(rmap: RegionMap, region: Region) -> float | None:
     if not region.textbox:
         return None
-    paragraph_address = region.textbox.rsplit("/txbx[", 1)[0]
-    p = rmap.resolve(paragraph_address)
-    for extent in p.iter(qn("wp:extent")):
-        cx = extent.get("cx")
-        if cx and cx.isdigit():
-            return int(cx) / EMU_PER_PT
-    return None
+    node = rmap.resolve(region.address)
+    while node is not None and node.tag not in (qn("wp:anchor"), qn("wp:inline")):
+        node = node.getparent()
+    extent = node.find(qn("wp:extent")) if node is not None else None
+    cx = extent.get("cx") if extent is not None else None
+    return int(cx) / EMU_PER_PT if cx and cx.isdigit() else None
 
 
 def _font_size_pt(rmap: RegionMap, region: Region) -> float:

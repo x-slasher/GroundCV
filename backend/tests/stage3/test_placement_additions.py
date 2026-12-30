@@ -241,3 +241,34 @@ async def test_s13_t47_a_duty_or_certificate_makes_a_proper_line(cv_fixtures, tm
     aid = req("R2", "First aid certificate").model_copy(update={"key": "aid"})
     proposal = await propose([cert], [aid], bank, regions, FakeLLM())
     assert proposal.items[0].text == "First aid certificate, 2024"
+
+
+async def test_one_answer_for_two_requirements_makes_one_line(cv_fixtures, tmp_path) -> None:
+    """Two requirements covered by the same work, with the same drafted line: the line is proposed
+    once (found with the real models in Stage 18)."""
+    bank, regions = await _cv(cv_fixtures, tmp_path, "cv_single_column")
+    text = "Built a design system with 60 components used by 4 product teams."
+    answers = [
+        Answer(
+            key=key,
+            requirement_text=need,
+            level="used",
+            where="Northwind Logistics",
+            what="a design system",
+            scale=scale,
+            text="yes, I built a design system with 60 components used by 4 product teams",
+        )
+        for key, need, scale in (
+            ("systems", "Design systems", "60 components"),
+            ("parts", "Shared components", "60 components, 4 product teams"),
+        )
+    ]
+    needs = [
+        req("R1", "Design systems").model_copy(update={"key": "systems"}),
+        req("R2", "Shared components").model_copy(update={"key": "parts"}),
+    ]
+    fake = FakeLLM()
+    fake.respond("draft_addition", lambda m: {"text": text})
+    proposal = await propose(answers, needs, bank, regions, fake)
+    assert [i.text for i in proposal.items if i.kind == "bullet"] == [text]
+    assert [i.number for i in proposal.items] == list(range(1, len(proposal.items) + 1))

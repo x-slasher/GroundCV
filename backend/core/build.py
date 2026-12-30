@@ -28,17 +28,18 @@ from typing import Literal
 from core import tracing
 from core.config import Settings
 from core.docx_package import DocxPackage
-from core.ingest.region_map import EDITABLE_RATIO_MIN, RegionMap, build_region_map, editable_ratio
+from core.ingest.region_map import RegionMap, build_region_map, edit_mode
 from core.llm import LLMClient
 from core.naming import output_paths
 from core.plan_edits import Plan, drop_candidates, plan_edits, score_bullets
-from core.render import Box, RenderError, layout_check, page_count, to_pdf
+from core.render import Box, RenderError, layout_check, page_count, shape_check, to_pdf
 from core.retrieval.dense import EmbeddingCache
 from core.rewrite import rewrite_summary
 from core.schemas import Answer, EditOp, FactBank, Match, ProposedAddition, Requirement
 from core.synonyms import mentions
 from core.verify import NLIModel, verify_line
-from core.writer.apply_edits import apply_edits
+from core.writer.apply_edits import ApplyResult, apply_edits
+from core.writer.shapes import NO_ROOM
 from core.writer.validate import validate_docx
 
 log = logging.getLogger(__name__)
@@ -235,11 +236,11 @@ async def build_cv(
     cache = cache or EmbeddingCache()
     work_dir.mkdir(parents=True, exist_ok=True)  # noqa: ASYNC240
     rmap = build_region_map(DocxPackage.open(data.baseline, work_dir / "base"))
-    if editable_ratio(rmap) < EDITABLE_RATIO_MIN:
+    if edit_mode(rmap.regions) == "none":
         return BuildResult(
             "analysis_only",
             notes=[
-                "This CV's layout can't be edited safely (most lines are positioned shapes), "
+                "This CV's layout can't be edited safely (its lines are grouped or locked shapes), "
                 "so I can't make a tailored file. Your score, gaps, cover letter and email "
                 "still work."
             ],
@@ -264,7 +265,7 @@ async def build_cv(
     bullets = {f.address for f in data.bank.by_kind("bullet") if f.address and f.source == "cv"}
     for address in data.drop:
         if address in bullets:  # never headers, dates or education
-            plan.ops = [o for o in plan.ops if o.address != address]
+            plan.ops = [o for o in plan.ops if o.address != address or o.op == "insert"]
             plan.ops.append(EditOp(op="drop", address=address, reason="drop"))
     ops, notes, review = await verify_ops(plan.ops, data_used, rmap, llm, settings, nli)
     if (
@@ -341,9 +342,13 @@ async def _write_and_check(
         for op, why in written.skipped:
             if op.op in ("insert", "add_skill"):
                 notes.append(f'I couldn\'t add "{op.new_text}" in this layout ({why}).')
+            elif op.op == "drop" and written.shapes is not None:
+                notes.append(f"I couldn't take out that bullet ({why}).")
+        if any(why == NO_ROOM for _, why in written.skipped):
+            notes.append("To make room, tell me which bullet to drop.")
         validate_docx(trial)
         pdf, pages = await _render(trial, work_dir / f"render_{attempt}", settings)
-        if pages <= base_pages or data.keep_extra_page:
+        if pages <= base_pages or data.keep_extra_page or written.shapes is not None:
             break
         candidates = drop_candidates(
             data.bank,
@@ -369,6 +374,11 @@ async def _write_and_check(
             )
         dropped.append(candidates[0])
 
+    if written.shapes is not None:
+        return await _deliver_shapes(
+            current, written, trial, pdf, base_pdf, base_pages, notes, data, settings, work_dir,
+            out_docx, out_pdf,
+        )  # fmt: skip
     edited_addresses = {
         o.address for o in written.applied if o.op in ("rephrase", "add_skill", "reorder_skills")
     }
@@ -425,15 +435,67 @@ async def _write_and_check(
             ],
         )
 
-    out_dir.mkdir(parents=True, exist_ok=True)  # noqa: ASYNC240
-    shutil.copyfile(trial, out_docx)
-    final_pdf = None
-    if data.want_pdf:
-        shutil.copyfile(pdf, out_pdf)
-        final_pdf = out_pdf
+    final_pdf = _copy_out(trial, pdf, out_docx, out_pdf if data.want_pdf else None)
     if dropped:
         notes.append(f"I removed {len(dropped)} less relevant bullet(s) to keep your page count.")
     return BuildResult("ok", out_docx, final_pdf, pages, base_pages, list(written.applied), notes)
+
+
+def _copy_out(docx: Path, pdf: Path, out_docx: Path, out_pdf: Path | None) -> Path | None:
+    out_docx.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(docx, out_docx)
+    if out_pdf is not None:
+        shutil.copyfile(pdf, out_pdf)
+    return out_pdf
+
+
+async def _deliver_shapes(
+    ops: list[EditOp],
+    written: ApplyResult,
+    trial: Path,
+    pdf: Path,
+    base_pdf: Path,
+    base_pages: int,
+    notes: list[str],
+    data: BuildInput,
+    settings: Settings,
+    work_dir: Path,
+    out_docx: Path,
+    out_pdf: Path,
+) -> BuildResult:
+    """The rendered check for a CV made of shapes (Stage 18). If it fails, the file is made again
+    without the changes that move shapes."""
+    assert written.shapes is not None
+    report = await shape_check(base_pdf, pdf, written.shapes, work_dir / "shapes")
+    moving = [o for o in written.applied if o.op in ("insert", "drop")]
+    if not report.ok and moving:
+        log.info("shape check failed; retrying in place problems=%d", len(report.problems))
+        trial = work_dir / "trial_in_place.docx"
+        fewer = [o for o in ops if o.op not in ("insert", "drop")]
+        written = apply_edits(data.baseline, fewer, trial, work_dir / "apply_in_place")
+        validate_docx(trial)
+        pdf, _ = await _render(trial, work_dir / "render_in_place", settings)
+        assert written.shapes is not None
+        report = await shape_check(base_pdf, pdf, written.shapes, work_dir / "shapes_in_place")
+        lines = ", ".join(f'"{o.new_text}"' for o in moving if o.op == "insert")
+        if lines:
+            notes.append(f"I couldn't add {lines}: it would change the look of your page.")
+        if any(o.op == "drop" for o in moving):
+            notes.append("I kept every bullet, because removing one would change your page.")
+    if not report.ok:
+        log.info("shape check still failing problems=%d", len(report.problems))
+        note = "The edits would change your CV's layout, so I kept it as it was: "
+        note += "; ".join(report.problems[:3]) + "."
+        return BuildResult("failed", base_pages=base_pages, notes=[*notes, note])
+    if any(o.op == "insert" for o in written.applied):
+        notes.append(
+            "Every line of your CV has a fixed place on the page, so I moved the lines below the "
+            "new text down. Please look at the page once before you send it."
+        )
+    final_pdf = _copy_out(trial, pdf, out_docx, out_pdf if data.want_pdf else None)
+    return BuildResult(
+        "ok", out_docx, final_pdf, base_pages, base_pages, list(written.applied), notes
+    )
 
 
 def describe_changes(applied: Sequence[EditOp]) -> str:

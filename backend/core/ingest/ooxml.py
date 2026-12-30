@@ -328,20 +328,19 @@ def text_boxes(p: etree._Element) -> list[TextBox]:
     logical box. Boxes inside text boxes belong to the inner paragraphs, not to `p`.
     """
     contents = [t for t in p.iter(W_TXBX) if _owner_paragraph(t) is p]
-    groups: dict[int, dict[str, list[etree._Element]]] = {}
-    order: list[int] = []
+    # Keyed by the element itself: lxml gives a freed element's id() to the next one.
+    groups: dict[etree._Element, dict[str, list[etree._Element]]] = {}
     for t in contents:
         alt = _nearest(t, {MC_ALT}, p)
-        key = id(alt) if alt is not None else id(t)
+        key = alt if alt is not None else t
         if key not in groups:
             groups[key] = {"choice": [], "fallback": []}
-            order.append(key)
         branch = _nearest(t, {MC_CHOICE, MC_FALLBACK}, p) if alt is not None else None
         side = "fallback" if branch is not None and branch.tag == MC_FALLBACK else "choice"
         groups[key][side].append(t)
     boxes: list[TextBox] = []
-    for key in order:
-        choice, fallback = groups[key]["choice"], groups[key]["fallback"]
+    for group in groups.values():
+        choice, fallback = group["choice"], group["fallback"]
         primaries = choice or fallback
         twins = fallback if choice else []
         for i, primary in enumerate(primaries):

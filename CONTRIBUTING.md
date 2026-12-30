@@ -29,7 +29,7 @@ uv run pytest -m "not live and not needs_lo"   # fast tests, no Ollama, no Libre
 uv run pytest -m needs_lo                       # needs LibreOffice
 uv run pytest -m live --live                    # needs Ollama and the models
 uv run ruff check . && uv run ruff format --check .
-scripts/gate.sh 17                              # lint + every stage's tests
+scripts/gate.sh 18                              # lint + every stage's tests
 cd ../frontend && npm ci && npm test && npm run build   # web app
 ```
 

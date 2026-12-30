@@ -109,7 +109,8 @@ def test_s1_t17_editable_ratio(cv_fixtures, ingested) -> None:
             _expected(cv_fixtures, name)["editable_ratio"]
         ), name
         if name == "cv_canva_style":
-            assert result.editable_ratio < 0.30 and result.analysis_only
+            # Its lines are single shapes, which have an edit mode of their own (Stage 18).
+            assert result.editable_ratio < 0.30 and not result.analysis_only
         else:
             assert result.editable_ratio >= 0.30 and not result.analysis_only, name
 

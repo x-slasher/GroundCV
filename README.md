@@ -199,8 +199,9 @@ the chat. `docker compose down -v` removes the app and deletes the volume with e
 ## Limitations (v1)
 
 - DOCX CVs only. A PDF gets a request for the DOCX. Job posts must be in English.
-- CVs exported from design tools (every line a positioned shape) get analysis only: score, gap
-  questions, cover letter and email, but no tailored file.
+- In a CV from a design tool (every line a positioned shape), a new line is added only if the page
+  has room for it, and bullets keep their order. If the shapes are grouped or locked, you get the
+  score, gap questions, cover letter and email, but no tailored file.
 - No new sections are ever created, not even a summary.
 - Answers to career questions keep only statements your profile supports, so they can be brief.
 
@@ -257,7 +258,7 @@ uv run pytest -m "not live and not needs_lo"   # fast tests: no Ollama, no Libre
 uv run pytest -m needs_lo                      # rendering tests: need LibreOffice
 uv run pytest -m live --live                   # end-to-end tests: need Ollama and the models
 uv run ruff check . && uv run ruff format --check .
-scripts/gate.sh 17                             # lint + every test from every stage
+scripts/gate.sh 18                             # lint + every test from every stage
 cd ../frontend && npm test && npm run build
 ```
 
