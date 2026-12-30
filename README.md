@@ -97,11 +97,15 @@ git clone https://github.com/x-slasher/groundcv.git
 cd groundcv
 ```
 
-**Mac and Windows only:** in this folder, create a file named `.env` with the line below, so that every
-command uses the setup for Docker Desktop.
+**Mac and Windows only:** Docker Desktop runs in a virtual machine, so it needs a different network setup.
+Run the line for your system once, and every command below uses that setup:
 
+```bash
+echo "COMPOSE_FILE=compose.desktop.yaml" > .env             # Mac
 ```
-COMPOSE_FILE=compose.desktop.yaml
+
+```powershell
+Set-Content .env "COMPOSE_FILE=compose.desktop.yaml"        # Windows (PowerShell)
 ```
 
 Then, on every system:

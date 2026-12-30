@@ -13,14 +13,21 @@ page explains them, and how to update, remove, configure and repair it.
 The image holds GroundCV, LibreOffice and the fonts (about 1.2 GB), so you need no Node.js, uv or
 Python on your computer. Ollama stays outside: install it first (see [Ollama](#ollama)).
 
-**With Docker Desktop**, first create a file named `.env` in the project folder with this line. Every
-`docker compose` command on this page then uses the right file:
+**With Docker Desktop**, first run the line for your system in the project folder. It writes a file named
+`.env`, which makes every `docker compose` command on this page use `compose.desktop.yaml`. If you already
+have a `.env` file, add `COMPOSE_FILE=compose.desktop.yaml` to it instead, because these lines replace it.
 
-```
-COMPOSE_FILE=compose.desktop.yaml
+```bash
+echo "COMPOSE_FILE=compose.desktop.yaml" > .env             # Mac
 ```
 
-Docker Desktop runs containers in a virtual machine, which needs memory next to Ollama's. The setup was tried
+```powershell
+Set-Content .env "COMPOSE_FILE=compose.desktop.yaml"        # Windows (PowerShell)
+```
+
+Docker Desktop runs containers in a virtual machine. There, 127.0.0.1 is not your computer, so with
+`compose.yaml` the page would not open and Ollama would not be found. The virtual machine also needs memory
+next to Ollama's. The setup was tried
 with Docker Desktop on Linux, not yet on a real Mac or Windows computer.
 
 In the project folder:
