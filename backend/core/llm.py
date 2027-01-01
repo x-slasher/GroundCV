@@ -111,7 +111,7 @@ def _neutralise_tags(value: str, names: Iterable[str]) -> str:
         closing, name = match.group(1), match.group(2)
         return f"<\\/{name}>" if closing else f"<\\{name}>"
 
-    return re.sub(rf"<\s*(/?)\s*({pattern})\s*>", breaker, value, flags=re.I)
+    return re.sub(rf"<\s*+(/?)\s*+({pattern})\s*+>", breaker, value, flags=re.I)
 
 
 def _wrap(name: str, value: str, names: Iterable[str] = ()) -> str:
@@ -248,7 +248,10 @@ class OllamaClient:
         timeout = httpx.Timeout(
             self.settings.llm_timeout_s, connect=self.settings.llm_connect_timeout_s
         )
-        self._client = httpx.AsyncClient(base_url=self.host, timeout=timeout, transport=transport)
+        # trust_env=False: a proxy from the environment or the system would get the CV text
+        self._client = httpx.AsyncClient(
+            base_url=self.host, timeout=timeout, transport=transport, trust_env=False
+        )
         # Stage 11: at most `llm_parallel` chat requests in flight; the rest wait here
         self._slots = asyncio.Semaphore(self.settings.llm_parallel)
         self.last_stats = CallStats()

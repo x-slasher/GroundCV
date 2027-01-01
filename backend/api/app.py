@@ -51,6 +51,7 @@ from core.models.loader import is_installed, load_registry
 from core.my_data import MyData, my_data
 from core.store.cleanup import cleanup_loop
 from core.store.history import SAVE_SETTING, ChatHistory, Rating, SavedChat
+from core.store.private import NOT_PRIVATE, is_private
 from core.store.profile import Profile
 from core.store.session import FileSessionStore, StillOpen
 from core.tools import ToolContext
@@ -61,6 +62,7 @@ ACTIVE_SESSION = "default"  # one active session per install (R41)
 WEB_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 FILES_INDEX = "files.json"
 CHUNK = 64 * 1024
+NO_STORE = {"Cache-Control": "no-store"}  # the browser keeps no copy of a CV
 
 
 class MessageIn(BaseModel):
@@ -140,7 +142,7 @@ class State:
 def ollama_status(settings: Settings) -> tuple[bool, set[str]]:
     """(reachable, installed model names) from the local Ollama."""
     try:
-        response = httpx.get(f"{settings.ollama_host}/api/tags", timeout=3)
+        response = httpx.get(f"{settings.ollama_host}/api/tags", timeout=3, trust_env=False)
         response.raise_for_status()
     except httpx.HTTPError:
         return False, set()
@@ -166,6 +168,7 @@ def health_report(settings: Settings) -> dict[str, Any]:
         problems.append(f"The model {model} is missing. Run: ollama pull {model}")
     if not libreoffice:
         problems.append("LibreOffice is not installed, so PDFs and layout checks will not work.")
+    warnings = [] if is_private(settings.home_dir) else [NOT_PRIVATE]
     return {
         "ok": not problems,
         "ollama": reachable,
@@ -173,6 +176,7 @@ def health_report(settings: Settings) -> dict[str, Any]:
         "libreoffice": libreoffice,
         "onnx_models": onnx,
         "problems": problems,
+        "warnings": warnings,  # the app works, but the user should know
     }
 
 
@@ -286,7 +290,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/files/{file_id}")
     async def download(file_id: str, session: str, request: Request) -> FileResponse:
         path = st(request).lookup(active(session), file_id)
-        return FileResponse(path, filename=path.name)
+        return FileResponse(path, filename=path.name, headers=NO_STORE)
 
     @app.exception_handler(StillOpen)
     async def still_open(_: Request, exc: StillOpen) -> JSONResponse:
@@ -363,7 +367,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         path = st(request).history.file(chat_id, file_id)
         if path is None:
             raise HTTPException(status_code=404, detail="File not found.")
-        return FileResponse(path, filename=path.name)
+        return FileResponse(path, filename=path.name, headers=NO_STORE)
 
     @app.post("/api/messages/{message_id}/check")
     async def check(message_id: int, body: CheckIn, request: Request) -> dict[str, bool]:

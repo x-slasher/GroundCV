@@ -159,7 +159,10 @@ async def test_s10_t13_full_build(tmp_path, cv_fixtures) -> None:
     async with _client(ctx) as client:
         await client.call_tool("analyze", {"jd_text": jd, "cv_path": str(upload)})
         ctx.llm.queue("parse_answers", parse_reply(answer(9, "no"), KAFKA, answer(11, "no")))
-        await client.call_tool("record_answers", {"message": "9 no, 10 yes at Company B, 11 no"})
+        await client.call_tool(
+            "record_answers",
+            {"message": "9 no, 10 yes order events at Company B about 50k a day, 11 no"},
+        )
         await client.call_tool("propose_additions", {})
         await client.call_tool("approve_additions", {"message": "approve"})
         result = await client.call_tool("build_cv", {"format": "docx"})

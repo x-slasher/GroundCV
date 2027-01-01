@@ -28,6 +28,7 @@ from typing import Literal
 from core import tracing
 from core.config import Settings
 from core.docx_package import DocxPackage
+from core.gaps import confirmed_name
 from core.ingest.region_map import RegionMap, build_region_map, edit_mode
 from core.llm import LLMClient
 from core.naming import output_paths
@@ -105,10 +106,10 @@ def _sources_for(op: EditOp, data: BuildInput, rmap: RegionMap) -> tuple[list[st
             answer.scale,
             answer.when,
             answer.where,
-            answer.requirement_text,
+            confirmed_name(answer),
             # Skills told about in the same reply share one line ("Used X and Y for ...").
             *(
-                a.about or a.requirement_text
+                confirmed_name(a)
                 for a in data.answers
                 if answer.text
                 and a.key != answer.key

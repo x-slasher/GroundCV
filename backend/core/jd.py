@@ -11,7 +11,7 @@ import logging
 import re
 import unicodedata
 from bisect import bisect_left
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -102,7 +102,7 @@ def sanitise(text: str) -> str:
     text = _strip_hidden(text)
     text = _strip_comments(text)
     text = _TAG.sub(" ", text)
-    lines = [re.sub(r"[ \t]+", " ", line).strip() for line in text.split("\n")]
+    lines = [re.sub(r"[ \t\u1680]+", " ", line).strip() for line in text.split("\n")]
     text = "\n".join(lines)
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 
@@ -471,17 +471,22 @@ _HEADER = re.compile(
     r"|(?:come\s+(?:and\s+)?)?join\s+.*|who\s+we\s+are|(?:we(?:'re|\s+are)\s+)?(?:now\s+)?hiring.*)\W*$",
     re.I,
 )
-# What follows a title without naming the employer: "Backend Engineer - Remote".
+# What follows a title without naming the employer: "Backend Engineer - Remote". Each run of
+# spaces belongs to one place in the pattern, so a long list that fails is not tried again in
+# every possible split.
 _WORK_MODE = re.compile(
-    r"^(?:(?:fully?|partly|partially|100%)?\s*(?:remote|hybrid|on-?\s?site|in-?office|"
+    r"^\s*+(?:(?:(?:fully?|partly|partially|100%)\s*+)?(?:remote|hybrid|on-?\s?site|in-?office|"
     r"full[- ]?time|part[- ]?time|permanent|temporary|contract(?:or)?|freelance|"
     r"fixed[- ]?term|internship|m/f/d|f/m/d|m/w/d|w/m/d|all\s+genders|urgent)"
     r"(?:\s+(?:only|first|role|position|work))?"
-    r"(?:\s*[/&,]\s*|\s+or\s+|\s+|$))+$",
+    r"(?:\s*+[/&,]\s*+|\s++or\s++|\s++|$))++$",
     re.I,
 )
 _LAST_PART = re.compile(r"^(.*\S)(?:\s*[,|]|\s+[-\u2013\u2014])\s+([^,|]+)$")
 _LAST_BRACKET = re.compile(r"^(.*\S)\s*[(\[]([^()\[\]]*)[)\]]$")
+
+
+MAX_TITLE_LINE = 300  # characters; a longer first line is not a title with a place after it
 
 
 def _is_place(name: str, text: str) -> bool:
@@ -497,6 +502,8 @@ def _first_line(text: str) -> str:
     first = next((line.strip() for line in clean.splitlines() if line.strip()), "")
     if _HEADER.match(first):
         return ""
+    if len(first) > MAX_TITLE_LINE:
+        return first
     while (part := _LAST_BRACKET.match(first) or _LAST_PART.match(first)) and (
         _WORK_MODE.match(part[2]) or is_known_place(part[2]) or _is_place(part[2], clean)
     ):
@@ -514,6 +521,11 @@ _HIRING = re.compile(
     r"Nurse|Advisor|Adviser|Representative|Supervisor|Researcher|Strategist|Recruiter|Owner|"
     r"Head of [A-Z]\w+))\b"
 )
+
+
+# What joins a title to the company: " at", ",", "|", " -". Starts only where a run of spaces
+# starts, and reads each run once.
+_BEFORE_COMPANY = re.compile(r"(?<!\s)(?:\s++(?:at|-)|\s*+[,|])\s*+$")
 
 
 def role_title(text: str) -> str:
@@ -535,15 +547,18 @@ def role_title(text: str) -> str:
         title = first
         if company and company in first:
             title = first[: first.rindex(company)]
-            title = re.sub(r"(?:\s+at|\s*[,|]|\s+-)\s*$", "", title)
+            title = _BEFORE_COMPANY.sub("", title)
         elif first.endswith((".", ":", "!", "?")):
             return ""
     title = title.strip(" ,;|-")
     return title if 1 <= len(title.split()) <= MAX_TITLE_WORDS else ""
 
 
+# Starts at the first capital of a run of name characters: a later one in the same run ends in
+# the same place, so it cannot do better.
 _POSSESSIVE = re.compile(
-    r"\b([A-Z][\w&-]*(?: [A-Z][\w&-]*){0,2})(?:['\u2019]s|(?<=s)['\u2019])(?=\s)"
+    r"(?<![\w&-])(?:(?!\b[A-Z])[\w&-])*+"
+    r"([A-Z][\w&-]*+(?: [A-Z][\w&-]*+){0,2})(?:['\u2019]s|(?<=s)['\u2019])(?=\s)"
 )
 _AFTER = re.compile(r"\b(?:[Aa]bout|[Jj]oin|[Aa]t) ([A-Z][\w&-]*(?: [A-Z][\w&-]*){0,2})\b")
 _NOT_COMPANY = frozenset(
@@ -571,6 +586,17 @@ MIN_MENTIONS = 3
 # for a name the post never writes in lowercase ("Experience is a plus" is not a company).
 _INTRODUCED = re.compile(r"^([A-Z][\w&-]*(?: [A-Z][\w&-]*){0,2}) is (?:a|an|the)\b", re.M)
 MIN_INTRODUCED = 2
+MAX_CANDIDATES = 50  # names looked at, the most repeated first: each one is a search of the post
+MAX_NAME_CHARS = 60
+
+
+def _most_repeated(names: Iterable[str], text: str) -> list[str]:
+    """The names worth counting, each once and in their order."""
+    unique = [n for n in dict.fromkeys(names) if len(n) <= MAX_NAME_CHARS]
+    if len(unique) <= MAX_CANDIDATES:
+        return unique
+    top = set(sorted(unique, key=text.count, reverse=True)[:MAX_CANDIDATES])
+    return [n for n in unique if n in top]
 
 
 def likely_company(text: str) -> str:
@@ -580,11 +606,12 @@ def likely_company(text: str) -> str:
     counts: dict[str, int] = {}
     words = _URL.sub(" ", clean)
     introduced = {
-        name for name in _INTRODUCED.findall(clean)
+        name for name in _most_repeated(_INTRODUCED.findall(clean), clean)
         if names_something(name)
         and not re.search(rf"\b{re.escape(name)}\b", words.replace(name, ""), re.I)
     }  # fmt: skip
-    for name in _POSSESSIVE.findall(clean) + _AFTER.findall(clean) + sorted(introduced):
+    names = _POSSESSIVE.findall(clean) + _AFTER.findall(clean) + sorted(introduced)
+    for name in _most_repeated(names, clean):
         if name.split()[0].lower() in _NOT_COMPANY or find_terms(name, in_list=True):
             continue
         counts[name] = len(re.findall(rf"\b{re.escape(name)}\b", clean))

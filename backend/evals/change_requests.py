@@ -439,6 +439,9 @@ async def run_case(
         started = time.monotonic()
         with _recorders(engine) as seen:
             events = await _say(engine, case.request)
+            pending = engine.ctx.sessions.get("default").pending or {}
+            if pending.get("kind") == "drop_bullets":  # the user agrees to the bullets shown
+                events += await _say(engine, "yes")
         out = Outcome(model_calls=counter.calls, seconds=time.monotonic() - started)
         state = engine.ctx.sessions.get("default")
         out.tools = set(seen.tools)

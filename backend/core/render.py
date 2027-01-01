@@ -24,6 +24,7 @@ from pathlib import Path
 
 from core import programs, tracing
 from core.config import Settings, get_settings
+from core.ingest.offline import offline_copy
 from core.writer.shapes import Shape, Shapes
 
 log = logging.getLogger(__name__)
@@ -32,6 +33,25 @@ PIXEL_TOLERANCE = 0.002  # share of differing pixels allowed in a compared area
 X_TOLERANCE = 1.5  # points
 HEADER_BAND = 0.07  # top and bottom share of the page treated as header and footer
 DPI = 50
+# Second layer for hard rule 5: web requests of LibreOffice go to a local port nobody listens on.
+_NO_WEB = {
+    "ooInetProxyType": "2",  # manual
+    "ooInetHTTPProxyName": "127.0.0.1",
+    "ooInetHTTPProxyPort": "9",
+    "ooInetHTTPSProxyName": "127.0.0.1",
+    "ooInetHTTPSProxyPort": "9",
+    "ooInetNoProxy": "",
+}
+LO_SETTINGS = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    '<oor:items xmlns:oor="http://openoffice.org/2001/registry">'
+    '<item oor:path="/org.openoffice.Inet/Settings">'
+    + "".join(
+        f'<prop oor:name="{name}" oor:op="fuse"><value>{value}</value></prop>'
+        for name, value in _NO_WEB.items()
+    )
+    + "</item></oor:items>\n"
+)
 _PDFIUM_LOCK = threading.Lock()  # PDFium is not thread-safe
 
 
@@ -54,20 +74,25 @@ async def _kill(process: asyncio.subprocess.Process) -> None:
 
 @tracing.traced("render")
 async def to_pdf(docx: Path, out_dir: Path, settings: Settings | None = None) -> Path:
-    """Convert with a fresh profile; kill and raise RenderError on timeout."""
+    """Convert with a fresh profile; kill and raise RenderError on timeout. LibreOffice gets a
+    copy without links to other hosts or files, if the document has any (hard rule 5)."""
     settings = settings or get_settings()
     out_dir.mkdir(parents=True, exist_ok=True)  # noqa: ASYNC240
-    with tempfile.TemporaryDirectory(prefix="groundcv-lo-") as profile:
+    with tempfile.TemporaryDirectory(prefix="groundcv-lo-") as tmp:
+        profile = Path(tmp) / uuid.uuid4().hex
+        (profile / "user").mkdir(parents=True)
+        (profile / "user" / "registrymodifications.xcu").write_text(LO_SETTINGS, encoding="utf-8")
+        source = await asyncio.to_thread(offline_copy, docx, Path(tmp) / "source")
         args = [
             soffice_path(),
-            f"-env:UserInstallation={(Path(profile) / uuid.uuid4().hex).as_uri()}",
+            f"-env:UserInstallation={profile.as_uri()}",
             "--headless",
             "--norestore",
             "--convert-to",
             "pdf",
             "--outdir",
             str(out_dir),
-            str(docx),
+            str(source),
         ]
         process = await asyncio.create_subprocess_exec(
             *args,

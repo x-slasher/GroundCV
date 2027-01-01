@@ -492,7 +492,8 @@ records step names, counts and timings only.
 
 Other web pages open in the same browser can send requests to 127.0.0.1, so `api/guard.py`
 answers only when the `Host` header is a local name and the `Origin`, if sent, is the app's own
-address. `core/store/private.py` makes the app folder readable by its owner only.
+address. `core/store/private.py` makes the app folder readable by its owner only. When that is not
+possible (a folder of another account, a disk without permissions), the page shows a warning.
 
 The "My data" screen reads the profile through `core/my_data.py` (`GET /api/my-data`). Its Forget
 and Delete everything buttons run the same `forget` and `delete_profile` tools as the chat, under

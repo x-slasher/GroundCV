@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 import shutil
 import sqlite3
 import struct
@@ -51,6 +52,18 @@ def text_hash(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def _answer_text(answer: Answer) -> str:
+    """The fact a "yes" stands for: the skill's name and the user's own details."""
+    from core.gaps import answer_name
+
+    details = ", ".join(p for p in (answer.what, answer.scale, answer.when) if p)
+    return (
+        answer_name(answer)
+        + (f": {details}" if details else "")
+        + (f" ({answer.where})" if answer.where else "")
+    )
+
+
 class Profile:
     """One profile per install (DECISIONS 15)."""
 
@@ -65,6 +78,7 @@ class Profile:
         self.conn.execute("PRAGMA foreign_keys = ON")
         self.conn.execute("PRAGMA secure_delete = ON")  # a forgotten answer leaves the disk too
         self._migrate()
+        self._refresh_answer_facts()
 
     def close(self) -> None:
         self.conn.close()
@@ -149,21 +163,15 @@ class Profile:
             f for f in bank.facts if not (f.source == "user_answer" and f.answer_key == answer.key)
         ]
         if answer.status == "yes" and not answer.needs():
-            parts = [answer.about or answer.requirement_text or answer.key]
-            details = ", ".join(p for p in (answer.what, answer.scale, answer.when) if p)
-            text = (
-                parts[0]
-                + (f": {details}" if details else "")
-                + (f" ({answer.where})" if answer.where else "")
-            )
-            number = 1 + sum(1 for f in facts if f.source == "user_answer")
+            used = [int(f.id[1:]) for f in facts if re.fullmatch(r"U\d+", f.id)]
+            number = 1 + max(used, default=0)
             facts.append(
                 Fact(
                     id=f"U{number:03d}",
                     kind="skill"
                     if answer.level == "familiar" or answer.kind == "skill"
                     else "bullet",
-                    text=text,
+                    text=_answer_text(answer),
                     source="user_answer",
                     answer_key=answer.key,
                     where=answer.where or None,
@@ -173,6 +181,21 @@ class Profile:
                     level=answer.level,
                 )
             )
+        if facts != bank.facts:
+            self.save_fact_bank(FactBank(facts=facts, uncertain=bank.uncertain))
+
+    def _refresh_answer_facts(self) -> None:
+        """Facts from answers that an earlier version stored in the job post's own words."""
+        bank = self.load_fact_bank()
+        if bank is None or not any(f.source == "user_answer" for f in bank.facts):
+            return
+        texts = {a.key: _answer_text(a) for a in self.answers() if a.status == "yes"}
+        facts = [
+            f.model_copy(update={"text": texts[f.answer_key]})
+            if f.source == "user_answer" and f.answer_key in texts
+            else f
+            for f in bank.facts
+        ]
         if facts != bank.facts:
             self.save_fact_bank(FactBank(facts=facts, uncertain=bank.uncertain))
 

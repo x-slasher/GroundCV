@@ -2,15 +2,19 @@
 
 Removes comment range markers, reference runs, the comments parts (comments.xml,
 commentsExtended.xml, commentsIds.xml, commentsExtensible.xml), their relationships and
-their content-type overrides.
+their content-type overrides. The parts that name the reviewers (people.xml) and the tasks made
+from comments go too, also when the file has no comments left.
 """
 
 from __future__ import annotations
+
+import re
 
 from core.docx_package import CONTENT_TYPES, MAIN_PART, DocxPackage
 from core.ingest.ooxml import NS, W_R, W_RPR, qn
 
 COMMENT_KINDS = ("comments", "commentsExtended", "commentsIds", "commentsExtensible")
+REVIEWER_KINDS = ("people", "documenttasks")
 MARKERS = (qn("w:commentRangeStart"), qn("w:commentRangeEnd"))
 REFERENCE = qn("w:commentReference")
 
@@ -22,6 +26,14 @@ def _comment_parts(pkg: DocxPackage) -> list[str]:
     for name in pkg.names():
         base = name.rsplit("/", 1)[-1]
         if name.startswith("word/") and base.startswith("comments") and base.endswith(".xml"):
+            parts.add(name)
+    return sorted(parts)
+
+
+def _reviewer_parts(pkg: DocxPackage) -> list[str]:
+    parts = {name for kind in REVIEWER_KINDS for name in pkg.related_parts(kind)}
+    for name in pkg.names():
+        if re.fullmatch(r"word/(people[^/]*|documenttasks/[^/]+)\.xml", name, re.I):
             parts.add(name)
     return sorted(parts)
 
@@ -54,7 +66,7 @@ def _strip_story(pkg: DocxPackage, part: str) -> bool:
 
 
 def strip_comments(pkg: DocxPackage) -> bool:
-    """Remove all comments. Returns True if the document had any."""
+    """Remove all comments and the names of reviewers. Returns True if there were comments."""
     changed = False
     for part in pkg.story_parts():
         changed |= _strip_story(pkg, part)
@@ -62,6 +74,7 @@ def strip_comments(pkg: DocxPackage) -> bool:
     parts = _comment_parts(pkg)
     if parts:
         changed = True
+    parts += _reviewer_parts(pkg)
     targets = set(parts)
     # Relationships from the main document to the comment parts.
     rels_name = pkg.rels_name(MAIN_PART)
@@ -70,7 +83,7 @@ def strip_comments(pkg: DocxPackage) -> bool:
         for rel in list(root):
             target = pkg.resolve_target(MAIN_PART, rel.get("Target", ""))
             kind = rel.get("Type", "").rsplit("/", 1)[-1]
-            if kind in COMMENT_KINDS or target in targets:
+            if kind in COMMENT_KINDS + REVIEWER_KINDS or target in targets:
                 root.remove(rel)
                 pkg.mark_modified(rels_name)
     # Content-type overrides.

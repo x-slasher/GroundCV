@@ -337,6 +337,7 @@ def tailor_command(
 
     from core.keys import skill_key
     from core.schemas import Answer
+    from core.store.private import NOT_PRIVATE, is_private, private_dir
     from core.store.profile import Profile
     from core.store.session import MemorySessionStore
     from core.tools import PreconditionFailed, ToolContext, call_tool, rescore
@@ -350,6 +351,9 @@ def tailor_command(
 
     async def run(home: Path) -> int:
         app_ctx = build_app_context()
+        private_dir(app_ctx.settings.home_dir)  # the build writes there, not in `home`
+        if not is_private(app_ctx.settings.home_dir):
+            typer.echo(NOT_PRIVATE, err=True)
         profile = Profile(app_ctx.settings, home=home)
         ctx = ToolContext(app_ctx.llm, app_ctx.settings, profile, MemorySessionStore())
         try:

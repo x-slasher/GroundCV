@@ -10,8 +10,10 @@ from __future__ import annotations
 import logging
 import math
 import re
+import unicodedata
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel
@@ -19,7 +21,8 @@ from pydantic import BaseModel
 from core import tracing
 from core.llm import LLMClient, LLMError, build_messages
 from core.schemas import Answer
-from core.synonyms import find_terms, normalise
+from core.synonyms import STOPWORDS, canonical, find_terms, is_known, normalise, tokens, variants
+from core.years import MONTHS
 
 log = logging.getLogger(__name__)
 
@@ -98,6 +101,110 @@ def unsupported_numbers(text: str, sources: Iterable[str]) -> list[str]:
             if n.isdigit() and int(n) % 1000 == 0 and int(n) >= 1000:
                 known.add(f"{int(n) // 1000}k")
     return sorted(n for n in _numbers(text) if n not in known)
+
+
+# Letters of other alphabets that look like Latin ones: a check for "I" must also see them.
+_LOOKALIKES = str.maketrans(
+    {
+        c: latin
+        for latin, others in {
+            "A": "АΑ", "B": "ВΒ", "C": "С", "E": "ЕΕ", "H": "НΗ", "I": "ІӀΙƖ", "J": "Ј", "K": "КΚ",
+            "M": "МΜ", "N": "Ν", "O": "ОΟ", "P": "РΡ", "S": "Ѕ", "T": "ТΤ", "X": "ХΧ", "Y": "Υ",
+            "Z": "Ζ", "a": "аα", "c": "с", "d": "ԁ", "e": "е", "h": "һ", "i": "іıι", "j": "ј",
+            "l": "ӏ", "o": "оο", "p": "рρ", "q": "ԛ", "s": "ѕ", "u": "υ", "v": "ν", "w": "ԝ",
+            "x": "хχ", "y": "у",
+        }.items()
+        for c in others
+    }
+)  # fmt: skip
+
+
+def fold_lookalikes(text: str) -> str:
+    """The text as it looks to a reader: Latin letters for look-alikes, nothing invisible."""
+    text = unicodedata.normalize("NFKC", text)
+    text = "".join(c for c in text if unicodedata.category(c) != "Cf")
+    return " ".join(
+        text.translate(_LOOKALIKES).replace("\u2019", "'").replace("\u2018", "'").split()
+    )
+
+
+_AMOUNT = re.compile(
+    r"(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d{1,15}(?:\.\d{1,6})?)(?:\s?(k|thousand|m|mn|million|bn|billion)\b)?"
+    r"(\s?(?:%|percent\b))?",
+    re.I,
+)
+_UNITS = {"k": 1e3, "thousand": 1e3, "m": 1e6, "mn": 1e6, "million": 1e6, "bn": 1e9, "billion": 1e9}
+_COUNT_WORDS = {
+    "two": 2.0, "three": 3.0, "four": 4.0, "five": 5.0, "six": 6.0, "seven": 7.0,
+    "eight": 8.0, "nine": 9.0, "ten": 10.0, "eleven": 11.0, "twelve": 12.0,
+}  # fmt: skip
+_SHORT_YEAR = re.compile(r"['/](\d{2})\b")
+_IRREGULAR = {
+    "ran": "run", "wrote": "write", "written": "write", "built": "build", "led": "lead",
+    "made": "make", "kept": "keep", "taught": "teach", "grew": "grow", "sold": "sell",
+    "held": "hold", "drove": "drive", "sent": "send", "oversaw": "oversee",
+}  # fmt: skip
+_ENDING = re.compile(r"(?:ations?|ings?|ers?|ies|ed|es|e|s|y)$")
+_SMALL = (
+    STOPWORDS
+    | {"about", "around", "yes", "no", "yeah", "also", "just", "only", "there", "them", "these"}
+    | {"those", "been", "being", "one", "some", "us"}
+)
+TYPO = 0.8
+
+
+def _stem(word: str) -> str:
+    if word in MONTHS:
+        return f"month {MONTHS[word]}"
+    word = _IRREGULAR.get(word, word)
+    if is_known(word):
+        return canonical(word)
+    cut = _ENDING.sub("", word)
+    cut = cut if len(cut) >= 3 else word
+    return cut[:-1] if len(cut) > 3 and cut[-1] == cut[-2] else cut
+
+
+def _split_amounts(text: str) -> tuple[set[tuple[float, bool]], list[str]]:
+    """The numbers of a text by value ("5k" is 5000) and its other words."""
+    amounts = {
+        (float(m[1].replace(",", "")) * _UNITS.get((m[2] or "").lower(), 1), bool(m[3]))
+        for m in _AMOUNT.finditer(text)
+    }
+    words = tokens(_AMOUNT.sub(" ", text))
+    amounts |= {(_COUNT_WORDS[w], False) for w in words if w in _COUNT_WORDS}
+    return amounts, [w for w in words if w not in _COUNT_WORDS]
+
+
+def unstated(text: str, said: str) -> list[str]:
+    """Numbers, names and other content words of `text` that `said` does not hold. Case, word
+    endings, small typos and the way a number or a tool is written may differ."""
+    text, said = fold_lookalikes(text), fold_lookalikes(said)
+    if re.search(rf"(?<!\w){re.escape(text.lower())}(?!\w)", said.lower()):
+        return []
+    wanted, words = _split_amounts(text)
+    known, said_words = _split_amounts(said)
+    known |= {(float(c + y), False) for y in _SHORT_YEAR.findall(said) for c in ("19", "20")}
+    missing = [f"{value:g}{'%' if percent else ''}" for value, percent in sorted(wanted - known)]
+    stems = {_stem(w) for w in said_words}
+    terms = find_terms(said, in_list=True)
+    # "k8s" said and "Kubernetes" written: the same tool under another name.
+    same = {t for name in find_terms(text, in_list=True) & terms for form in variants(name)
+            for t in tokens(form)}  # fmt: skip
+
+    def typed_wrong(word: str) -> bool:
+        return len(word) >= 5 and any(
+            w[0] == word[0]
+            and abs(len(w) - len(word)) <= 2
+            and not is_known(w)
+            and SequenceMatcher(None, word, w).ratio() >= TYPO
+            for w in set(said_words)
+        )
+
+    for word in dict.fromkeys(words):
+        if word in _SMALL or word in same or _stem(word) in stems or typed_wrong(word):
+            continue
+        missing.append(word)
+    return missing
 
 
 def answer_sources(answer: Answer) -> list[str]:

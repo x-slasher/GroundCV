@@ -156,7 +156,7 @@ async def test_s5_t22_page_budget_question(cv_fixtures, tmp_path, monkeypatch) -
                 )
             ),
         )
-        await say(engine, "10 yes at company B")
+        await say(engine, "10 yes at company B for order events, about 50k a day")
         await say(engine, "go ahead")
         events = await say(engine, "approve")
         quick = [e for e in events if e.type == "quick_replies"]

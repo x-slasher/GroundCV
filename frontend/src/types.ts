@@ -44,6 +44,7 @@ export interface ServerEvent {
 export interface Health {
   ok: boolean;
   problems: string[];
+  warnings?: string[]; // the app works, but the user should know
 }
 
 export interface StoredAnswer {

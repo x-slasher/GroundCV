@@ -2,9 +2,9 @@
 
 Rejects path traversal, absolute paths, symlinks, encrypted or duplicate entries, files
 over `max_upload_mb`, more than `max_unzipped_mb` uncompressed (declared or actual),
-compression ratio over 100, missing required parts, macro-enabled documents, old .doc
-files and anything that is not a zip. Every rejection raises `UnsafeDocument` with a reason
-a user can read.
+compression ratio over 100, a compression method Word does not use, missing required parts,
+macro-enabled documents, old .doc files and anything that is not a zip. Every rejection raises
+`UnsafeDocument` with a reason a user can read.
 """
 
 from __future__ import annotations
@@ -22,6 +22,8 @@ MAX_RATIO = 100
 PER_ENTRY_RATIO_MIN_BYTES = 1 << 20  # per-entry ratio checked for entries over 1 MiB
 OLE_MAGIC = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
 REQUIRED = ("[Content_Types].xml", "word/document.xml")
+# The other methods of `zipfile` unpack a whole chunk at once, whatever size was asked for.
+METHODS = (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
 MACRO_MARKERS = ("macroEnabled", "vbaProject")
 
 
@@ -85,6 +87,8 @@ def read_parts(
                     raise UnsafeDocument("The file contains a symbolic link, which is not allowed.")
                 if info.flag_bits & 0x1:
                     raise UnsafeDocument("The file is encrypted or password-protected.")
+                if info.compress_type not in METHODS:
+                    raise UnsafeDocument("The file uses a zip feature that is not supported.")
                 if info.filename in names:
                     raise UnsafeDocument("The file contains duplicate entries.")
                 names.add(info.filename)

@@ -146,18 +146,20 @@ def _quote(requirement: Requirement, fact: Fact) -> str:
 # "One or more", "one or two" and "or better" count or compare; they list no alternatives.
 _OR = re.compile(r"\s*,?\s+or\s+(?!(?:more|several|two|better|higher|above)\b)", re.I)
 
+MAX_ALTERNATIVES = 50  # each one is looked for in every CV line
+
 
 def alternatives(text: str) -> list[str]:
     """A requirement like "Python or Go" is met by either alternative, and "Python, Go or
     Java" by any of the three when the list holds known skills only. A part that names
     nothing by itself ("or similar technologies") is left out."""
-    parts = _OR.split(text)
+    parts = _OR.split(text)[:MAX_ALTERNATIVES]
     if len(parts) == 1:
         return [text]
     listed = [p for part in parts[:-1] for p in re.split(r"\s*,\s*", part)]
     if all(is_known(skill_key(p)) and " and " not in p for p in listed):
         parts = [*listed, parts[-1]]
-    return [p.strip() for p in parts if names_something(p)]
+    return [p.strip() for p in parts if names_something(p)][:MAX_ALTERNATIVES]
 
 
 def _asks_more(text: str) -> tuple[Area, ...]:
@@ -187,16 +189,23 @@ def tool_match(requirement: Requirement, bank: FactBank) -> Match | None:
     return None
 
 
-def _other_sense(requirement: Requirement, term: str, fact: Fact) -> bool:
+def _all_names(text: str) -> bool:
+    """ "Salesloft or Outreach", not "Billing or payment systems", where only the first word of
+    the phrase has a capital."""
+    parts = [p.strip() for p in _OR.split(text)]
+    return len(parts) > 1 and all(p[:1].isupper() for p in parts)
+
+
+def _product(text: str, term: str) -> str:
+    """The term as written in the requirement when it is one word with a capital, else ""."""
+    name = re.search(rf"\b{re.escape(term)}\b", text, re.I)
+    return name[0] if name and " " not in term and name[0][:1].isupper() else ""
+
+
+def _other_sense(name: str, fact: Fact) -> bool:
     """A product no word list has, written with a capital in "Salesloft or Outreach", is not
     the everyday word in "the outreach playbook"."""
-    name = re.search(rf"\b{re.escape(term)}\b", requirement.text, re.I)
-    if name is None or " " in term or not name[0][:1].isupper():
-        return False
-    parts = [p.strip() for p in _OR.split(requirement.text)]
-    if len(parts) < 2 or not all(p[:1].isupper() for p in parts):
-        return False  # "Billing or payment systems": only the first word of a phrase
-    return re.search(rf"(?<=\S )(?<![.!?] ){re.escape(name[0])}\b", fact.text) is None
+    return re.search(rf"(?<=\S )(?<![.!?] ){re.escape(name)}\b", fact.text) is None
 
 
 def exact_match(requirement: Requirement, bank: FactBank) -> Match | None:
@@ -204,6 +213,7 @@ def exact_match(requirement: Requirement, bank: FactBank) -> Match | None:
     names the skill (synonyms allowed). Only for skill requirements."""
     if requirement.category != "skill":
         return None
+    all_names = _all_names(requirement.text)
     for alternative in alternatives(requirement.text):
         key = skill_key(alternative)
         if not key or not (is_known(key) or len(key.split()) <= 3):
@@ -222,11 +232,11 @@ def exact_match(requirement: Requirement, bank: FactBank) -> Match | None:
             term = key if len(key.split()) <= 2 else None
         if term is None:
             continue
+        product = _product(requirement.text, term) if all_names and not is_known(term) else ""
         for fact in bank.facts:
             if fact.kind in ("contact",):
                 continue
-            unlisted = not is_known(term) and fact.kind != "skill"
-            if unlisted and _other_sense(requirement, term, fact):
+            if product and fact.kind != "skill" and _other_sense(product, fact):
                 continue
             if mentions(fact.text, term, in_list=fact.kind == "skill"):
                 return _found(requirement, fact, "synonym")

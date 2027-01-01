@@ -23,6 +23,7 @@ log = logging.getLogger(__name__)
 SAME_LINE = 0.6  # share of a requirement's words its line must hold
 MIN_WORDS = 4
 MAX_CHARS = 160
+MAX_LINE = 1000  # characters; a longer line or list is not one requirement
 MAX_TITLE_WORDS = 10  # a heading on its own between blank lines
 
 _ASKING = re.compile(
@@ -54,14 +55,16 @@ _STARTS = re.compile(
 _EITHER_OR = re.compile(r"\bor\b", re.I)
 # "such as A, B and C", "tools like A or B", "(A, B, C)"
 _EXAMPLES = re.compile(r"\b(?:such as|like|e\.g\.,?|for example)\s+", re.I)
-_BRACKETS = re.compile(r"\(([^()]*,[^()]*)\)")
+_BRACKETS = re.compile(r"\(([^(),]*+,[^()]*+)\)")
 _BETWEEN = re.compile(r"\s*[,()]\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+", re.I)
 _LIST_END = re.compile(r"\s+(?:to|for|by|with|in|within|that|which|when|where)\s", re.I)
 _HEAD = re.compile(
     r".*(?:,\s*(?:(?:and|or)\s+)?|\b(?:and|using|with|in|various|such\s+as|like)\s+)", re.I
 )
 _ASKED_HEAD = re.compile(r".*(?:,\s*(?:(?:and|or)\s+)?|\band\s+)", re.I)
-_SLASH = re.compile(r"\b[A-Z][\w+#.]*(?:\s?/\s?[A-Z][\w+#.]*)+")
+# Starts only where a run of name characters starts, and reads each run once.
+_SLASH = re.compile(r"(?<![\w+#.])[\w+#.]++(?:\s?/\s?[A-Z][\w+#.]*+)++")
+_NAME_START = re.compile(r"\b[A-Z]")
 _YEARS_HEAD = re.compile(
     r"^\d[\d+\s-]*(?:years?|yrs?)\b(?:\s+of)?(?:\s+\w+)?\s+experience\s+(?:with|in|of|using)\s+|"
     r"^\d[\d+\s-]*(?:years?|yrs?)\s+(?:with|in|of|using)\s+",
@@ -73,7 +76,10 @@ MAX_DUTY_WORDS = 14
 MIN_ASKING = 3  # lines a requirements section needs before the duties count for less
 _YEARS = re.compile(r"\d|\b(?:years?|yrs?)\b", re.I)
 # "3+ years of ..." is the years check's; "3rd party systems" is not
-_YEARS_ASKED = re.compile(r"\d\s*(?:\+|-|to|\u2013)?\s*\d*\+?\s*(?:years?|yrs?)\b", re.I)
+# (starts at the last digit of a number, so a long one is read once)
+_YEARS_ASKED = re.compile(
+    r"\d(?!\d)\s*+(?:(?:\+|-|to|\u2013)\s*+)?\d*+\+?\s*+(?:years?|yrs?)\b", re.I
+)
 # Duties of nearly every job: with others, or about how the work goes. Nothing a CV line shows.
 _ANY_JOB = re.compile(
     r"^(?:work|collaborate|partner|cooperate|liaise|communicate|agree|join|help|support|take\s+part"
@@ -232,10 +238,11 @@ _BESIDE = frozenset(
         "production",
     ]
 )
-# "Global, fully remote", "Remote (worldwide)": a place that rules nobody out.
+# "Global, fully remote", "Remote (worldwide)": a place that rules nobody out. Digits and signs
+# ("100%") are only in the last part, so there is one way to read any text.
 _ANYWHERE = re.compile(
-    r"(?:\b(?:fully?|100%|global(?:ly)?|worldwide|world|international|anywhere|remote(?:ly)?"
-    r"|fully?remote|location|work(?:ing)?|from|in|the|role|position|or|and|home)\b|[\W\d_])+",
+    r"(?:\b(?:fully?|global(?:ly)?|worldwide|world|international|anywhere|remote(?:ly)?"
+    r"|fully?remote|location|work(?:ing)?|from|in|the|role|position|or|and|home)\b|[\W\d_])++",
     re.I,
 )
 
@@ -355,11 +362,22 @@ def _replace(
         _remove(out, other)
 
 
+def _slash_lists(text: str) -> list[str]:
+    """ "Java/Kotlin", "Redis / RabbitMQ / Celery": capitalised names joined by a slash."""
+    found = []
+    for match in _SLASH.finditer(text):
+        start = _NAME_START.search(match.group())
+        names = match.group()[start.start() :] if start else ""
+        if "/" in names:
+            found.append(names)
+    return found
+
+
 def _join_slash(line: _Line, out: list[Requirement]) -> None:
     """ "Java/Kotlin" or "Redis / RabbitMQ / Celery" split into one requirement per name is
     one requirement: any of them is enough."""
-    for found in _SLASH.finditer(line.text):
-        names = [n.strip() for n in found.group().split("/")]
+    for found in _slash_lists(line.text):
+        names = [n.strip() for n in found.split("/")]
         members = [m for m in _open(line, out) if _words(m.text) & _words(" ".join(names))]
         first = next((m for m in members if _words(names[0]) <= _words(m.text)), None)
         if first is None or len(members) != len(names) or names[1] in first.text:
@@ -372,6 +390,8 @@ def _join_slash(line: _Line, out: list[Requirement]) -> None:
 
 def _join_examples(line: _Line, out: list[Requirement], ranked: bool) -> None:
     for text, names in _example_lists(line):
+        if len(text) > MAX_LINE:
+            continue
         inside = _words(text)
         members = [m for m in _open(line, out) if _words(m.text) <= inside]
         if not members:
@@ -413,16 +433,18 @@ def _example_lists(line: _Line) -> list[tuple[str, list[str]]]:
 
 def _names(text: str) -> list[str]:
     """The named things in a list: a capital letter, a digit or a known skill."""
-    names: list[str] = []
+    names: dict[str, None] = {}
     for part in (p.strip() for p in _BETWEEN.split(text)):
         named = re.search(r"[A-Z0-9]", part) or is_known(part)
-        if part and named and len(part.split()) <= MAX_NAME_WORDS and part not in names:
-            names.append(part)
-    return names
+        if part and named and len(part.split()) <= MAX_NAME_WORDS:
+            names[part] = None
+    return list(names)
 
 
 def _join(line: _Line, out: list[Requirement]) -> None:
     """One requirement for "A, B, or C": meeting any of them is enough."""
+    if len(line.text) > MAX_LINE:
+        return
     if not _EITHER_OR.search(line.text) or re.search(r"\band\b", line.text, re.I):
         return
     members = _open(line, out)
@@ -444,7 +466,11 @@ def _main_duties(lines: Sequence[_Line], out: Sequence[Requirement]) -> list[Req
         text = line.text
         if len(found) == MAX_DUTIES:
             break
-        if not line.duty or not MIN_WORDS <= len(text.split()) <= MAX_DUTY_WORDS:
+        if (
+            len(text) > MAX_LINE
+            or not line.duty
+            or not MIN_WORDS <= len(text.split()) <= MAX_DUTY_WORDS
+        ):
             continue
         if _STATEMENT.match(text):
             continue

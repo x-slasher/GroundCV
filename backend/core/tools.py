@@ -26,6 +26,7 @@ from core.analyze import analyze, ingest_notes, load_configured_reranker, read_j
 from core.budget import ContextTooLarge, estimate_tokens, fits
 from core.config import Settings
 from core.extract import extract_facts, extraction_key
+from core.files import copy_limited
 from core.gaps import (
     GapItem,
     ParsedBatch,
@@ -33,6 +34,7 @@ from core.gaps import (
     apply_correction,
     bare_reply,
     check_conflicts,
+    confirmed_name,
     count_choice,
     declines,  # noqa: F401  (the chat takes it from here)
     gap_items,
@@ -47,7 +49,14 @@ from core.gaps import (
     taken_back,
 )
 from core.ingest.pipeline import IngestResult, ingest
-from core.jd import JDCheck, company_name, likely_company, role_title
+from core.jd import (
+    JDCheck,
+    company_name,
+    likely_company,
+    role_title,
+    sanitise,
+    strip_invisible,
+)
 from core.keys import skill_key
 from core.llm import LLMClient, build_messages
 from core.match import MatchConfig
@@ -81,6 +90,7 @@ from core.score import OTHER_CATEGORIES, compute_score
 from core.store.history import SAVE_SETTING, ChatHistory, delete_saved_chats
 from core.store.profile import Profile
 from core.store.session import CorrectionRecord, Reading, SessionState, SessionStore
+from core.synonyms import find_terms
 from core.years import evaluate_years
 
 log = logging.getLogger(__name__)
@@ -93,6 +103,7 @@ __all__ = [
     "answers_questions",
     "bare_reply",
     "build_questions",
+    "copy_limited",
     "count_choice",
     "keeps_the_facts",
     "none_of_them",
@@ -100,6 +111,7 @@ __all__ = [
     "plain_name",
     "reply_to_open",
     "same_ask",
+    "strip_invisible",
 ]
 
 
@@ -519,7 +531,7 @@ class RecordAnswersTool(Tool):
                 # an answer to another question, and that skill was noted.
                 about_these = [q for q, _ in parts] if asking else []
                 more = await parse_answers(
-                    read.rest, items, ctx.llm, others, exempt, about_these, asked_last
+                    read.rest, items, ctx.llm, others, exempt, about_these, asked_last, _bank(ctx)
                 )
                 known = {a.item_number for a in batch.answers}
                 more.answers = batch.answers + [
@@ -528,7 +540,7 @@ class RecordAnswersTool(Tool):
                 batch = more
         elif batch is None:
             batch = await parse_answers(
-                data.message, items, ctx.llm, others, exempt, waiting, asked_last
+                data.message, items, ctx.llm, others, exempt, waiting, asked_last, _bank(ctx)
             )
         if pending and not exempt:
             _place_reply(state, batch, data.message, _bank(ctx))
@@ -1198,7 +1210,7 @@ def _addition_sources(answer: Answer, item: ProposedAddition, bank: FactBank) ->
         answer.scale,
         answer.when,
         answer.where,
-        answer.requirement_text,
+        confirmed_name(answer),
         anchor.text if anchor else "",
     ]
     return [s for s in sources if s]
@@ -1227,7 +1239,6 @@ class ReviseAdditionTool(Tool):
 
     async def run(self, ctx: ToolContext, state: SessionState, data: ReviseInput) -> ReviseOutput:
         from core.additions import DraftReply, _answer_block, _role_label
-        from core.jd import strip_invisible
         from core.verify import check_draft, verify_line
 
         live = [i for i in state.approved if i.number not in state.removed_additions]
@@ -1350,7 +1361,7 @@ def _letter_needs(state: SessionState) -> list[str]:
 async def _letter(
     kind: str, ctx: ToolContext, state: SessionState, data: LetterInput
 ) -> LetterOutput:
-    from core.letters import read_addressee, save_cover_letter, write_letter
+    from core.letters import looks_like_name, read_addressee, save_cover_letter, write_letter
 
     named, manager, unknown = read_addressee(data.company)
     if (
@@ -1360,6 +1371,8 @@ async def _letter(
     ):
         named = data.suggested  # "yes, but I don't know the manager's name"
     company = named or state.company or ""
+    if not named and company == company_name(state.jd_text or "") and not looks_like_name(company):
+        company = ""  # the post's text, not a name: ask, as when it names none
     if named:
         state.company = named
     if not company and not unknown:  # "I don't know": write without a name
@@ -1444,6 +1457,93 @@ _USER_CLAIM = re.compile(
     r"your (experience|background|skills?|work|expertise|track record|existing))\b",
     re.I,
 )
+# "If you have worked with X, say so", "explain how you would test it": what comes after these
+# words is a condition or a question, not a statement.
+_CONDITION = re.compile(
+    r"\b(?:if|unless|whether|when|whenever|once|before|after|until|in case|"
+    r"how|what|why|where|which)\s+(?:\w+\s+){0,2}?(?:you|your|you're|you've)\b[^,;:.!?]*",
+    re.I,
+)
+_ASKS = re.compile(
+    r"^\W*(?:have|has|do|does|did|are|is|were|was|can|could|would|will|should|what|which|"
+    r"who|when|where|why|how)\b[^.!]*\?\W*$",
+    re.I,
+)
+# After "you": advice, a plan or a wish, never something the person has done or is.
+_ADVICE = (
+    r"(?:can|could|should|may|might|will|would|must|shall|need|needn't|want|wish|like|prefer|"
+    r"cannot|can't|couldn't|won't|wouldn't|shouldn't|don't|do not|have (?:to|time|questions?)|"
+    r"are (?:asked|applying|interviewing|unsure|nervous|ready|asking|looking|likely)|"
+    r"get|go|apply|prepare|practi[cs]e|ask|answer|say|tell|talk|explain|mention|describe|show|"
+    r"send|write|join|start|feel|think|decide|choose|see|read|find|plan|meet|speak (?:to|with)|"
+    r"and|or|to|in|on|at|for|with|about|from|as|by|the|a|an|through|during|than|more|"
+    r"how|what|why|if|when|whether|some|any|here|there|because|is|was)\b"
+)
+_YOU_STATES = re.compile(
+    r"\byou(?:'re|'ve|\s+(?:(?:also|already|really|clearly|currently|still|just|always|often|"
+    rf"personally|certainly|probably)\s+)*(?!{_ADVICE})[a-z][\w'-]*)",
+    re.I,
+)
+_YOU_ARE_ADVISED = re.compile(
+    r"\byou(?:'re|\s+are)\s+(?:asked|applying|interviewing|unsure|nervous|ready|asking|looking|"
+    r"likely|unlikely|keen|interested|excited|curious|proud|expected)\b|"
+    r"\byou(?:'ve|\s+have)\s+(?:to|time|questions?)\b",
+    re.I,
+)
+# "Think of a time you solved a hard problem": it names nothing the person did.
+_ANY_EXAMPLE = re.compile(
+    r"\b(?:parts?|times?|projects?|work|things?|examples?|stor(?:y|ies)|results?|skills?|tasks?|"
+    r"something|anything|everything|problems?|situations?|moments?|areas?|points?|questions?|"
+    r"people|those|ones?)(?:\s+of\s+the\s+\w+)?\s+(?:(?:that|where|when|which)\s+)?you\b[^,;:.!?]*",
+    re.I,
+)
+_NAMES_SOMETHING = re.compile(r"\d|(?<=\w\s)(?!I\b)[A-Z]")
+_POSSESSION = (
+    r"(?:certifi\w+|degrees?|diploma|ph\.?d|doctorate|bachelor\w*|master\w*|years?|experience|"
+    r"background|expertise|achievements?|track record|leadership|promotions?|awards?)"
+)
+_YOURS = re.compile(rf"\b(?:your|my)\s+(?:[\w+#./'-]+\s+){{0,4}}?{_POSSESSION}\b", re.I)
+# "Your Kafka work stands out": as the subject it is a statement, unless it is about the
+# application itself.
+_YOUR_SUBJECT = re.compile(
+    r"(?:^|[,;:]\s+(?:and\s+|but\s+)?|\b(?:because|since|that)\s+)\W*(?:your|my)\s+(?!(?:\w+\s+){0,2}?"
+    r"(?:answers?|cv|resume|letter|email|application|interview|interviewers?|goal|aim|questions?|"
+    r"salary|next|first|best|main|chances?|advice|suggestion|examples?|stor(?:y|ies)|turn)\b)",
+    re.I,
+)
+_LEARNING = re.compile(
+    r"^\W*(?:get|earn|take|refresh|brush|build|improve|learn|study|consider|work on|update)\b", re.I
+)
+# First person: an answer the person is meant to say about themselves.
+_I_STATE = re.compile(
+    r"(?<!\w)(?<!\w')(?:I've|(?:I|l)(?:'m|\s+(?:also\s+|already\s+|really\s+)?)(?!\s*(?:would|will|can|could|"
+    r"cannot|can't|don't|do not|suggest|recommend|think|advise|see|want|hope|believe|look|"
+    r"(?:am\s+)?(?:excited|interested|keen|happy|glad|eager|curious|looking|applying|not|sorry))\b)"
+    r"[a-z])",
+)
+_THEY_STATE = re.compile(
+    r"\b(?:the|this)\s+(?:candidate|applicant)\s+(?:has|holds|is|was|led|worked|built|knows)\b",
+    re.I,
+)
+
+
+def states_about_user(sentence: str) -> bool:
+    """The sentence says something about the person: "You're an expert", "You worked at X",
+    "your ten years of Y", "I led a team" in a sample answer. Conditions, questions and plain
+    advice say nothing about them."""
+    from core.verify import fold_lookalikes
+
+    text = fold_lookalikes(sentence)
+    if _ASKS.match(text):
+        return False
+    text = _YOU_ARE_ADVISED.sub("you can", _CONDITION.sub(" ", text)).strip()
+    if not _NAMES_SOMETHING.search(text) and not find_terms(text):
+        text = _ANY_EXAMPLE.sub(" ", text)
+    if any(p.search(text) for p in (_YOU_STATES, _I_STATE, _THEY_STATE, _YOUR_SUBJECT)):
+        return True
+    if _LEARNING.match(text):
+        return False
+    return bool(_USER_CLAIM.search(text) or _YOURS.search(text))
 
 
 CAREER_OUTPUT_TOKENS = 500
@@ -1461,7 +1561,7 @@ def career_messages(
     (hard rule 11); if even that does not fit, the client raises `ContextTooLarge`."""
     variables = {
         "profile": profile_summary or "(empty)",
-        "job_description": jd_text or "(no job post yet)",
+        "job_description": sanitise(jd_text) or "(no job post yet)",
         "user_message": question,
     }
     messages = build_messages("career", variables)
@@ -1497,7 +1597,7 @@ async def answer_career(
     nli = load_configured_nli(settings)
     kept, removed = [], 0
     for sentence in re.split(r"(?<=[.!?])\s+", " ".join(reply.text.split())):
-        if sentence and _USER_CLAIM.search(sentence):
+        if sentence and states_about_user(sentence):
             verdict = await verify_line(
                 sentence,
                 [profile_summary],

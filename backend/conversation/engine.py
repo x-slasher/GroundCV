@@ -14,7 +14,6 @@ import asyncio
 import contextlib
 import logging
 import re
-import shutil
 import sqlite3
 import traceback
 from collections.abc import AsyncIterator, Callable, Iterator, Sequence
@@ -26,9 +25,9 @@ from pydantic import BaseModel
 import core.tracing as tracing
 from conversation import reply as replies
 from conversation import rules, wording
-from conversation.agent import AGENT_STATES, AgentResult, can_build, run_loop
+from conversation.agent import AGENT_STATES, AgentResult, can_build, cv_bullets, run_loop
 from conversation.context import add_turn, rewrite_references
-from conversation.router import Intent, route
+from conversation.router import CONFIRM_KINDS, Intent, route, says_yes
 from conversation.states import State
 from core.budget import ContextTooLarge
 from core.llm import LLMError
@@ -38,6 +37,7 @@ from core.tools import (
     ToolContext,
     bare_reply,
     call_tool,
+    copy_limited,
     declines,
     plain_name,
 )
@@ -55,6 +55,22 @@ NONE_QUICK = "I have none of the missing ones"
 BUILD_QUICK = "Go ahead"
 _DROP = re.compile(r"\b(?:drop|remove|delete)\s+bullet\s+(\d+)", re.I)
 _FORMAT = re.compile(r"\b(pdf|docx|word)\b", re.I)
+_EDITS = re.compile(r"\b(?:remove|drop|delete|change)\s+\d", re.I)
+COMMAND_MAX_WORDS = 40  # a longer message is a text, not a command about tracked changes
+NOT_APPROVED_REPLY = (
+    "These lines still wait for your OK. Say approve to add them, or tell me what to change."
+)
+_APPROVAL = (
+    r"(?:approved?|go(?:\s+ahead)?|continue|proceed|ok(?:ay)?|yes|yeah|yep|yup|sure|fine|good|"
+    r"great|perfect|happy\s+with|do\s+it|"
+    r"(?:build|make|create|generate|use|add|keep)\s+(?:it|them|these|those|all|the|my))"
+)
+_APPROVES = re.compile(rf"\b{_APPROVAL}\b", re.I)
+_DISAPPROVES = re.compile(
+    rf"(?:\b(?:don'?t|do\s+not|never|not|cannot|can'?t)\s+(?:\w+\s+){{0,2}}{_APPROVAL}\b)"
+    r"|\bunhappy\b",
+    re.I,
+)
 
 
 DECLINE_REPLIES = {
@@ -97,6 +113,44 @@ def _place(exc: BaseException) -> str:
     return f"{Path(frames[-1].filename).name}:{frames[-1].lineno}" if frames else "unknown"
 
 
+def _last_message(state: SessionState) -> str:
+    """The user's latest message as they sent it."""
+    return next((t["text"] for t in reversed(state.turns) if t.get("role") == "user"), "")
+
+
+def _user_approves(text: str) -> bool:
+    """The user's own words accept the lines shown. The model's reading alone never does."""
+    text = text.replace("\u2019", "'")
+    return bool(_APPROVES.search(text)) and not _DISAPPROVES.search(text)
+
+
+def _deletes(pending: dict | None) -> bool:
+    return (pending or {}).get("kind") in CONFIRM_KINDS
+
+
+# "Remove only the first": a yes to some of the bullets shown, not to all of them.
+_SOME_OF_THEM = re.compile(
+    r"\d|\b(?:only|except|other\s+than|apart\s+from|first|second|third|last|one)\b", re.I
+)
+
+
+def _confirmed(pending: dict, text: str) -> bool:
+    """The user's own words say yes to the whole question."""
+    some = pending.get("kind") == "drop_bullets" and _SOME_OF_THEM.search(text)
+    return says_yes(text) and not some
+
+
+def _confirm_question(pending: dict) -> str:
+    if pending["kind"] == "drop_bullets":
+        what = "this bullet" if len(pending["lines"]) == 1 else "these bullets"
+        return f"This removes {what} of your own CV:\n" + "\n".join(pending["lines"]) + "\nRemove?"
+    if pending["kind"] == "forget":
+        return f"Forget everything you told me about {pending['skill']}?"
+    return (
+        "This deletes your stored CV, facts, answers, settings and saved chats. Delete everything?"
+    )
+
+
 def _post(state: SessionState) -> str | None:
     return state.jd_waiting or state.jd_text
 
@@ -107,6 +161,7 @@ class Engine:
         self._running: dict[str, asyncio.Task] = {}
         self._tasks: set[asyncio.Task] = set()  # a step may outlive its reader (Stage 14)
         self._busy: set[str] = set()
+        self._has_jd = self._only = False  # about the message being handled
         self.last_agent: AgentResult | None = None  # the last loop's outcome (evals, tests)
 
     # -- public ---------------------------------------------------------------
@@ -332,7 +387,21 @@ class Engine:
             if not any(i.intent in ("answer", "skip") for i in intents):
                 state.asked, state.asked_items = "", []  # a later "yes" answers something else
             self._has_jd = any(i.intent == "new_jd" for i in intents)
+            self._only = len(intents) == 1
+            if _deletes(state.pending) and not any(i.intent == "confirm" for i in intents):
+                state.pending = None  # a later "go ahead" answers something else
+            shown = state.conv_state == State.PROPOSE_ADDITIONS
+            asked = state.pending
             for intent in intents:
+                # What this turn only just asked or showed waits for the user's next message.
+                if intent.intent == "confirm" and state.pending != asked:
+                    continue
+                if (
+                    intent.intent in ("approve", "edit_request")
+                    and state.conv_state == State.PROPOSE_ADDITIONS
+                    and not shown
+                ):
+                    continue
                 await self._dispatch(intent, state, message, emit)
         except asyncio.CancelledError:
             asyncio.current_task().uncancel()  # type: ignore[union-attr]
@@ -368,7 +437,12 @@ class Engine:
     ) -> None:
         name = intent.intent
         text = intent.text or message
-        if rules.refuses_tracked_changes(message) and name not in ("new_jd",):
+        if (
+            name not in ("new_cv", "new_jd")
+            and not self._has_jd  # the words of a job post are no command
+            and len(message.split()) <= COMMAND_MAX_WORDS
+            and rules.refuses_tracked_changes(message)
+        ):
             state.analysis_only = True
             self._reply(emit, state, rules.TRACKED_NO)
             return
@@ -383,11 +457,14 @@ class Engine:
     async def _on_new_cv(self, intent: Intent, state: SessionState, text: str, emit: Emit) -> None:
         folder = self.ctx.settings.home_dir / "sessions" / state.session_id / "uploads"
         folder.mkdir(parents=True, exist_ok=True)
-        copy = folder / Path(intent.path).name
-        shutil.copyfile(intent.path, copy)  # never touch the user's file (hard rule 4)
+        copy = folder / Path(intent.path).name  # never touch the user's file (hard rule 4)
+        limit = self.ctx.settings.max_upload_mb
+        if not await asyncio.to_thread(copy_limited, Path(intent.path), copy, limit * 1024 * 1024):
+            # Stops the turn, so a job post sent with it is not scored against an older CV.
+            raise PreconditionFailed(f"I can't use that file. A CV can be {limit} MB at most.")
         state.new_cv = str(copy)
         state.cv_path = str(copy)
-        if getattr(self, "_has_jd", False):
+        if self._has_jd:
             return  # the job post in the same message starts the analysis
         jd = state.jd_waiting or state.jd_text
         if jd:
@@ -633,19 +710,20 @@ class Engine:
             await self._propose(state, emit)
             return
         if current == State.PROPOSE_ADDITIONS:
+            if not _user_approves(_last_message(state) or text):
+                self._reply(emit, state, NOT_APPROVED_REPLY)
+                emit(Event(type="quick_replies", options=["Approve", "Edit"]))
+                return
             self._set_format(state, text)
+            # "remove 2, approve the rest" has its own step for the 2.
+            own = "approv" in text.lower() and (self._only or not _EDITS.search(text))
             out = await self._tool(
-                state,
-                "approve_additions",
-                {"message": text if "approv" in text.lower() else "approve"},
+                state, "approve_additions", {"message": text if own else "approve"}
             )
             if out.problems:
                 self._reply(emit, state, " ".join(out.problems))
                 return
             await self._build(state, emit)
-            return
-        if state.pending and state.pending.get("kind") in ("forget", "delete"):
-            await self._on_confirm(Intent(intent="confirm", option="yes"), state, text, emit)
             return
         self._reply(emit, state, "There's nothing waiting for approval right now.")
 
@@ -680,9 +758,12 @@ class Engine:
             return
         drops = [int(n) for n in _DROP.findall(text)]
         if drops and current in (State.DELIVERED, State.REVISING):
-            state.drop_bullets = sorted(set(state.drop_bullets) | set(drops))
-            self._move(state, State.REVISING)
-            await self._build(state, emit)
+            said = _last_message(state) or text
+            short = len(said.split()) <= COMMAND_MAX_WORDS
+            if short and set(drops) <= {int(n) for n in _DROP.findall(said)}:
+                await self._rebuild(state, {"drop_bullets": drops}, emit)
+            else:  # the model's words, not the user's
+                self._ask_to_drop(state, {"drop_bullets": drops}, emit)
             return
         if self.ctx.settings.agent and (current in AGENT_STATES or can_build(state)):
             if rules.is_title_change(text):  # declined in code before the loop
@@ -699,9 +780,7 @@ class Engine:
         (conversation/agent.py). The ending is decided here, in code: the approval card when
         something new was recorded, one build after a rewording or removal, the question, the
         fixed decline text, or the fallback reply."""
-        user_message = next(
-            (t["text"] for t in reversed(state.turns) if t.get("role") == "user"), text
-        )
+        user_message = _last_message(state) or text
         emit(Event(type="progress", text="Working on your change..."))
 
         async def call(name: str, payload: dict) -> Any:
@@ -727,11 +806,12 @@ class Engine:
         await self._agent_end(state, result, emit)
 
     async def _agent_end(self, state: SessionState, result: AgentResult, emit: Emit) -> None:
+        noted = "I saved what you told me. " if result.saved or result.changed else ""
         if result.end == "decline":
-            self._reply(emit, state, DECLINE_REPLIES[result.decline])
+            self._reply(emit, state, noted + DECLINE_REPLIES[result.decline])
             return
         if result.end == "ask":
-            self._reply(emit, state, result.question)
+            self._reply(emit, state, noted + result.question)
             return
         if result.saved or result.changed:
             if result.followup or result.clarification:
@@ -748,18 +828,10 @@ class Engine:
         if result.notes:
             self._reply(emit, state, " ".join(result.notes))
         if result.end == "build" and result.build is not None:
-            args = result.build
-            if args.get("remove"):
-                state.removed_additions = sorted(set(state.removed_additions) | set(args["remove"]))
-            if args.get("drop_bullets"):
-                state.drop_bullets = sorted(set(state.drop_bullets) | set(args["drop_bullets"]))
-            if args.get("format"):
-                state.format = args["format"]
-            if State(state.conv_state) != State.BUILDING:
-                self._move(state, State.REVISING)
-            await self._build(
-                state, emit, **({"keep_extra_page": True} if args.get("keep_extra_page") else {})
-            )
+            if set(result.build.get("drop_bullets", [])) - set(state.drop_bullets):
+                self._ask_to_drop(state, result.build, emit, revised=result.revised)
+            else:
+                await self._rebuild(state, result.build, emit)
             return
         if result.revised and can_build(state):
             if State(state.conv_state) != State.BUILDING:
@@ -768,6 +840,35 @@ class Engine:
             return
         if not result.notes:
             self._reply(emit, state, rules.AGENT_FALLBACK)
+
+    def _ask_to_drop(
+        self, state: SessionState, args: dict, emit: Emit, *, revised: bool = False
+    ) -> None:
+        """Show the CV's own bullets a rebuild would take out and wait for a yes. The model
+        picked them, and it also reads the job post."""
+        new = set(args["drop_bullets"]) - set(state.drop_bullets)
+        bullets = cv_bullets(self.ctx.profile.load_fact_bank())
+        lines = [f'  {n}. {at + ": " if at else ""}"{text}"' for n, at, text in bullets if n in new]
+        if len(lines) < len(new):
+            self._reply(emit, state, rules.AGENT_FALLBACK)
+            return
+        state.pending = {"kind": "drop_bullets", "args": args, "lines": lines, "revised": revised}
+        self._reply(emit, state, _confirm_question(state.pending))
+        emit(Event(type="quick_replies", options=["Yes", "No"]))
+
+    async def _rebuild(self, state: SessionState, args: dict, emit: Emit) -> None:
+        """Build again with the changes of one request."""
+        if args.get("remove"):
+            state.removed_additions = sorted(set(state.removed_additions) | set(args["remove"]))
+        if args.get("drop_bullets"):
+            state.drop_bullets = sorted(set(state.drop_bullets) | set(args["drop_bullets"]))
+        if args.get("format"):
+            state.format = args["format"]
+        if State(state.conv_state) != State.BUILDING:
+            self._move(state, State.REVISING)
+        await self._build(
+            state, emit, **({"keep_extra_page": True} if args.get("keep_extra_page") else {})
+        )
 
     # -- building ---------------------------------------------------------------
 
@@ -944,19 +1045,14 @@ class Engine:
     async def _on_forget(self, intent: Intent, state: SessionState, text: str, emit: Emit) -> None:
         skill = intent.option or re.sub(r"(?i)^\s*forget\s+(about\s+)?", "", text).strip(" .?!")
         state.pending = {"kind": "forget", "skill": skill}
-        self._reply(emit, state, f"Forget everything you told me about {skill}?")
+        self._reply(emit, state, _confirm_question(state.pending))
         emit(Event(type="quick_replies", options=["Yes", "No"]))
 
     async def _on_delete_profile(
         self, intent: Intent, state: SessionState, text: str, emit: Emit
     ) -> None:
         state.pending = {"kind": "delete"}
-        self._reply(
-            emit,
-            state,
-            "This deletes your stored CV, facts, answers, settings and saved chats. "
-            "Delete everything?",
-        )
+        self._reply(emit, state, _confirm_question(state.pending))
         emit(Event(type="quick_replies", options=["Yes, delete", "No"]))
 
     async def _on_profile_edit(
@@ -967,6 +1063,10 @@ class Engine:
     async def _on_confirm(self, intent: Intent, state: SessionState, text: str, emit: Emit) -> None:
         pending = state.pending or {}
         yes = (intent.option or text).strip().lower().startswith(("y", "ok", "sure", "delete"))
+        if yes and _deletes(pending) and not _confirmed(pending, _last_message(state) or text):
+            self._reply(emit, state, _confirm_question(pending))
+            emit(Event(type="quick_replies", options=["Yes", "No"]))
+            return
         state.pending = None
         if pending.get("kind") == "forget":
             if yes:
@@ -980,6 +1080,17 @@ class Engine:
                 )
             else:
                 self._reply(emit, state, "OK, I'll keep it.")
+            return
+        if pending.get("kind") == "drop_bullets":
+            args = pending["args"]
+            if not yes:
+                args = {k: v for k, v in args.items() if k != "drop_bullets"}
+                more = bool(args) or pending["revised"]
+                done = "OK, I'll keep your bullets."
+                self._reply(emit, state, done + (" I'll do the rest." if more else ""))
+                if not more:
+                    return
+            await self._rebuild(state, args, emit)
             return
         if pending.get("kind") == "delete":
             if yes:

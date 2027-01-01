@@ -6,7 +6,8 @@ Shared by the ingest modules. Pure functions over lxml elements; no I/O.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from collections.abc import Iterator
+from dataclasses import dataclass, field, replace
 
 from lxml import etree
 
@@ -35,6 +36,7 @@ def qn(tag: str) -> str:
 W_P, W_R, W_T, W_TBL, W_TR, W_TC = (qn(f"w:{t}") for t in ("p", "r", "t", "tbl", "tr", "tc"))
 W_SDT, W_SDTCONTENT, W_BODY = qn("w:sdt"), qn("w:sdtContent"), qn("w:body")
 W_PPR, W_RPR, W_TXBX = qn("w:pPr"), qn("w:rPr"), qn("w:txbxContent")
+W_SHD = qn("w:shd")
 W_HYPERLINK, W_CUSTOMXML = qn("w:hyperlink"), qn("w:customXml")
 MC_ALT, MC_CHOICE, MC_FALLBACK = qn("mc:AlternateContent"), qn("mc:Choice"), qn("mc:Fallback")
 W_VAL = qn("w:val")
@@ -55,6 +57,64 @@ def on(el: etree._Element | None) -> bool | None:
 
 
 # ---------------------------------------------------------------------------
+# Theme colours
+
+# Names used in styles and runs, and in drawings, for the colours of a theme part. The first
+# group goes through the colour mapping in the settings part.
+_MAPPED = {
+    "background1": "bg1", "text1": "t1", "background2": "bg2", "text2": "t2",
+    "bg1": "bg1", "tx1": "t1", "bg2": "bg2", "tx2": "t2",
+}  # fmt: skip
+_MAP_DEFAULT = {"bg1": "light1", "t1": "dark1", "bg2": "light2", "t2": "dark2"}
+_THEME_TAGS = {
+    "light1": "lt1", "dark1": "dk1", "light2": "lt2", "dark2": "dk2",
+    "hyperlink": "hlink", "followedHyperlink": "folHlink",
+}  # fmt: skip
+_SYSTEM_COLORS = {"window": "FFFFFF", "windowText": "000000"}
+_HEX = re.compile(r"[0-9A-Fa-f]{6}")
+LIGHT_FILL = 0xD0  # mean channel value from which white text on it cannot be read
+
+
+@dataclass
+class Theme:
+    colors: dict[str, str] = field(default_factory=lambda: {"lt1": "FFFFFF", "dk1": "000000"})
+    mapping: dict[str, str] = field(default_factory=lambda: dict(_MAP_DEFAULT))
+
+    @classmethod
+    def from_xml(cls, theme: etree._Element | None, settings: etree._Element | None) -> Theme:
+        out = cls()
+        scheme = next(theme.iter(qn("a:clrScheme")), None) if theme is not None else None
+        for slot in scheme if scheme is not None else ():
+            rgb, system = slot.find(qn("a:srgbClr")), slot.find(qn("a:sysClr"))
+            value = rgb.get("val") if rgb is not None else None
+            if system is not None:
+                value = _SYSTEM_COLORS.get(system.get("val", ""), system.get("lastClr"))
+            if value and _HEX.fullmatch(value):
+                out.colors[local(slot.tag)] = value
+        mapping = settings.find(qn("w:clrSchemeMapping")) if settings is not None else None
+        for name in _MAP_DEFAULT if mapping is not None else ():
+            out.mapping[name] = mapping.get(qn(f"w:{name}")) or out.mapping[name]
+        return out
+
+    def resolve(self, name: str, tint: str | None = None, shade: str | None = None) -> str | None:
+        """The colour as six hex digits; None when the file does not say what it is."""
+        name = self.mapping[_MAPPED[name]] if name in _MAPPED else name
+        color = self.colors.get(_THEME_TAGS.get(name, name))
+        if color is None:
+            return None
+        channels = [int(color[i : i + 2], 16) for i in (0, 2, 4)]
+        if shade:
+            channels = [round(c * _share(shade)) for c in channels]
+        if tint:
+            channels = [round(255 - (255 - c) * _share(tint)) for c in channels]
+        return "".join(f"{c:02X}" for c in channels)
+
+
+def _share(value: str) -> float:
+    return int(value, 16) / 255 if re.fullmatch(r"[0-9A-Fa-f]{1,2}", value) else 1.0
+
+
+# ---------------------------------------------------------------------------
 # Styles
 
 
@@ -64,18 +124,22 @@ class RunProps:
     vanish: bool = False
     color: str | None = None
     size_half_points: int | None = None
+    theme: tuple[str, str | None, str | None] | None = None  # name, tint, shade
+    theme_white: bool = False  # the theme makes the text white and nothing dark is behind it
 
     def merged(self, rpr: etree._Element | None) -> RunProps:
         if rpr is None:
             return self
-        out = RunProps(self.bold, self.vanish, self.color, self.size_half_points)
+        out = replace(self)
         if (b := on(rpr.find(qn("w:b")))) is not None:
             out.bold = b
         if (v := on(rpr.find(qn("w:vanish")))) is not None:
             out.vanish = v
         color = rpr.find(qn("w:color"))
         if color is not None and color.get(W_VAL):
-            out.color = color.get(W_VAL)
+            out.color, out.theme = color.get(W_VAL), None
+        if color is not None and (name := color.get(qn("w:themeColor"))):
+            out.theme = (name, color.get(qn("w:themeTint")), color.get(qn("w:themeShade")))
         size = rpr.find(qn("w:sz"))
         if size is not None and (size.get(W_VAL) or "").isdigit():
             out.size_half_points = int(size.get(W_VAL))
@@ -90,6 +154,7 @@ class Style:
     based_on: str | None
     ppr: etree._Element | None
     rpr: etree._Element | None
+    fills: list[etree._Element] = field(default_factory=list)  # every w:shd of a table style
 
 
 _HEADING_NAME = re.compile(r"^(heading \d|title|subtitle)$", re.I)
@@ -100,10 +165,11 @@ class StyleSheet:
     styles: dict[str, Style] = field(default_factory=dict)
     defaults: RunProps = field(default_factory=RunProps)
     default_paragraph: str | None = None
+    theme: Theme = field(default_factory=Theme)
 
     @classmethod
-    def from_xml(cls, root: etree._Element | None) -> StyleSheet:
-        sheet = cls()
+    def from_xml(cls, root: etree._Element | None, theme: Theme | None = None) -> StyleSheet:
+        sheet = cls(theme=theme or Theme())
         if root is None:
             return sheet
         rpr_default = root.find(f"{qn('w:docDefaults')}/{qn('w:rPrDefault')}/{W_RPR}")
@@ -118,6 +184,7 @@ class StyleSheet:
                 based_on=based.get(W_VAL) if based is not None else None,
                 ppr=el.find(W_PPR),
                 rpr=el.find(W_RPR),
+                fills=list(el.iter(W_SHD)) if el.get(qn("w:type")) == "table" else [],
             )
             sheet.styles[sid] = style
             if style.type == "paragraph" and el.get(qn("w:default")) in ("1", "true"):
@@ -147,7 +214,104 @@ class StyleSheet:
             props = props.merged(style.rpr)
         for style in reversed(self.chain(r_style)):
             props = props.merged(style.rpr)
-        return props.merged(direct)
+        props = props.merged(direct)
+        if props.theme and is_near_white(self.theme.resolve(*props.theme)):
+            props = replace(props, theme_white=not self._on_dark(p_style, r_style, direct))
+        return props
+
+    # -- what is behind a run ----------------------------------------------
+
+    def _on_dark(
+        self, p_style: str | None, r_style: str | None, direct: etree._Element | None
+    ) -> bool:
+        """True when the nearest background is dark enough for white text. Without direct
+        formatting only the styles are known."""
+        return next((d for d in self._behind(p_style, r_style, direct) if d is not None), False)
+
+    def _behind(
+        self, p_style: str | None, r_style: str | None, direct: etree._Element | None
+    ) -> Iterator[bool | None]:
+        """Backgrounds from the run outwards: True dark, False light, None nothing drawn."""
+        p_chain = self.chain(p_style or self.default_paragraph)
+        for rpr in (direct, *(s.rpr for s in self.chain(r_style)), *(s.rpr for s in p_chain)):
+            if rpr is not None:
+                mark = rpr.find(qn("w:highlight"))
+                if mark is not None and mark.get(W_VAL) != "none":
+                    yield mark.get(W_VAL) != "white"
+                yield self._shading(rpr.find(W_SHD))
+        styled = [self._shading(s.ppr.find(W_SHD)) for s in p_chain if s.ppr is not None]
+        own_paragraph = True
+        for el in direct.iterancestors() if direct is not None else ():
+            if el.tag == W_P:
+                yield self._shading(el.find(f"{W_PPR}/{W_SHD}"))
+                if own_paragraph:
+                    yield from styled
+                    own_paragraph = False
+            elif el.tag == W_TC:
+                yield self._shading(el.find(f"{qn('w:tcPr')}/{W_SHD}"))
+            elif el.tag == W_TBL:
+                yield self._shading(el.find(f"{qn('w:tblPr')}/{W_SHD}"))
+                named = el.find(f"{qn('w:tblPr')}/{qn('w:tblStyle')}")
+                table = self.chain(named.get(W_VAL) if named is not None else None)
+                # Which cells a table style colours is not worked out: one dark one is enough.
+                yield any(self._shading(shd) for s in table for shd in s.fills) or None
+            elif el.tag == qn("wps:wsp"):
+                yield self._shape_fill(el)
+            elif isinstance(el.tag, str) and el.tag.startswith(f"{{{NS['v']}}}"):
+                yield self._vml_fill(el)
+        if direct is None:
+            yield from styled
+
+    def _dark(self, color: str | None) -> bool:
+        """A colour that cannot be read counts as dark, so that no visible text is lost."""
+        if not color or not _HEX.fullmatch(color):
+            return True
+        return sum(int(color[i : i + 2], 16) for i in (0, 2, 4)) / 3 < LIGHT_FILL
+
+    def _shading(self, shd: etree._Element | None) -> bool | None:
+        if shd is None or shd.get(W_VAL) == "nil":
+            return None
+        if shd.get(W_VAL, "clear") != "clear":
+            if shd.get(W_VAL) != "solid":
+                return True  # a pattern
+            plain, theme = "color", "themeColor"
+        else:
+            plain, theme = "fill", "themeFill"
+        if name := shd.get(qn(f"w:{theme}")):
+            tint, shade = (shd.get(qn(f"w:{theme}{kind}")) for kind in ("Tint", "Shade"))
+            return self._dark(self.theme.resolve(name, tint, shade))
+        value = shd.get(qn(f"w:{plain}"), "auto")
+        if value == "auto":
+            return None if plain == "fill" else True
+        return self._dark(value)
+
+    def _shape_fill(self, shape: etree._Element) -> bool | None:
+        props, style = shape.find(qn("wps:spPr")), shape.find(qn("wps:style"))
+        for el in props if props is not None else ():
+            kind = local(el.tag)
+            if kind == "noFill":
+                return None
+            if kind == "solidFill":
+                return self._drawing_color(el)
+            if kind in ("gradFill", "blipFill", "pattFill", "grpFill"):
+                return True
+        ref = style.find(qn("a:fillRef")) if style is not None else None
+        return self._drawing_color(ref) if ref is not None and ref.get("idx") != "0" else None
+
+    def _drawing_color(self, holder: etree._Element) -> bool:
+        rgb, scheme = holder.find(qn("a:srgbClr")), holder.find(qn("a:schemeClr"))
+        if scheme is not None and len(scheme) == 0:
+            return self._dark(self.theme.resolve(scheme.get("val", "")))
+        return self._dark(rgb.get("val") if rgb is not None else None)
+
+    def _vml_fill(self, shape: etree._Element) -> bool | None:
+        color = shape.get("fillcolor")
+        if not color or shape.get("filled", "t").lower() in ("f", "false"):
+            return None
+        found = re.match(r"\s*#([0-9A-Fa-f]{6})", color)
+        return color.split()[0].lower() not in ("white", "window") and self._dark(
+            found.group(1) if found else None
+        )
 
     def numbering(self, p_style: str | None) -> tuple[str, str] | None:
         for style in self.chain(p_style):
@@ -198,16 +362,68 @@ def paragraph_numbering(p: etree._Element, styles: StyleSheet) -> tuple[str, str
 
 
 def is_near_white(color: str | None) -> bool:
-    """All RGB channels at least 0xF0 (R40). 'auto' and theme-only colours are not white."""
-    if not color or not re.fullmatch(r"[0-9A-Fa-f]{6}", color):
+    """All RGB channels at least 0xF0 (R40). 'auto' is not white."""
+    if not color or not _HEX.fullmatch(color):
         return False
     return all(int(color[i : i + 2], 16) >= 0xF0 for i in (0, 2, 4))
 
 
 def run_hidden(props: RunProps) -> bool:
-    if props.vanish or is_near_white(props.color):
+    if props.vanish or is_near_white(props.color) or props.theme_white:
         return True
     return props.size_half_points is not None and props.size_half_points < 8  # under 4 pt
+
+
+# What a mc:Choice may ask for: the parts of the format that Word 2010 and later draw. Word shows
+# the mc:Fallback for anything else.
+_MS = "http://schemas.microsoft.com/office"
+_SUPPORTED = {
+    NS["wps"],
+    NS["wpg"],
+    f"{_MS}/word/2010/wordml",  # w14
+    f"{_MS}/word/2010/wordprocessingDrawing",  # wp14
+    f"{_MS}/word/2010/wordprocessingCanvas",
+    f"{_MS}/word/2010/wordprocessingInk",
+    f"{_MS}/word/2012/wordml",  # w15
+    f"{_MS}/word/2012/wordprocessingDrawing",
+    f"{_MS}/word/2015/wordml/symex",  # w16se, emoji
+    f"{_MS}/drawing/2010/main",  # a14
+    f"{_MS}/drawing/2014/chartex",
+    f"{_MS}/drawing/2015/9/8/chartex",
+    f"{_MS}/drawing/2016/ink",
+    f"{_MS}/drawing/2017/model3d",
+}
+
+
+def shown_branch(alt: etree._Element) -> etree._Element | None:
+    """The branch of a mc:AlternateContent that Word shows: the first mc:Choice whose
+    namespaces it knows, else the mc:Fallback."""
+    for choice in alt.findall(MC_CHOICE):
+        needed = choice.get("Requires", "").split()
+        if needed and all(choice.nsmap.get(prefix) in _SUPPORTED for prefix in needed):
+            return choice
+    return alt.find(MC_FALLBACK)
+
+
+def _not_shown(el: etree._Element, stop: etree._Element) -> bool:
+    """True inside a branch that Word does not show, below `stop`."""
+    child, node = el, el.getparent()
+    while node is not None and child is not stop:
+        if node.tag == MC_ALT and shown_branch(node) is not child:
+            return True
+        child, node = node, node.getparent()
+    return False
+
+
+def _alternates(p: etree._Element) -> Iterator[tuple[etree._Element, etree._Element | None]]:
+    """Each mc:AlternateContent of the paragraph itself, with the branch that is shown."""
+    for alt in p.iter(MC_ALT):
+        if _owner_paragraph(alt) is p:
+            yield alt, shown_branch(alt)
+
+
+def _all_text(el: etree._Element) -> str:
+    return "".join(t.text or "" for t in el.iter(W_T))
 
 
 # Subtrees that never contribute visible paragraph text.
@@ -259,6 +475,11 @@ def paragraph_text(p: etree._Element, styles: StyleSheet) -> TextResult:
     def visit(el: etree._Element) -> None:
         for child in el:
             tag = child.tag
+            if tag == MC_ALT:
+                branch = shown_branch(child)
+                if branch is not None:
+                    visit(branch)
+                continue
             if not isinstance(tag, str) or tag in _SKIP:
                 continue
             if tag == W_R:
@@ -285,6 +506,13 @@ def paragraph_text(p: etree._Element, styles: StyleSheet) -> TextResult:
                 visit(child)
 
     visit(p)
+    for alt, branch in _alternates(p):
+        shown = _all_text(branch) if branch is not None else ""
+        for choice in alt.findall(MC_CHOICE):
+            text = _all_text(choice)
+            if choice is not branch and text.strip() and text != shown:
+                result.hidden_chars += len(text)
+                result.hidden_runs += 1
     result.text = "".join(parts)
     return result
 
@@ -318,6 +546,17 @@ def _owner_paragraph(el: etree._Element) -> etree._Element | None:
     return None
 
 
+def _in_dead_choice(el: etree._Element, p: etree._Element) -> bool:
+    """True inside a mc:Choice that Word does not show. The mc:Fallback next to a shown one is
+    not dead: it is the second copy, edited together with the first."""
+    node = el.getparent()
+    while node is not None and node is not p:
+        if node.tag == MC_CHOICE and shown_branch(node.getparent()) is not node:
+            return True
+        node = node.getparent()
+    return False
+
+
 _GROUP_TAGS = {qn("wpg:wgp"), qn("v:group")}
 
 
@@ -325,9 +564,10 @@ def text_boxes(p: etree._Element) -> list[TextBox]:
     """Logical text boxes anchored in paragraph `p`, in document order.
 
     The `mc:Choice` (DrawingML) and `mc:Fallback` (VML) copies of one box are linked as one
-    logical box. Boxes inside text boxes belong to the inner paragraphs, not to `p`.
+    logical box. Boxes inside text boxes belong to the inner paragraphs, not to `p`. A
+    `mc:Choice` that Word does not show is left out.
     """
-    contents = [t for t in p.iter(W_TXBX) if _owner_paragraph(t) is p]
+    contents = [t for t in p.iter(W_TXBX) if _owner_paragraph(t) is p and not _in_dead_choice(t, p)]
     # Keyed by the element itself: lxml gives a freed element's id() to the next one.
     groups: dict[etree._Element, dict[str, list[etree._Element]]] = {}
     for t in contents:
@@ -361,8 +601,16 @@ def has_locked_content(p: etree._Element) -> bool:
     for el in p.iter(*_NON_TEXTBOX_GRAPHICS):
         if _owner_paragraph(el) is not p:
             continue
-        if _nearest(el, {MC_FALLBACK}, p) is not None:
-            continue  # the fallback copy of something already judged via mc:Choice
+        if _not_shown(el, p):
+            continue  # the other copy of something judged in the branch that is shown
         if next(el.iter(W_TXBX), None) is None:
             return True
+    # The writer edits text in every mc:Choice and in no mc:Fallback. Where the reader sees
+    # something else, nothing may be edited.
+    for alt, shown in _alternates(p):
+        for branch in alt:
+            if (branch.tag == MC_CHOICE) != (branch is shown) and any(
+                _owner_paragraph(r) is p and run_text(r) for r in branch.iter(W_R)
+            ):
+                return True
     return False

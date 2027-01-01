@@ -31,14 +31,14 @@ from pydantic import BaseModel, ConfigDict, Field, PositiveInt, ValidationError
 
 import core.tracing as tracing
 from conversation.context import summary
-from conversation.router import strip_invisible
+from conversation.router import own_part
 from conversation.states import State
 from core.budget import ContextTooLarge, ensure_fits, fits
 from core.config import Settings
 from core.llm import LLMClient, LLMError, build_messages
 from core.schemas import FactBank
 from core.store.session import SessionState
-from core.tools import PreconditionFailed, unstated_terms
+from core.tools import PreconditionFailed, strip_invisible, unstated_terms
 
 log = logging.getLogger(__name__)
 
@@ -187,6 +187,12 @@ def own_words_problem(message: str, user_message: str) -> str | None:
         if name.lower() not in lowered:
             return f"the name {name} is not in the user's message"
     return None
+
+
+def user_wording(message: str, user_message: str) -> str:
+    """What the user wrote for `message`: that part of it, or all of it when the words stand in
+    another order there, so "never" cannot be left out."""
+    return own_part(message, user_message)
 
 
 # ---------------------------------------------------------------------------
@@ -442,6 +448,8 @@ async def run_loop(
         problem = _number_problem(step.tool, args, state, bullets)
         if problem is None and step.tool in ("record_answers", "correct_fact"):
             problem = own_words_problem(payload.get("message", ""), user_message)
+            if problem is None:
+                payload["message"] = user_wording(payload["message"], user_message)
         if problem is None and step.tool == "build_cv" and not can_build(state):
             problem = "no CV has been built in this session yet, so there is nothing to rebuild"
         if (

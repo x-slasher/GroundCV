@@ -5,7 +5,9 @@ from __future__ import annotations
 import contextlib
 import fcntl
 import logging
+import os
 import shutil
+import stat
 from pathlib import Path
 from typing import IO
 
@@ -40,6 +42,27 @@ def same_file(a: Path, b: Path) -> bool:
         return a.samefile(b)
     except OSError:  # one of them does not exist
         return False
+
+
+def copy_limited(source: Path, target: Path, limit: int) -> bool:
+    """Copy an ordinary file of at most `limit` bytes. False, with nothing left behind, for a
+    larger file or for anything else, such as a device behind a link."""
+    if not stat.S_ISREG(os.stat(source).st_mode):  # before opening: a pipe would wait forever
+        return False
+    if same_file(source, target):
+        return source.stat().st_size <= limit
+    copied = 0
+    with source.open("rb") as read, target.open("wb") as write:
+        if os.fstat(read.fileno()).st_size <= limit:
+            while copied <= limit and (block := read.read(1024 * 1024)):
+                copied += len(block)
+                write.write(block)
+        else:
+            copied = limit + 1
+    if copied > limit:
+        delete(target)
+        return False
+    return True
 
 
 def delete(path: Path) -> bool:

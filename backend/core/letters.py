@@ -2,9 +2,10 @@
 
 The JD may supply the company name, the role title and the employer's stated needs. Every
 claim about the user must cite profile facts and pass the verifier. The model labels each
-sentence as about the user or the employer; a sentence in the first person is treated as a
-claim about the user whatever its label. A failing letter is redrafted once; sentences that
-still fail are left out.
+sentence as about the user or the employer, but the label never lets a sentence through: one
+that speaks for or of the user is a claim about them, and one about the employer must follow
+from the job's needs. A failing letter is redrafted once; sentences that still fail are left
+out.
 """
 
 from __future__ import annotations
@@ -25,8 +26,17 @@ from core.gaps import declines
 from core.llm import LLMClient, build_messages
 from core.naming import safe_part
 from core.retrieval.select import fact_line, pick_facts
-from core.schemas import FactBank
-from core.verify import NLIModel, verify_line
+from core.schemas import Fact, FactBank
+from core.synonyms import tokens
+from core.verify import (
+    NLIModel,
+    code_check,
+    fold_lookalikes,
+    level_violations,
+    premise_text,
+    unstated,
+    verify_line,
+)
 
 log = logging.getLogger(__name__)
 
@@ -36,7 +46,12 @@ LETTER_OUTPUT_TOKENS = 900
 CV_TEXT_MAX_TOKENS = 1000
 PROBLEMS_RESERVE_TOKENS = 350  # room for the redraft's `problems` (up to 5 failed lines)
 LETTER_KINDS = ("role", "bullet", "skill", "education", "summary", "project", "certification")
-_FIRST_PERSON = re.compile(r"\b(i|i'm|i've|i'd|my|me|myself|mine)\b", re.I)
+# "l" stands alone only as a look-alike of "I".
+_SPEAKS_OF_USER = re.compile(
+    r"\b(?:i|l|my|me|myself|mine|we|our|ours|(?:the|this|your)\s+(?:\w+\s+)?"
+    r"(?:candidate|applicant))\b",
+    re.I,
+)
 
 
 # Words that claim rank, ownership or depth. A letter may use one only when the cited CV lines
@@ -63,6 +78,24 @@ def overclaims(text: str, sources: Sequence[str], allowed: Sequence[str] = ()) -
         for pattern in _STRONG_WORDS.values()
         if (m := pattern.search(text)) and not pattern.search(joined)
     ]
+
+
+def above_level(text: str, facts: Sequence[Fact], allowed: Sequence[str] = ()) -> list[str]:
+    """Words stronger than the level the user gave in the cited answers. The user's own details
+    and the cited CV lines may support such a word; the skill's name, taken from a job post,
+    may not."""
+    answers = [f for f in facts if f.source == "user_answer"]
+    if not answers:
+        return []
+    for name in allowed:
+        if name:
+            text = re.sub(re.escape(name), " ", text, flags=re.I)
+    own = [f.text for f in facts if f.source != "user_answer"]
+    own += [p for f in answers for p in (f.what, f.scale, f.when, f.where) if p]
+    # The highest level among the cited answers has the fewest forbidden words.
+    words = min((level_violations(text, f.level) for f in answers), key=len)
+    said = " ".join(own)
+    return [w for w in words if not re.search(rf"\b{w}\b", said, re.I)]
 
 
 _NOT_KNOWN = re.compile(
@@ -164,7 +197,84 @@ def _facts_block(
 
 
 def _is_user_claim(sentence: Sentence) -> bool:
-    return sentence.about == "user" or bool(_FIRST_PERSON.search(sentence.text))
+    return sentence.about == "user" or bool(_SPEAKS_OF_USER.search(fold_lookalikes(sentence.text)))
+
+
+_POLITE = frozenset(
+    [
+        "thank", "thanks", "time", "consider", "considering", "consideration", "application",
+        "look", "looking", "forward", "hear", "hearing", "please", "let", "know", "talk",
+        "speak", "discuss", "discussing", "role", "happy", "glad", "reading", "opportunity",
+        "further", "soon", "more", "back", "this", "would", "be", "great", "welcome", "chat",
+        "any", "questions",
+    ]
+)  # fmt: skip
+# "You need X", "The role involves X": the employer or the job as the subject, and a need.
+_EMPLOYER_NEEDS = re.compile(
+    r"\b(?:needs?|wants?|looks?|looking|seeks?|seeking|asks?|requires?|calls?\s+for|values?|"
+    r"expects?|mentions?|lists?|includes?|involves?|focus\w*|relies|rely|depends?|runs?|uses?|"
+    r"works?|builds?|hiring|highlights?|matters?|important|central|key)\b",
+    re.I,
+)
+_JOB = r"(?:the|this)\s+(?:\w+\s+){0,3}?(?:role|team|position|job|company|post|posting)\b"
+_EMPLOYER = rf"^(?:you\b|your\b|{_JOB}"
+# "Event streaming matters to your team", "X is part of the job"
+_MATTERS_TO = re.compile(
+    rf"\b(?:matters?|important|central|key|part)\s+(?:to|for|of|in)\s+(?:you\b|your\b|{_JOB})", re.I
+)
+# Never "a word or two of the model's own": these are said of a person.
+_CREDENTIAL = re.compile(
+    r"^(?:ph|phd|doctora\w+|degree|bachelor\w*|master\w*|certifi\w+|years?|led|leader\w*|"
+    r"expert\w*|veteran|award\w*|senior|proven)$"
+)
+_NEED_WORDS = frozenset(
+    [
+        "highlight", "highlights", "part", "posting", "need", "needs", "want", "wants",
+        "looking", "look", "seek", "seeking", "ask", "asks", "require", "requires", "call",
+        "calls", "value", "values", "expect", "expects", "mention", "mentions", "list", "lists",
+        "include", "includes", "involve", "involves", "focus", "focuses", "relies", "rely",
+        "depends", "run", "runs", "work", "works", "build", "builds", "hiring", "matters",
+        "important", "central", "key", "someone", "engineer", "developer", "person", "people",
+        "role", "team", "position", "job", "company", "post", "who", "can", "strong", "solid",
+        "good", "reliable", "experience", "skills", "knowledge", "this",
+    ]
+)  # fmt: skip
+_CONTACT = re.compile(r"https?:|www\.|@|\b[\w-]+\.(?:com|net|org|io|co|info|app|dev)\b", re.I)
+
+
+def employer_problem(
+    text: str, needs: Sequence[str], names: Sequence[str], nli: NLIModel | None, nli_pass: float
+) -> str:
+    """Why a sentence that is not about the user may not stay, or "". A polite sentence states
+    nothing; any other must speak of the employer and say what the job's needs, company and
+    title say. Checked in code and by the local checker, without a model call."""
+    plain = fold_lookalikes(text)
+    if _CONTACT.search(plain):
+        return "holds a link or an address"
+    if not [w for w in unstated(plain, " ".join(_POLITE)) if w not in _POLITE]:
+        return ""
+    known = [n for n in (*needs, *names) if n]
+    subject = "|".join([_EMPLOYER, *(re.escape(n) + r"\b" for n in names if n)]) + ")"
+    employer = re.search(subject, plain, re.I) and _EMPLOYER_NEEDS.search(plain)
+    if not (employer or _MATTERS_TO.search(plain)):
+        return "does not say what the job needs"
+    if problems := code_check(plain, known):
+        return problems[0]
+    words = [w for w in tokens(plain) if len(w) > 2 and w not in _NEED_WORDS]
+    new = [w for w in unstated(" ".join(words), " ".join(known)) if w not in _NEED_WORDS]
+    if any(c.isdigit() for w in new for c in w):
+        return "a number the job post does not give"
+    if not new:
+        return ""
+    if nli is not None:
+        premise = premise_text([f"The job needs {n}" for n in needs if n])
+        if nli.probabilities(premise, plain)["entailment"] >= nli_pass:
+            return ""
+    # A word or two of the model's own ("reliable event processing") among the post's words.
+    few = len(new) <= 2 and len(new) * 2 <= len(set(words))
+    if few and not any(_CREDENTIAL.match(w) for w in new):
+        return ""
+    return "says more than the job post"
 
 
 # "Regarding CI/CD pipelines, I added GitHub Actions checks ...": the lead-in repeats
@@ -214,17 +324,22 @@ async def _verify(
     settings: Settings,
     nli: NLIModel | None,
     allowed: Sequence[str] = (),
+    needs: Sequence[str] = (),
 ) -> tuple[list[list[_Kept]], list[str]]:
     """Paragraphs of sentences that passed, and the problems of those that failed, each with
-    its reason so the redraft can fix it."""
+    its reason so the redraft can fix it. `needs` and `allowed` (the role title and company)
+    are what a sentence about the employer may say; one that says more is only left out, as a
+    redraft for it is not worth a model call."""
     kept: list[list[_Kept]] = []
     problems: list[str] = []
     enough_work = sum(f.kind in ("bullet", "project") for f in bank.facts) >= MIN_WORK_LINES
     for paragraph in reply.paragraphs:
         good: list[_Kept] = []
         failed = -1  # problems so far; a paragraph's first sentence has nothing to point back at
+        skipped = False
         for sentence in paragraph.sentences:
-            dropped_before, failed = len(problems) > failed, len(problems)
+            dropped_before, failed = len(problems) > failed or skipped, len(problems)
+            skipped = False
             text = _capital(_PRAISE.sub("", _LINK.sub("", " ".join(sentence.text.split()))))
             if not text:
                 continue
@@ -232,7 +347,11 @@ async def _verify(
                 problems.append(f'"{text}": points back at a sentence that was left out')
                 continue
             if not _is_user_claim(sentence):
-                good.append(_Kept(text))
+                if why := employer_problem(text, needs, allowed, nli, settings.nli_pass):
+                    log.info("letter sentence about the employer left out reason=%s", why)
+                    skipped = True
+                else:
+                    good.append(_Kept(text))
                 continue
             facts = [f for fid in sentence.fact_ids if (f := bank.get(fid)) is not None]
             if not facts:
@@ -250,6 +369,9 @@ async def _verify(
             for wording in dict.fromkeys((text, shorter)):
                 if words := overclaims(wording, sources, allowed):
                     reason = reason or f"claims more than its lines ({', '.join(words)})"
+                    continue
+                if words := above_level(wording, [*facts, *roles], allowed):
+                    reason = reason or f"claims more than the answer ({', '.join(words)})"
                     continue
                 verdict = await verify_line(
                     wording,
@@ -294,6 +416,57 @@ def _paragraphs(kept: list[list[_Kept]]) -> list[str]:
     return [" ".join(texts) for texts in out]
 
 
+# First person inside a name: "I accept ...", but not the level in "Software Engineer I".
+_SPEAKS = re.compile(r"\bi(?:'\w+)?\s+(?=[a-z])|\bi'\w+|\b(?:my|me|mine|myself|we|our)\b", re.I)
+_NEW_SENTENCE = re.compile(r"(\w*)[.!?;:]+\s+(?=\w)")
+_SHORT_FORMS = frozenset(
+    ["st", "dr", "mr", "mrs", "ms", "sr", "jr", "co", "inc", "ltd", "corp", "no", "s", "e", "g"]
+)  # fmt: skip
+_JOINING = frozenset(["of", "the", "and", "for", "in", "at", "de", "la", "van", "von", "der", "to"])
+MAX_NAME_WORDS = 9
+
+
+def looks_like_name(text: str, *, title: bool = False) -> bool:
+    """A company or job title from the post that reads as a name: few words, no second
+    sentence, nobody speaking. The post's author writes it, and it goes into a line the user
+    signs."""
+    plain = fold_lookalikes(text)
+    words = plain.split()
+    if not 0 < len(words) <= MAX_NAME_WORDS or len(plain) > 100 or _SPEAKS.search(plain):
+        return False
+    if any(m[1].lower() not in _SHORT_FORMS for m in _NEW_SENTENCE.finditer(plain)):
+        return False
+    if title:
+        return True
+    if _CONTACT.search(plain) and (len(words) > 2 or re.search(r"[@:]|www\.", plain)):
+        return False  # "Example.com" is a company, "Apply at example.com" is not
+    if plain.islower():
+        return len(words) <= 4
+    return sum(w.islower() and w.isalpha() and w not in _JOINING for w in words) < 2
+
+
+# Words of a subject line around the role and the company.
+_SUBJECT_WORDS = frozenset(
+    ["application", "applying", "apply", "job", "role", "position", "for", "at", "the", "as", "of"]
+    + ["re", "regarding", "to", "with", "and", "in", "a", "an", "post", "vacancy", "open", "cv"]
+)  # fmt: skip
+
+
+def safe_subject(subject: str, role_title: str, company: str, name: str) -> str:
+    """The model's subject line when it only names the role, the company and the user;
+    otherwise "", for the one built in code. Anything more would be a claim nobody checked."""
+    if len(subject) > MAX_SUBJECT:
+        return ""
+    rest = fold_lookalikes(subject)
+    for known in sorted(filter(None, (role_title, company, name)), key=len, reverse=True):
+        rest = re.sub(rf"(?<!\w){re.escape(fold_lookalikes(known))}(?!\w)", " ", rest, flags=re.I)
+    left = [w for w in re.findall(r"\w+", rest.lower()) if w not in _SUBJECT_WORDS]
+    return "" if left else subject
+
+
+MAX_SUBJECT = 150
+
+
 def _opening(kind: str, role_title: str, company: str) -> str:
     """The first line, written in code: it names the role and makes no claim about the user."""
     role = f"the {role_title} role" if role_title else "this role"
@@ -320,6 +493,8 @@ async def write_letter(
     nli: NLIModel | None = None,
 ) -> Letter:
     """`needs`: the employer's stated requirements (parsed from the JD)."""
+    if role_title and not looks_like_name(role_title, title=True):
+        role_title = ""
     variables = {
         "job_needs": "\n".join(f"- {n}" for n in needs),
         "cv_text": "",
@@ -348,10 +523,12 @@ async def write_letter(
         )
         assert isinstance(reply, LetterReply)
         passed, problems = await _verify(
-            reply, bank, llm, settings, nli, allowed=(role_title, company)
+            reply, bank, llm, settings, nli, allowed=(role_title, company), needs=needs
         )
         paragraphs = _join_drafts(paragraphs, passed)
-        subject = " ".join(reply.subject.split())
+        subject = safe_subject(
+            " ".join(reply.subject.split()), role_title, company, _user_name(bank)
+        )
         if not problems:
             break
         log.info("letter failed verification attempt=%d problems=%d", attempt + 1, len(problems))

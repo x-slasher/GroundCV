@@ -23,9 +23,19 @@ from core.keys import requirement_key, skill_key
 from core.llm import LLMClient, build_messages
 from core.match import alternatives
 from core.placement import find_role
-from core.schemas import Answer, FactBank, GapQuestion, Match, Requirement, ResultItem, ResultsView
-from core.synonyms import find_terms, is_known, mentions, normalise
-from core.years import parse_month
+from core.schemas import (
+    Answer,
+    Fact,
+    FactBank,
+    GapQuestion,
+    Match,
+    Requirement,
+    ResultItem,
+    ResultsView,
+)
+from core.synonyms import find_terms, is_known, mentions, normalise, tokens
+from core.verify import unstated
+from core.years import MONTHS, PRESENT, parse_month
 
 log = logging.getLogger(__name__)
 
@@ -95,6 +105,94 @@ def plain_name(text: str) -> str:
     first, _, rest = name.partition(" ")
     lower = first.lower() in (_ORDINARY if rest else _ONE_WORD)
     return f"{first.lower()} {rest}".strip() if lower else name
+
+
+# What a job post adds to a skill: how deep, and how much ("500 nodes", "5+ years of").
+_DEPTH = re.compile(
+    r"\b(?:strong|solid|proven|deep|extensive|advanced|expert(?:ise)?(?:\s+(?:in|with|of))?|"
+    r"proficien(?:t|cy)(?:\s+(?:in|with|of))?|mastery(?:\s+of)?|specialist|seasoned|senior)\b\s*",
+    re.I,
+)
+_AMOUNT = re.compile(
+    r"(?<![\w.])[$\u20ac\u00a3]?\d[\d.,]*+\s?(?:\+|%|[km]\b|(?:thousand|million|billion)\b)?"
+    r"\s*(?:(?=[a-z])\w+s\b|(?<=[+%]))(?:\s+of\b)?",
+    re.I,
+)
+# A number that is part of a name: "ISO 27001 audits", "Microsoft 365 tools".
+_NUMBERED = re.compile(
+    r"\b(?:ISO|IEC|IEEE|EN|DIN|PCI|SOC|IFRS|Microsoft|Office|Windows|Dynamics|Section|Level|Type)"
+    r"\s+$"
+)
+# Left hanging once the amount after it is gone: "running clusters of", "at least".
+_HANGING = frozenset(
+    {"of", "with", "for", "to", "in", "over", "and", "at", "least", "most", "more", "than", "up"}
+)
+MAX_ASKED = 300  # characters of a requirement that its name is read from
+
+
+def _without_hanging(text: str) -> str:
+    words = text.strip(" ,;:-").split()
+    while words and words[-1].lower().strip(",") in _HANGING:
+        words.pop()
+    for size in (1, 2):  # "handling", "running clusters", but never the whole name
+        if len(words) > size and words[-size].lower().endswith("ing"):
+            words = words[:-size]
+            break
+    return " ".join(words).strip(" ,;:-")
+
+
+def answer_name(answer: Answer) -> str:
+    """What a "yes" was about, for the stored fact. A tool the user named, or the requirement's
+    plain name without the depth and the amounts that only the job post states: the user said
+    yes to the skill, not to the post's sentence (hard rule 1)."""
+    if answer.named and answer.about:
+        return answer.about
+    asked = (answer.about or answer.requirement_text or answer.key)[:MAX_ASKED]
+    name = plain_name(asked)
+    said = normalise(f"{answer.text} {answer.what} {answer.scale} {answer.when}")
+    at = 0
+    while amount := _AMOUNT.search(name, at):
+        number = re.sub(r"\D+$", "", amount.group()).strip()
+        if re.search(rf"(?<![\d.,]){re.escape(number)}(?!\d)", said) or _NUMBERED.search(
+            name[: amount.start()]
+        ):
+            at = amount.end()
+            continue
+        head = _without_hanging(name[: amount.start()])
+        if head:
+            name = head
+            break
+        name, at = re.sub(r"^\W*(?:of|in|with)\s+", "", name[amount.end() :].strip()), 0
+    name = _DEPTH.sub(
+        lambda m: m.group() if normalise(m.group()).split()[0] in said.split() else "", name
+    ).strip(" ,;:-")
+    name = plain_name(name) if name else ""
+    return name or plain_name(asked)
+
+
+_AT_SCALE = re.compile(r"\s*\b(?:in\s+(?:a\s+)?production|at\s+scale)\b", re.I)
+_TAIL_OF_NAME = re.compile(r"\s(?:with|using|including|via)\s", re.I)
+
+
+def confirmed_name(answer: Answer) -> str:
+    """The part of a job post's line that the user's yes covers, as evidence for a CV line. When
+    the user named some of its tools, only those; "in production" only at that level (hard
+    rule 1)."""
+    if answer.named:
+        return ", ".join(answer.named)
+    name = answer_name(answer)
+    if answer.level not in ("production", "led"):
+        name = _AT_SCALE.sub("", name).strip(" ,") or name
+    said = f"{answer.text}\n{answer.what}"
+    asked = find_terms(name, in_list=True)
+    told = {t for t in asked if mentions(said, t, in_list=True)}
+    if told and told != asked:
+        return ", ".join(sorted(told))
+    if told and (tail := _TAIL_OF_NAME.search(name)) and unstated(name[tail.end() :], said):
+        head = name[: tail.start()]
+        if find_terms(head, in_list=True):
+            return head
+    return name
 
 
 @dataclass
@@ -421,11 +519,13 @@ async def parse_answers(
     exempt: Collection[int] = (),
     questions: Sequence[GapQuestion] = (),
     followup: str = "",
+    bank: FactBank | None = None,
 ) -> ParsedBatch:
     """Map one message to item numbers. Text that maps to no open item is returned as
     `unmapped` and nothing is stored for it (S3-T02). Items in `exempt` (a pending follow-up)
     may be answered without being named, and so may items the `questions` on screen asked about
-    when the message names no item or points at a question by its place."""
+    when the message names no item or points at a question by its place. The details of an
+    answer are kept only as far as the message says them; `bank`: the jobs a place may name."""
     messages = build_messages(
         "parse_answers",
         {
@@ -478,8 +578,13 @@ async def parse_answers(
         if parsed.status == "unclear":
             batch.unclear.append(parsed.item)
             continue
+        if parsed.status == "yes" and (clause := plainly_refused(item, message, open_items)):
+            log.info("yes for a refused item read as no item=%d", parsed.item)
+            parsed = ParsedAnswer(item=parsed.item, status="no", kind="skill", text=clause)
         requirement = item.requirement
-        level = level_for(parsed.level, parsed.text, message)
+        level = level_said(parsed, item, message, open_items)
+        asked_at = [q.where for q in questions if parsed.item in q.items and q.where]
+        parsed = only_said(parsed, message, asked_at, bank)
         batch.answers.append(
             with_names(
                 Answer(
@@ -536,6 +641,118 @@ async def parse_answers(
         if batch.count_none:
             batch.count_ids = []
     return batch
+
+
+def only_said(
+    parsed: ParsedAnswer, message: str, asked_at: Sequence[str], bank: FactBank | None
+) -> ParsedAnswer:
+    """The parsed answer without the details the user did not give: the model also reads the job
+    post's lines, and an invented detail would later be its own evidence (hard rule 1)."""
+    empty = {
+        name: ""
+        for name in ("what", "scale", "when", "text")
+        if (value := getattr(parsed, name).strip()) and unstated(value, message)
+    }
+    where = parsed.where.strip()
+    if where and where not in asked_at and unstated(where, message):
+        role = find_role(where, bank) if bank else None
+        if role is None or not (_place_words(role) & set(tokens(message))):
+            empty["where"] = ""
+    if empty:
+        log.info("details the message does not hold left out item=%d n=%d", parsed.item, len(empty))
+    return parsed.model_copy(update=empty)
+
+
+# Parts of company names that point at no company in particular.
+_ANY_COMPANY = frozenset(
+    {"company", "co", "inc", "ltd", "llc", "gmbh", "plc", "corp", "group", "limited", "the"}
+    | {"and", "of", "for", "in", "at", "a", "an", "my", "i"}
+)
+
+
+def _place_words(role: Fact) -> set[str]:
+    return set(tokens(role.company or "")) - _ANY_COMPANY
+
+
+_RATE = re.compile(
+    r"\b(?:\d[\d,.]{2,12}|\d{1,3}(?:\.\d{1,3})?\s?[km])\b[\w ]{0,30}?"
+    r"(?:/|\b(?:a|an|per|each|every)\s)\s?(?:s|sec|seconds?|min|minutes?|hours?|days?)\b",
+    re.I,
+)
+_SAID_PRODUCTION = re.compile(
+    r"\bprod(?:uction)?\b|\bat\s+scale\b|\blive\b|\b(?:customers|users|clients)\b", re.I
+)
+_SAID_LED = re.compile(
+    r"\b(?:led|lead|leads|leading|leader|manag(?:e|ed|es|er|ing)|head(?:ed|ing)?|"
+    r"supervis(?:e|ed|or|ing)|direct(?:ed|ing)|oversaw|spearheaded|in\s+charge|"
+    r"(?:responsible\s+for|ran|run|running|had)\s+(?:a|the|my|our|\d+)\s+(?:\w+\s+)?"
+    r"(?:team|group|squad|people|devs|developers|engineers)|report(?:ed|ing)?\s+to\s+me|"
+    r"under\s+me|my\s+team)\b",
+    re.I,
+)
+
+
+def _about_item(item: GapItem, message: str, open_items: Sequence[GapItem]) -> list[str]:
+    """The clauses of the message about this item: those that name it, the ones after them until
+    another item is named, and those before any is named."""
+    out: list[str] = []
+    owners: set[int] = set()
+    for clause in _CLAUSE_END.split(sanitise(message)):
+        number = _ITEM_NUMBER.match(clause)
+        written = int(number.group(1)) if number else 0
+        named = {i.number for i in open_items if i.number == written or names_skill(i, clause)}
+        owners = named or owners
+        if clause.strip() and (not owners or item.number in owners):
+            out.append(clause)
+    return out
+
+
+def level_said(
+    parsed: ParsedAnswer, item: GapItem, message: str, open_items: Sequence[GapItem]
+) -> str | None:
+    """The level, never above "used" without words for it: the user's own part or clauses for
+    "led", the message for "production". A clause that says no counts for neither."""
+    level = level_for(parsed.level, parsed.text, message)
+    if level not in ("production", "led"):
+        return level
+    clauses = [c for c in _CLAUSE_END.split(sanitise(message)) if not _NEGATION.search(c)]
+    mine = _about_item(item, message, open_items)
+    part = _own_words(parsed.text, message)
+    if not any(names_skill(i, part) or i.number == number_written(part, message)
+               for i in open_items if i is not item):  # fmt: skip
+        mine += _CLAUSE_END.split(part)
+    mine = [c for c in mine if not _NEGATION.search(c)]
+    led = any(_SAID_LED.search(c) for c in mine)
+    ran = any(p.search(c) for c in clauses for p in (_SAID_PRODUCTION, _RATE, _SAID_LED))
+    if led if level == "led" else ran:
+        return level
+    log.info("level without words for it left out item=%d", parsed.item)
+    if any(_PRODUCTION_WORDS.search(c) for c in mine):
+        return "production"
+    words = level_from_words(parsed.text, message)
+    return words if words in ("familiar", "used") else None
+
+
+def plainly_refused(item: GapItem, message: str, open_items: Sequence[GapItem]) -> str:
+    """The clause that says a plain no to this item ("10 no"), when nothing else in the message
+    speaks for it; or ""."""
+    refusal = bare_negative(item, message, open_items)
+    if not refusal:
+        return ""
+    after = False
+    for clause in _CLAUSE_END.split(sanitise(message)):
+        clause = clause.strip()
+        if clause == refusal:
+            after = True
+            continue
+        number = _ITEM_NUMBER.match(clause)
+        written = int(number.group(1)) if number else 0
+        if (written == item.number or names_skill(item, clause)) and not _NEGATION.search(clause):
+            return ""
+        others = any(i.number == written or names_skill(i, clause) for i in open_items)
+        if after and _YES_WORD.search(clause) and not others:
+            return ""  # "10 no. I mean yes, at Company B"
+    return refusal
 
 
 def no_answers(items: Sequence[GapItem], message: str) -> list[Answer]:
@@ -955,6 +1172,80 @@ class Correction:
         return f'Change "{self.old}" to "{self.new}"'
 
 
+_NOW = re.compile(r"\b(?:still|today|now|present|current|currently|ongoing|to\s+date)\b", re.I)
+_MONTH_YEAR = re.compile(
+    r"\b([a-z]{3,9})\.?,?\s+(?:of\s+)?((?:19|20)\d{2})\b|"
+    r"\b(\d{1,2})\s?[/.-]\s?((?:19|20)?\d{2})\b|\b((?:19|20)\d{2})\s?[/.-]\s?(\d{1,2})\b",
+    re.I,
+)
+
+
+def _dates_in(text: str) -> tuple[set[tuple[int, int]], set[int], set[int]]:
+    """(year, month) pairs, years and months written in a text."""
+    pairs = set()
+    for m in _MONTH_YEAR.finditer(text):
+        year = m[2] or m[4] or m[5]
+        month = MONTHS.get(m[1].lower(), 0) if m[1] else int(m[3] or m[6])
+        if 1 <= month <= 12:
+            pairs.add((int(year) if len(year) == 4 else 2000 + int(year), month))
+    years = {int(y) for y in re.findall(r"\b((?:19|20)\d{2})\b", text)} | {y for y, _ in pairs}
+    years |= {2000 + int(y) for y in re.findall(r"['\u2019](\d{2})\b", text)}
+    months = {MONTHS[w] for w in re.findall(r"[a-z]+", text.lower()) if w in MONTHS}
+    return pairs, years, months | {m for _, m in pairs}
+
+
+def date_said(value: str, message: str) -> bool:
+    """The value is a date and nothing more, and the message gives the same date, however it is
+    written ("June 2021" for "06/2021")."""
+    text = normalise(value)
+    if text in PRESENT:
+        return bool(_NOW.search(message))
+    if re.sub(r"[^\w]|\d|_", "", " ".join(w for w in tokens(text) if w not in MONTHS)):
+        return False
+    pairs, years, months = _dates_in(value)
+    if len(years) != 1 or len(months) > 1:
+        return False
+    said_pairs, said_years, said_months = _dates_in(message)
+    if not years <= said_years:
+        return False
+    if not months:
+        return not re.search(r"\d", re.sub(r"\d{4}|'\d{2}", "", value))
+    pair = (*years, *months)
+    # "in June, I think 2021": apart, but there is only one year it can belong to.
+    return pair in said_pairs or (len(said_years) == 1 and months <= said_months)
+
+
+def _role_said(role: Fact, message: str, bank: FactBank) -> bool:
+    """The message names this job, and no other job better; or it is the only job."""
+    said = set(tokens(message))
+
+    def named(r: Fact) -> float:
+        best = 0.0
+        for name in (r.company or "", r.title or ""):
+            words = set(tokens(name)) - _ANY_COMPANY
+            hits = sum(w in said or misspelt(w, message) for w in words)
+            best = max(best, hits / len(words) if words else 0.0)
+        return best
+
+    mine = named(role)
+    others = [named(r) for r in bank.roles() if r.id != role.id]
+    return not others or (mine > 0 and mine >= max(others))
+
+
+def correction_said(reply: CorrectionReply, role: Fact, message: str, bank: FactBank) -> bool:
+    """The new value and the job are in the user's message, not only in the model's reply: the
+    value is saved over a fact of the CV."""
+    message, value = sanitise(message), " ".join(reply.value.split())
+    if reply.field == "company":
+        good = len(value.split()) <= MAX_COMPANY_WORDS and not unstated(value, message)
+    else:
+        good = date_said(value, message)
+    return good and _role_said(role, message, bank)
+
+
+MAX_COMPANY_WORDS = 8
+
+
 async def apply_correction(
     message: str, bank: FactBank, llm: LLMClient
 ) -> tuple[FactBank, Correction | None]:
@@ -981,6 +1272,9 @@ async def apply_correction(
     if reply.field == "title":
         correction.declined = "Job titles stay exactly as they are in your CV."
         return bank, correction
+    if not correction_said(reply, role, message, bank):
+        log.info("correction not in the message fact=%s field=%s", role.id, reply.field)
+        return bank, None
     facts = [
         f.model_copy(update={reply.field: correction.new}) if f.id == role.id else f
         for f in bank.facts

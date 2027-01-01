@@ -208,7 +208,9 @@ def _shared(pool: Sequence[ResultItem]) -> GapQuestion:
 # ---------------------------------------------------------------------------
 # Replies by number
 
-_START = re.compile(r"(?:^|[\n.;,!])\s*(?=#?\d)")
+# Where a part may start; `_ITEM_NUMBER` then looks for the number. A run of line breaks is
+# read once, with or without a number after it.
+_START = re.compile(r"(?:^|[\n.;,!])\s*+")
 _OTHER_REQUEST = re.compile(
     r"\b(?:go ahead|cover letter|e-?mail|count|forget|delete|score|change|remove)\b|\?", re.I
 )

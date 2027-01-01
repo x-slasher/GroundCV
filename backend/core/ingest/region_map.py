@@ -33,6 +33,7 @@ from core.ingest.ooxml import (
     W_VAL,
     StyleSheet,
     TextResult,
+    Theme,
     has_locked_content,
     paragraph_numbering,
     paragraph_style,
@@ -301,9 +302,17 @@ def _part_key(part: str) -> str:
     return "body" if part == MAIN_PART else PurePosixPath(part).stem
 
 
+def _related_root(pkg: DocxPackage, kind: str) -> etree._Element | None:
+    part = next(iter(pkg.related_parts(kind)), None)
+    return pkg.xml(part).getroot() if part else None
+
+
 def build_region_map(pkg: DocxPackage) -> RegionMap:
     styles_part = "word/styles.xml"
-    styles = StyleSheet.from_xml(pkg.xml(styles_part).getroot() if pkg.has(styles_part) else None)
+    styles = StyleSheet.from_xml(
+        pkg.xml(styles_part).getroot() if pkg.has(styles_part) else None,
+        Theme.from_xml(_related_root(pkg, "theme"), _related_root(pkg, "settings")),
+    )
     walker = _Walker(pkg, styles)
     body = pkg.xml(MAIN_PART).getroot().find(W_BODY)
     part_keys = {"body": MAIN_PART}

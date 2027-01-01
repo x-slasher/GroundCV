@@ -12,7 +12,6 @@ intents; code then settles an open page choice, a short question taken for a job
 from __future__ import annotations
 
 import re
-import unicodedata
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Literal
@@ -30,6 +29,7 @@ from core.tools import (
     names_open_item,
     none_of_them,
     reply_to_open,
+    strip_invisible,
 )
 
 IntentName = Literal[
@@ -124,7 +124,7 @@ _DELETE_PROFILE = re.compile(
 _FORGET_SAID = re.compile(
     r"^\W*(?:please\s+)?(?:forget|drop|remove|delete|erase|discard|ignore|scrap)\s+"
     r"(?:what|everything|anything)\s+I\s+(?:told\s+you|said|answered|wrote|mentioned)\s+"
-    r"about\s+(?P<skill>.+?)\W*$",
+    r"about\s++(?P<skill>[^\n]+)$",
     re.I,
 )
 # A bare "make the CV now" after the analysis is going ahead with the build.
@@ -156,7 +156,7 @@ _CONFIRM_NO = re.compile(r"^\W*(?:no|nope|nah|wait|don'?t|do not|keep)\b", re.I)
 _CONFIRM_YES = re.compile(r"^\W*(?:yes|yeah|yep|yup|sure|ok|okay|do it|go ahead)\b", re.I)
 CONFIRM_MAX_WORDS = 5
 _CONFIRM_MORE = re.compile(r"\bbut\b", re.I)
-CONFIRM_KINDS = ("forget", "delete")
+CONFIRM_KINDS = ("forget", "delete", "drop_bullets")
 # While the page choice is open (keep the extra page or remove a new line).
 _REMOVE = re.compile(r"\b(?:remove|drop|delete|cut|take out|get rid of|lose)\b", re.I)
 _KEEP = re.compile(r"\b(?:keep|fine|ok|okay)\b", re.I)
@@ -189,15 +189,6 @@ JD_WORDS = (
 )
 
 
-def strip_invisible(text: str) -> str:
-    """Zero-width, bidi, tag and control characters out (hard rule 2)."""
-    return "".join(
-        ch
-        for ch in text
-        if ch in "\n\t" or unicodedata.category(ch) not in ("Cc", "Cf", "Co", "Cn")
-    )
-
-
 def classify_attachment(path: str) -> Intent:
     suffix = Path(path).suffix.lower()
     if suffix == ".docx":
@@ -224,8 +215,8 @@ def is_followup_answer(text: str, state: SessionState) -> bool:
 
 
 def confirm_reply(text: str, state: SessionState) -> str | None:
-    """ "yes" or "no" when a forget or delete question is open and the message is a short reply
-    that starts with a yes or no word; otherwise None."""
+    """ "yes" or "no" when a forget, delete or remove question is open and the message is a short
+    reply that starts with a yes or no word; otherwise None."""
     if (state.pending or {}).get("kind") not in CONFIRM_KINDS:
         return None
     if len(text.split()) > CONFIRM_MAX_WORDS or _CONFIRM_MORE.search(text):
@@ -235,6 +226,26 @@ def confirm_reply(text: str, state: SessionState) -> str | None:
     if _CONFIRM_YES.match(text):
         return "yes"
     return None
+
+
+# A longer yes to "Delete everything?" says so: it starts with yes and names the deletion.
+_YES = re.compile(
+    r"^\W*(?:please\W+)?(?:yes|yeah|yep|yup|sure|ok|okay|(?:i\s+)?confirm|do\s+it|go\s+ahead)\b",
+    re.I,
+)
+_ERASE = re.compile(r"\b(?:delete|erase|forget|remove|wipe)\b", re.I)
+_ERASE_FIRST = re.compile(r"^\W*(?:please\W+)?(?:delete|erase|forget|remove|wipe)\b", re.I)
+_NOT = re.compile(r"\b(?:don['\u2019]?t|not|never|no|but|wait|keep)\b|\?", re.I)
+
+
+def says_yes(text: str) -> bool:
+    """The user's own words agree to a deletion. The model's reading alone never does."""
+    if _NOT.search(text):
+        return False
+    if _ERASE_FIRST.match(text):
+        return True
+    short = len(text.split()) <= CONFIRM_MAX_WORDS
+    return bool(_YES.match(text)) and (short or bool(_ERASE.search(text)))
 
 
 def known_reply(text: str, state: SessionState) -> Intent | None:
@@ -344,7 +355,8 @@ async def route(
     if _DELETE_PROFILE.match(text):
         return [*intents, Intent(intent="delete_profile", text=text)]
     if said := _FORGET_SAID.match(text):
-        return [*intents, Intent(intent="forget", text=text, option=said.group("skill"))]
+        skill = _bare(said.group("skill"))
+        return [*intents, Intent(intent="forget", text=text, option=skill)]
     if state.analyzed and state.conv_state in BUILD_STATES and _BUILD.match(text):
         return [*intents, Intent(intent="approve", text=text)]
     if (known := known_reply(text, state)) is not None:
@@ -361,8 +373,8 @@ async def route(
     if is_followup_answer(text, state):
         return [*intents, Intent(intent="answer", text=text)]
     variables = {
-        "session": summary(state),
-        "recent": recent_turns(state) or "(none)",
+        "session": strip_invisible(summary(state)),
+        "recent": strip_invisible(recent_turns(state)) or "(none)",
         "user_message": text,
     }
     try:
@@ -375,6 +387,7 @@ async def route(
     routed = [Intent(**r.model_dump()) for r in reply.intents] or [
         Intent(intent="off_topic", text=text)
     ]
+    routed = own_words(routed, text)
     routed = as_page_choice(short_question_not_jd(routed, text), text, state)
     routed = keep_confirm_no(routed, text, state)
     routed = about_a_gap(routed, text, state)
@@ -382,6 +395,51 @@ async def route(
 
 
 ANSWER_INTENTS = ("answer", "skip")
+# These store or change what is known about the user, so their text keeps its whole clause.
+_KEPT_INTENTS = (*ANSWER_INTENTS, "correct_fact", "profile_edit")
+_CLAUSE_START = re.compile(r"[.,;:!?]\s|\s(?:and|but)\s", re.I)
+
+
+def _bare(skill: str) -> str:
+    """The name without punctuation after it; a name that is all punctuation stays."""
+    end = len(skill)
+    while end and not (skill[end - 1].isalnum() or skill[end - 1] == "_"):
+        end -= 1
+    return skill[:end] or skill
+
+
+def own_part(part: str, message: str) -> str:
+    """The part of the user's message that the model points to, as the user wrote it and from
+    the start of its clause, so "never" is not cut off. The whole message when the user did not
+    write the part."""
+    whole = " ".join(message.split())
+    wanted = " ".join(part.split()).strip(" .,;:!?\"'")
+    at = whole.lower().find(wanted.lower()) if wanted else -1
+    if at < 0:
+        return message
+    start = max((m.end() for m in _CLAUSE_START.finditer(whole, 0, at)), default=0)
+    return whole[start : at + len(wanted)]
+
+
+def own_words(routed: list[Intent], text: str) -> list[Intent]:
+    """The model picks what is asked, never the words: its text and names count only when the
+    user wrote them (hard rule 1, rule 9)."""
+    out = []
+    for intent in routed:
+        part = intent.text
+        if intent.intent in _KEPT_INTENTS:
+            part = own_part(part, text)
+        elif not part or " ".join(part.split()).lower() not in " ".join(text.split()).lower():
+            part = text
+        option = intent.option
+        if intent.intent in ("forget", "cover_letter", "email") and (
+            " ".join(option.split()).lower() not in " ".join(text.split()).lower()
+        ):
+            option = ""
+        out.append(intent.model_copy(update={"text": part, "option": option}))
+    return out
+
+
 _CHANGE = re.compile(r"\b(?:change|remove|drop|delete|replace|reword|rewrite|edit)\b|\?", re.I)
 
 
