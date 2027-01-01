@@ -29,7 +29,7 @@ export function EmptyState({ onAttach }: { onAttach: () => void }) {
           <ol className="steps">
             <li>
               <strong>Attach your CV</strong>
-              <span>A Word file (.docx). Your file is never changed; GroundCV works on a copy.</span>
+              <span>A Word file (.docx) or a PDF. Your file is never changed; GroundCV works on a copy.</span>
             </li>
             <li>
               <strong>Paste the job post</strong>

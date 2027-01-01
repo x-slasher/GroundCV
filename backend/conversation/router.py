@@ -208,7 +208,7 @@ def is_followup_answer(text: str, state: SessionState) -> bool:
     """A short message while a follow-up question is open, and nothing else is pending."""
     return (
         bool(state.pending_followup)
-        and not state.pending
+        and not _open_question(state)
         and len(text.split()) <= FOLLOWUP_MAX_WORDS
         and not _NOT_FOLLOWUP.search(text)
     )
@@ -258,9 +258,13 @@ def known_reply(text: str, state: SessionState) -> Intent | None:
         if len(text.split()) <= LETTER_REPLY_MAX_WORDS and not _NOT_LETTER_REPLY.search(text):
             return Intent(intent="answer", text=text)
         return None
-    if state.view is not None and not state.pending and asks_score(text):
+    if state.view is not None and not _open_question(state) and asks_score(text):
         return Intent(intent="question", text=text)
-    if state.pending or state.view is None or state.conv_state not in ("SHOW_RESULT", "GAP_QA"):
+    if (
+        _open_question(state)
+        or state.view is None
+        or state.conv_state not in ("SHOW_RESULT", "GAP_QA")
+    ):
         return None
     if count_choice(text, asked=state.asked == "count"):
         return Intent(intent="answer", text=text, items=_numbers(state, "other"))
@@ -278,6 +282,82 @@ def known_reply(text: str, state: SessionState) -> Intent | None:
     return None
 
 
+# The question about the Word copy of a PDF (Stage 19). It stays open when the user talks about
+# something else, so its rules differ from CONFIRM_KINDS. Every word of a yes must belong to a yes:
+# "yes but the phone number is wrong" has words that don't.
+COPY_KIND = "pdf_copy"
+COPY_MAX_WORDS = 30  # from here on a first message counts as a job post
+_COPY_YES = re.compile(
+    r"\b(?:yes|yeah|yep|yup|sure|ok|okay|correct|right|good|fine|perfect|great|go ahead|do it"
+    r"|use (?:it|this|that|the (?:word )?(?:copy|version|file|one)|the pdf))\b"
+)
+_COPY_YES_WORDS = frozenset(
+    re.findall(
+        r"\S+",
+        """
+        yes yeah yep yup sure ok okay correct right good fine perfect great go ahead do it its it's
+        that that's thats this is are all everything every thing looks look seems to me please
+        thanks thank you very i think so and the word copy version file one pdf cv resume my as
+        exactly now use
+        """,
+    )
+)
+_COPY_NO = re.compile(
+    r"^\W*(?:no(?!\s+(?:problems?|issues?|mistakes?|errors?|changes?|worries)\b)|nope|nah"
+    r"|(?:don'?t|do not)\s+use|not\s+(?:right|correct|good|quite|really|ok(?:ay)?))\b",
+    re.I,
+)
+_COPY_WRONG = re.compile(
+    r"\b(?:wrong|incorrect|missing|mistakes?|errors?|misspel\w+|typos?|lost|gone|garbled)\b", re.I
+)
+_COPY_NAMED = re.compile(r"\b(?:copy|pdf|use it)\b", re.I)
+# What these would do with words about the copy is change the stored CV.
+_ABOUT_COPY = ("answer", "skip", "correct_fact", "profile_edit", "edit_request", "approve")
+
+
+def _open_question(state: SessionState) -> dict | None:
+    """The open question that other replies must wait for. The one about a Word copy is no such
+    question: the job's own questions go on meanwhile."""
+    pending = state.pending
+    return None if (pending or {}).get("kind") == COPY_KIND else pending
+
+
+def _plain(text: str) -> str:
+    return strip_invisible(text).replace("\u2019", "'").strip()
+
+
+def copy_reply(text: str, state: SessionState) -> str | None:
+    """The user's own answer to "is everything right?" about the Word copy: "yes", "no",
+    "unsure" (about the copy, but no clear yes), or None for anything else. When the copy was not
+    the last thing asked about, only a reply that names it counts."""
+    pending = state.pending or {}
+    text = _plain(text)
+    if pending.get("kind") != COPY_KIND or not text or len(text.split()) >= COPY_MAX_WORDS:
+        return None
+    if not pending.get("fresh") and not _COPY_NAMED.search(text):
+        return None
+    words = re.findall(r"[^\W_]+(?:'[^\W_]+)*", text.lower())
+    asks = "?" in text or words[:1] in (["is"], ["are"])
+    if not asks and _COPY_YES.search(" ".join(words)) and _COPY_YES_WORDS.issuperset(words):
+        return "yes"
+    wrong = bool(_COPY_WRONG.search(text))
+    if _COPY_NO.match(text):
+        short = len(words) <= CONFIRM_MAX_WORDS and not _CONFIRM_MORE.search(text)
+        return "no" if short or wrong else None  # the rest may hold a second request
+    starts_yes = bool(_CONFIRM_YES.match(text))
+    if state.view is None:
+        return "unsure" if starts_yes or wrong else None
+    return "unsure" if wrong and (starts_yes or _COPY_NAMED.search(text)) else None
+
+
+def refuses_copy(text: str, state: SessionState) -> bool:
+    """The message starts with a no to the Word copy, whatever follows."""
+    pending = state.pending or {}
+    text = _plain(text)
+    asked = pending.get("fresh") or _COPY_NAMED.search(text)
+    return pending.get("kind") == COPY_KIND and bool(asked and _COPY_NO.match(text))
+
+
 def _numbers(state: SessionState, *groups: str) -> list[int]:
     assert state.view is not None
     return sorted(i.number for g in groups for i in state.view.group(g))
@@ -288,6 +368,10 @@ def keep_confirm_no(routed: list[Intent], text: str, state: SessionState) -> lis
     when it goes on to ask for something else ("no, but write me a cover letter"): the model
     may drop the confirm or read it as yes. Code keeps it (rule 9); a no is always the safe
     side, so a yes with more words is left to the model."""
+    if refuses_copy(text, state):
+        about = _ABOUT_COPY if state.view is None else ()
+        rest = [i for i in routed if i.intent not in ("confirm", *about)]
+        return [Intent(intent="confirm", text=text, option="no"), *rest]
     if (state.pending or {}).get("kind") not in CONFIRM_KINDS or not _CONFIRM_NO.match(text):
         return routed
     rest = [i for i in routed if i.intent != "confirm"]
@@ -349,6 +433,8 @@ async def route(
     if _RETRY.match(text):
         return [*intents, Intent(intent="retry", text=text)]
     if (answer := confirm_reply(text, state)) is not None:
+        return [*intents, Intent(intent="confirm", text=text, option=answer)]
+    if (answer := copy_reply(text, state)) is not None:
         return [*intents, Intent(intent="confirm", text=text, option=answer)]
     if _CHANGES.search(text):
         return [*intents, Intent(intent="list_changes", text=text)]

@@ -3,11 +3,11 @@
 GroundCV tailors your CV to a job post on your own computer, without inventing anything about
 you.
 
-You upload your CV as a Word file and paste a job post into a chat window. GroundCV scores how
-well you fit, shows what matches and what is missing, and asks you about the gaps. Then it
-shows the exact lines it wants to add and waits for your approval. You get back the same CV,
-with the same design, tailored to that job, as DOCX or PDF. It can also write a cover letter
-and a job email.
+You upload your CV as a Word file or a PDF and paste a job post into a chat window. GroundCV
+scores how well you fit, shows what matches and what is missing, and asks you about the gaps.
+Then it shows the exact lines it wants to add and waits for your approval. You get back your CV,
+tailored to that job, as DOCX or PDF. A Word file keeps its design; a PDF gets a simpler one. It
+can also write a cover letter and a job email.
 
 ![GroundCV scoring a synthetic CV against a sample job post: a 7.2 out of 10 score ring, matched, partial and missing items with the CV lines behind them, and the list of saved chats](docs/screenshot.png)
 
@@ -42,7 +42,8 @@ GroundCV solves each of these:
   order events. 12 no".
 - **Lines for your approval.** Every proposed line is shown with its number and where it goes.
   Approve, edit or remove each one.
-- **Tailored CV as DOCX or PDF**, with your original design and page count kept.
+- **Tailored CV as DOCX or PDF**, with the design and page count of your Word file kept.
+- **PDF CVs too.** GroundCV makes a clean Word copy of the PDF, and you check it before it is used.
 - **Cover letter and job email**, using only facts from your CV and your answers.
 - **Changes after delivery** in plain words: "make the Kafka line shorter", "keep it to one
   page".
@@ -55,7 +56,7 @@ GroundCV solves each of these:
 
 ```mermaid
 flowchart LR
-    A["Upload your CV (.docx)<br/>and paste a job post"] --> B["Fit score<br/>matched and missing items"]
+    A["Upload your CV (.docx or .pdf)<br/>and paste a job post"] --> B["Fit score<br/>matched and missing items"]
     B --> C["You answer the gap<br/>questions in your own words"]
     C --> D["GroundCV proposes lines<br/>you approve, edit or remove"]
     D --> E["Every line is checked<br/>against your CV and answers"]
@@ -127,7 +128,8 @@ fix problems is in [docs/SETUP.md](docs/SETUP.md).
 ## Using GroundCV
 
 1. Open <http://127.0.0.1:8080>.
-2. Attach your CV (.docx) and paste a job post.
+2. Attach your CV and paste a job post. A .docx gives the best result. For a PDF, GroundCV first shows
+   you the Word copy it made; compare it with your PDF and say if it is right.
 3. Read the score and answer the gap questions you can. Say "no" for the ones you don't have.
 4. Say "go ahead" when you are done. Approve, edit or remove the proposed lines.
 5. Download the tailored CV. Ask for a cover letter or an email if you want one.
@@ -164,12 +166,13 @@ docker compose run --rm -T dev groundcv mcp     # the command your assistant sta
 It sees only the project folder, so put your CV in `private/` and give its path as
 `/work/groundcv/private/CV.docx`. Its data is apart from the app's.
 
-Tools: `analyze` (a job post and the path of your .docx CV; GroundCV copies the file and never
-changes it), `record_answers`, `correct_fact`, `propose_additions`, `approve_additions`,
-`revise_addition`, `build_cv`, `cover_letter`, `email`, `career`, `profile_view` and `forget`
-(needs `confirm: true`). Deleting the whole profile is not available over MCP. The same checks
-run as in the web app. The assistant is told to show you the proposed lines and to approve only
-with your words, but GroundCV cannot check who wrote an approval.
+Tools: `analyze` (a job post and the path of your CV; GroundCV copies the file and never changes
+it; for a PDF it first returns the path of a Word copy for you to check), `record_answers`,
+`correct_fact`, `propose_additions`, `approve_additions`, `revise_addition`, `build_cv`,
+`cover_letter`, `email`, `career`, `profile_view` and `forget` (needs `confirm: true`). Deleting
+the whole profile is not available over MCP. The same checks run as in the web app. The assistant
+is told to show you the proposed lines and to approve only with your words, but GroundCV cannot
+check who wrote an approval.
 
 **Privacy:** whatever a tool returns (your score, items, proposed lines, letters and emails) is
 sent to the connected assistant. If that assistant runs in the cloud, that information leaves
@@ -200,7 +203,9 @@ the chat. `docker compose down -v` removes the app and deletes the volume with e
 
 ## Limitations (v1)
 
-- DOCX CVs only. A PDF gets a request for the DOCX. Job posts must be in English.
+- A PDF CV loses its design: you get a simpler copy in one column. Scans, files with a password
+  and some unusual PDFs cannot be read, and GroundCV asks for the .docx instead.
+- Job posts must be in English.
 - In a CV from a design tool (every line a positioned shape), a new line is added only if the page
   has room for it, and bullets keep their order. If the shapes are grouped or locked, you get the
   score, gap questions, cover letter and email, but no tailored file.
@@ -271,7 +276,7 @@ docker compose run --rm dev pytest -m needs_lo                      # rendering 
 docker compose run --rm dev pytest -m live --live                   # end-to-end tests: need Ollama and the models
 docker compose run --rm dev ruff check .
 docker compose run --rm dev ruff format --check .
-docker compose run --rm dev scripts/gate.sh 18                      # lint + every test from every stage
+docker compose run --rm dev scripts/gate.sh 19                      # lint + every test from every stage
 docker compose run --rm -w /work/groundcv/frontend dev npm test     # web app
 docker compose run --rm -w /work/groundcv/frontend dev npm run build
 ```
@@ -292,6 +297,7 @@ Commands start in `backend/`.
 | Change how messages are understood | `backend/conversation/router.py` |
 | Change the conversation flow or replies | `backend/conversation/engine.py` and `backend/conversation/rules.py` |
 | Support a new CV layout | `backend/core/ingest/` and a synthetic fixture in `backend/tests/fixtures/build_fixtures.py` |
+| Change how a PDF CV is read | `backend/core/ingest/pdf_read.py` and a synthetic PDF in `backend/tests/stage19/pdfs.py` |
 | Change how the DOCX is written | `backend/core/writer/` |
 | Change the container | `Dockerfile`, `compose.yaml`, `compose.desktop.yaml` and `backend/scripts/container_forward.py` |
 | Change the web app | `frontend/src/` |

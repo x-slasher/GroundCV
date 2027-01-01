@@ -1,6 +1,6 @@
 # GroundCV
 
-A local, open-source chat assistant that tailors a DOCX CV to a job description. The user uploads a CV and pastes a JD in a chat window. The app gives a fit score out of 10, lists matched and missing items, asks about the gaps, shows the lines it will add for approval, and returns the tailored CV as DOCX or PDF. It can also write a cover letter and a job email. Everything runs on the user's machine: the app in Docker (the only supported way to run it, DECISIONS 63), the models in Ollama. License: MIT.
+A local, open-source chat assistant that tailors a CV (DOCX, or a PDF with real text) to a job description. The user uploads a CV and pastes a JD in a chat window. The app gives a fit score out of 10, lists matched and missing items, asks about the gaps, shows the lines it will add for approval, and returns the tailored CV as DOCX or PDF. A PDF CV is first turned into a clean one-column Word copy that the user checks (DECISIONS 66). It can also write a cover letter and a job email. Everything runs on the user's machine: the app in Docker (the only supported way to run it, DECISIONS 63), the models in Ollama. License: MIT.
 
 The full specification is in `docs/PLAN.md`. Decisions are in `docs/DECISIONS.md`. Read both before starting any stage. **If PLAN.md or a stage spec disagrees with the build review resolutions (R1 to R68) in DECISIONS.md, the resolutions win**; point out the conflict in PROGRESS.md.
 
@@ -102,7 +102,7 @@ groundcv/
       prompts/           one .md file per prompt
       docx_package.py    open, read and write DOCX parts, byte-identical for untouched parts
       ingest/            safe_unzip, safe_xml, tracked_changes, comments, merge_runs,
-                         region_map, tables
+                         region_map, tables, pdf and pdf_read (PDF CV to a Word copy, Stage 19)
       extract.py         CV -> fact bank
       jd.py, jd_lines.py JD sanitising and parsing; tracing requirements to their lines (Stage 13)
       qualities.py, skill_kinds.*, skill_signs.*   fair matching of described skills (Stage 13)
@@ -138,7 +138,7 @@ groundcv/
       eval/grounding/    synthetic grounding pairs
       eval/conversations/  whole made-up chats: dev.yaml, and held.yaml (never tune on it)
       eval/replay/       recorded LLM outputs on synthetic data for CI
-      stage0/ ... stage18/
+      stage0/ ... stage19/
   frontend/            React + Vite + TypeScript web app (built into frontend/dist)
   docs/                public: ARCHITECTURE, SETUP, PERFORMANCE, PROMPT-OPTIMIZATION, FINETUNE;
                        on the owner's PC only (gitignored): PLAN, DECISIONS, PROGRESS, FUTURE, TASKS, stages/

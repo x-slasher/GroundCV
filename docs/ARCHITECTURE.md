@@ -21,6 +21,7 @@ start with `frontend/` or `docs/`.
 - [Proposed lines](#proposed-lines)
 - [Building the tailored CV](#building-the-tailored-cv)
 - [Reading a DOCX safely](#reading-a-docx-safely)
+- [Reading a PDF](#reading-a-pdf)
 - [Checking every new line](#checking-every-new-line)
 - [Cover letters and emails](#cover-letters-and-emails)
 - [Change requests after delivery](#change-requests-after-delivery)
@@ -150,7 +151,7 @@ calls the tools directly, which is safe because the rules live inside the tools.
 | `backend/api/` | FastAPI app. It also serves the built web app from `frontend/dist/` |
 | `backend/mcp_server/` | The optional MCP server |
 | `backend/evals/` | Metrics, eval runners, `baseline.json` and `accept.py` |
-| `backend/tests/` | Tests per stage (`stage0/` to `stage17/`), synthetic fixtures, eval sets and recorded model replies |
+| `backend/tests/` | Tests per stage (`stage0/` to `stage19/`), synthetic fixtures, eval sets and recorded model replies |
 | `backend/scripts/` | `gate.sh`, `docker_smoke.sh`, benchmarks, model downloads, licence check |
 | `backend/optimize/`, `backend/training/` | Developer experiments: prompt tuning with DSPy and helper-model fine-tuning |
 | `frontend/` | The web app |
@@ -202,7 +203,10 @@ needs no judgement. The model handles the rest. Then code checks what the model 
 flowchart TD
     msg["User message + attachments"] --> att{"Attachment?"}
     att -- ".docx" --> cv["new_cv"]
-    att -- ".pdf / other" --> refuse["Fixed reply:<br/>please upload a .docx"]
+    att -- ".pdf" --> copy["Word copy is made and shown:<br/>is this right?"]
+    copy -- "the user says yes" --> cv
+    copy -- "no, or not readable" --> refuse["Fixed reply:<br/>please upload a .docx"]
+    att -- "other" --> refuse
     att -- "none / also text" --> clean["Strip invisible characters"]
     clean --> rules{"Decided in code?"}
     rules -- "stop, retry, yes/no to an open question,<br/>what did you change, delete my profile,<br/>greeting, bare link, long job post,<br/>short reply to a follow-up" --> intent["Intent(s)"]
@@ -368,6 +372,29 @@ word on the rendered page follows. If there is no room, or a position cannot be 
 left out and the user is told why. Grouped or locked shapes get analysis only: score, questions,
 cover letter and email.
 
+## Reading a PDF
+
+A PDF stores letters at positions, not paragraphs. GroundCV turns it once into a clean Word copy, and
+from then on the copy is the uploaded CV. Code does this; no model is used.
+
+```mermaid
+flowchart LR
+    pdf["Uploaded PDF<br/>never changed"] --> read["pdf_read.py, its own process<br/>limits on time, memory and pages"]
+    read --> hidden["Leave out text<br/>nobody can see"]
+    hidden --> layout["Find columns, lines, paragraphs,<br/>bullets, headings and tables"]
+    layout --> write["pdf.py writes a<br/>one-column Word copy"]
+    write --> check{"Every word there once?<br/>Second reader sees<br/>the same letters?"}
+    check -- no --> ask["Ask for the .docx"]
+    check -- yes --> user{"The user checks<br/>the copy"}
+    user -- no --> ask
+    user -- yes --> ingest["Ingest, as for<br/>any Word CV"]
+```
+
+The copy keeps the words and their order, not the design: it has one column and plain styles. Scans
+(there is no text recognition), files with a password, damaged files and fonts that cannot be turned
+back into letters are refused with a reason. The order of an unusual layout can still be wrong, which
+is why the user checks the copy. A .docx gives the best result.
+
 ## Checking every new line
 
 `core/verify.py` checks lines in three layers, cheapest first:
@@ -442,8 +469,9 @@ on 30 held-out requests, with no rule broken. `GROUNDCV_AGENT=off` turns it off.
 | Embedding model | `qwen3-embedding:0.6b` | Ollama | Dense retrieval and bullet relevance |
 | Reranker | `jina-reranker-v1-tiny-en` | ONNX Runtime | Scores the top 10 candidate facts per requirement |
 | NLI model | `nli-deberta-v3-small` | ONNX Runtime | First check that a source supports a new line |
+| `pdfplumber` | Python package | separate process | Reads the words of a PDF CV |
 | LibreOffice | system package | separate process | DOCX to PDF, page count |
-| `pypdfium2` (PDFium) | Python package | in process, worker thread | Page images for the preview and the layout check |
+| `pypdfium2` (PDFium) | Python package | in process, worker thread | Page images for the preview and the layout check; second reader of a PDF CV, in the separate process |
 
 `core/programs.py` finds LibreOffice, `core/fonts.py` asks `fc-match` whether the CV's fonts are installed, and
 `core/files.py` holds the file locks and the deletion of stored files.

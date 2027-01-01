@@ -14,6 +14,7 @@ import asyncio
 import contextlib
 import logging
 import re
+import secrets
 import sqlite3
 import traceback
 from collections.abc import AsyncIterator, Callable, Iterator, Sequence
@@ -27,7 +28,15 @@ from conversation import reply as replies
 from conversation import rules, wording
 from conversation.agent import AGENT_STATES, AgentResult, can_build, cv_bullets, run_loop
 from conversation.context import add_turn, rewrite_references
-from conversation.router import CONFIRM_KINDS, Intent, route, says_yes
+from conversation.router import (
+    CONFIRM_KINDS,
+    COPY_KIND,
+    Intent,
+    copy_reply,
+    refuses_copy,
+    route,
+    says_yes,
+)
 from conversation.states import State
 from core.budget import ContextTooLarge
 from core.llm import LLMError
@@ -53,6 +62,7 @@ FAULT_REPLY = "Something went wrong on my side. Your work is saved; please send 
 COUNT_QUICK = "Count them"
 NONE_QUICK = "I have none of the missing ones"
 BUILD_QUICK = "Go ahead"
+COPY_QUICK = ["Yes, use it", "No"]
 _DROP = re.compile(r"\b(?:drop|remove|delete)\s+bullet\s+(\d+)", re.I)
 _FORMAT = re.compile(r"\b(pdf|docx|word)\b", re.I)
 _EDITS = re.compile(r"\b(?:remove|drop|delete|change)\s+\d", re.I)
@@ -230,8 +240,9 @@ class Engine:
             clear_job(session_id, keep=[Path(p) for p in attachments])
         state = self._load(session_id)
         new_cv = state.new_cv  # uploaded but not read yet: it is for the next job
+        pdf_copy = state.pdf_copy  # the same, and it still needs the user's yes
         state.new_job()
-        state.new_cv = new_cv
+        state.new_cv, state.pdf_copy = new_cv, pdf_copy
         state.chat_id = None
         self._save(state)
 
@@ -373,6 +384,7 @@ class Engine:
             self._save(state)
             return
         add_turn(state, "user", message)
+        asked = state.pending
         try:
             with tracing.span("route") as span:
                 intents = await route(
@@ -388,6 +400,10 @@ class Engine:
                 state.asked, state.asked_items = "", []  # a later "yes" answers something else
             self._has_jd = any(i.intent == "new_jd" for i in intents)
             self._only = len(intents) == 1
+            if any(i.intent == "pdf_upload" for i in intents):  # the post waits for the copy's yes
+                posts = [i.text or message for i in intents if i.intent == "new_jd"]
+                state.jd_waiting = posts[-1] if posts else state.jd_waiting
+                intents = [i for i in intents if i.intent != "new_jd"]
             if _deletes(state.pending) and not any(i.intent == "confirm" for i in intents):
                 state.pending = None  # a later "go ahead" answers something else
             shown = state.conv_state == State.PROPOSE_ADDITIONS
@@ -403,6 +419,7 @@ class Engine:
                 ):
                     continue
                 await self._dispatch(intent, state, message, emit)
+            self._keep_copy_open(state, asked, emit)
         except asyncio.CancelledError:
             asyncio.current_task().uncancel()  # type: ignore[union-attr]
             fresh = self._load(session_id)  # discard partial output of the stopped step
@@ -421,6 +438,7 @@ class Engine:
             emit(Event(type="quick_replies", options=["Try again"]))
         except PreconditionFailed as exc:
             self._reply(emit, state, exc.reason, "short")
+            self._keep_copy_open(state, asked, emit)
         except StillOpen as exc:
             self._reply(emit, state, str(exc), "short")
         except ContextTooLarge:
@@ -438,7 +456,7 @@ class Engine:
         name = intent.intent
         text = intent.text or message
         if (
-            name not in ("new_cv", "new_jd")
+            name not in ("new_cv", "new_jd", "pdf_upload")
             and not self._has_jd  # the words of a job post are no command
             and len(message.split()) <= COMMAND_MAX_WORDS
             and rules.refuses_tracked_changes(message)
@@ -454,16 +472,25 @@ class Engine:
 
     # -- inputs -----------------------------------------------------------------
 
-    async def _on_new_cv(self, intent: Intent, state: SessionState, text: str, emit: Emit) -> None:
+    async def _copy_upload(self, state: SessionState, path: str) -> str:
+        """The app's own copy of an uploaded file; the user's file is only read (hard rule 4)."""
         folder = self.ctx.settings.home_dir / "sessions" / state.session_id / "uploads"
         folder.mkdir(parents=True, exist_ok=True)
-        copy = folder / Path(intent.path).name  # never touch the user's file (hard rule 4)
+        copy = folder / Path(path).name
         limit = self.ctx.settings.max_upload_mb
-        if not await asyncio.to_thread(copy_limited, Path(intent.path), copy, limit * 1024 * 1024):
+        if not await asyncio.to_thread(copy_limited, Path(path), copy, limit * 1024 * 1024):
             # Stops the turn, so a job post sent with it is not scored against an older CV.
             raise PreconditionFailed(f"I can't use that file. A CV can be {limit} MB at most.")
-        state.new_cv = str(copy)
-        state.cv_path = str(copy)
+        return str(copy)
+
+    async def _on_new_cv(self, intent: Intent, state: SessionState, text: str, emit: Emit) -> None:
+        copy = await self._copy_upload(state, intent.path)
+        self._drop_pdf_copy(state)
+        await self._use_cv(state, copy, emit)
+
+    async def _use_cv(self, state: SessionState, copy: str, emit: Emit) -> None:
+        state.new_cv = copy
+        state.cv_path = copy
         if self._has_jd:
             return  # the job post in the same message starts the analysis
         jd = state.jd_waiting or state.jd_text
@@ -478,7 +505,81 @@ class Engine:
     async def _on_pdf_upload(
         self, intent: Intent, state: SessionState, text: str, emit: Emit
     ) -> None:
-        self._reply(emit, state, rules.PDF_REPLY)
+        self._drop_pdf_copy(state)  # a question about an earlier PDF ends here
+        if not state.jd_waiting and (state.interrupted or {}).get("step") == "analyze":
+            state.jd_waiting = state.interrupted["jd"]  # its analysis never finished
+        await self._read_pdf(state, await self._copy_upload(state, intent.path), emit)
+
+    # -- a PDF CV (Stage 19) ------------------------------------------------------
+
+    async def _read_pdf(self, state: SessionState, pdf: str, emit: Emit) -> None:
+        """Make the Word copy and show it. Nothing uses it before the user's own yes."""
+        state.interrupted = {"step": "read_pdf", "path": pdf}
+        emit(Event(type="progress", text="Reading your PDF..."))
+        try:
+            out = await self._tool(state, "read_pdf", {"path": pdf})
+        except PreconditionFailed as exc:
+            state.interrupted = None
+            if ".docx" in exc.reason:
+                raise
+            raise PreconditionFailed(f"{exc.reason} {rules.DOCX_INSTEAD}") from None
+        state.interrupted = None
+        state.pdf_copy = out.docx
+        text = rules.copy_made(out.hidden_chars, bool(state.jd_waiting))
+        self._ask_about_copy(state, text, emit, preview=out.preview)
+
+    def _ask_about_copy(
+        self,
+        state: SessionState,
+        text: str,
+        emit: Emit,
+        *,
+        show: bool = True,
+        preview: str | None = None,
+    ) -> None:
+        # The id tells a question asked in this turn from the one the user is replying to.
+        state.pending = {"kind": COPY_KIND, "id": secrets.token_hex(4), "fresh": True}
+        self._reply(emit, state, text)
+        if show:
+            emit(Event(type="file", path=state.pdf_copy))
+        if preview:
+            emit(Event(type="preview", path=preview))
+        emit(Event(type="quick_replies", options=COPY_QUICK))
+
+    def _drop_pdf_copy(self, state: SessionState) -> None:
+        state.pdf_copy = None
+        if (state.pending or {}).get("kind") == COPY_KIND:
+            state.pending = None
+
+    def _keep_copy_open(self, state: SessionState, asked: dict | None, emit: Emit) -> None:
+        """After a message about something else the question about the copy is still open. Before
+        the first analysis it is asked again; later the job's own questions come first, so a plain
+        "yes" or "go ahead" is theirs and only a reply that names the copy is for the copy."""
+        if not state.pdf_copy:
+            return
+        pending = state.pending or {}
+        if pending and (pending.get("kind") != COPY_KIND or pending != asked):
+            return  # another question is open, or the copy was asked about in this turn
+        if state.view is None:
+            self._ask_about_copy(state, rules.COPY_REMINDER, emit, show=False)
+        else:
+            state.pending = {"kind": COPY_KIND, "id": secrets.token_hex(4), "fresh": False}
+
+    async def _answer_about_copy(self, state: SessionState, text: str, emit: Emit) -> None:
+        """Only the user's own words decide; the model's reading alone never does."""
+        said = _last_message(state) or text
+        answer = copy_reply(said, state)
+        copy = state.pdf_copy
+        if answer == "yes" and copy:
+            self._drop_pdf_copy(state)
+            await self._use_cv(state, copy, emit)
+        elif answer == "no" or refuses_copy(said, state):
+            self._drop_pdf_copy(state)
+            stored = state.jd_waiting and self.ctx.profile.load_base_cv() is not None
+            more = f" {rules.COPY_NO_POST_WAITS}" if stored else ""
+            self._reply(emit, state, rules.COPY_NO + more)
+        else:
+            self._ask_about_copy(state, rules.COPY_FIX, emit, show=False)
 
     async def _on_unsupported_file(
         self, intent: Intent, state: SessionState, text: str, emit: Emit
@@ -491,6 +592,10 @@ class Engine:
         self._reply(emit, state, rules.URL_REPLY)
 
     async def _analyze(self, state: SessionState, jd: str, emit: Emit) -> None:
+        if state.pdf_copy:  # never scored against an older CV while the copy waits for a yes
+            state.jd_waiting = jd
+            self._ask_about_copy(state, f"{rules.COPY_JD_WAITS} {rules.COPY_QUESTION}", emit)
+            return
         state.interrupted = {"step": "analyze", "jd": jd}
         self._move(state, State.ANALYZING)
         emit(Event(type="progress", text="Reading your CV and the job post..."))
@@ -563,6 +668,8 @@ class Engine:
             if state.pending and state.pending.get("kind") == "letter":
                 await self._letter(state, state.pending["which"], emit, company=text)
                 return
+            if state.pdf_copy:
+                return  # the question about the copy follows
             self._reply(
                 emit,
                 state,
@@ -1062,6 +1169,9 @@ class Engine:
 
     async def _on_confirm(self, intent: Intent, state: SessionState, text: str, emit: Emit) -> None:
         pending = state.pending or {}
+        if pending.get("kind") == COPY_KIND:
+            await self._answer_about_copy(state, text, emit)
+            return
         yes = (intent.option or text).strip().lower().startswith(("y", "ok", "sure", "delete"))
         if yes and _deletes(pending) and not _confirmed(pending, _last_message(state) or text):
             self._reply(emit, state, _confirm_question(pending))
@@ -1161,7 +1271,9 @@ class Engine:
         if not step:
             self._reply(emit, state, "There's nothing to try again right now.")
             return
-        if step["step"] == "analyze":
+        if step["step"] == "read_pdf":
+            await self._read_pdf(state, step["path"], emit)
+        elif step["step"] == "analyze":
             await self._analyze(state, step["jd"], emit)
         elif step["step"] == "answer":
             await self._on_answer(

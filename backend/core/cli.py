@@ -22,7 +22,7 @@ from core.logging import setup_logging
 
 app = typer.Typer(
     name="groundcv",
-    help="Tailor a DOCX CV to a job description, locally and without invented facts.",
+    help="Tailor a CV to a job description, locally and without invented facts.",
     no_args_is_help=True,
     add_completion=False,
 )
@@ -180,9 +180,39 @@ def parse_count_other(value: str) -> dict[str, bool]:
     return {c: c in chosen for c in COUNT_CATEGORIES}
 
 
+async def _read_cv_file(cv: Path, folder: Path, name: str, avoid: tuple[Path, ...] = ()) -> Path:
+    """The CV to work on: a Word file as it is, a PDF as a Word copy written to `folder` under a
+    free name. Raises UnsafeDocument with the reason when the PDF can't be used."""
+    from core.aio import in_thread
+    from core.ingest import pdf as pdf_cv
+
+    if not pdf_cv.is_pdf(cv):
+        return cv
+    typer.echo("Reading your PDF...", err=True)
+    with tempfile.TemporaryDirectory(prefix="groundcv-pdf-") as tmp:
+        made = await in_thread(pdf_cv.pdf_to_docx, cv, Path(tmp) / "copy.docx", get_settings())
+        copy = files.keep_copy(made.docx, folder, name, avoid)
+    hidden = f" I left out {made.hidden_chars} hidden characters." if made.hidden_chars else ""
+    typer.echo(f"Working with a Word copy of your PDF.{hidden}", err=True)
+    return copy
+
+
+def _copy_is_right(copy: Path) -> bool:
+    """Only the user's own yes lets the command go on with the Word copy of a PDF."""
+    typer.echo(f"The Word copy: {copy}")
+    typer.echo("Its layout is simpler than your PDF's. Open it and compare it with your PDF.")
+    if typer.confirm("Is everything right?", default=False):
+        return True
+    typer.echo(
+        "Stopped. Correct the Word copy, or use your own .docx, and run this again with that file.",
+        err=True,
+    )
+    return False
+
+
 @app.command("analyze")
 def analyze_command(
-    cv: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="CV (.docx)")],
+    cv: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="CV (.docx or .pdf)")],
     jd: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="job post (.txt)")],
     count_other: Annotated[
         str,
@@ -205,9 +235,10 @@ def analyze_command(
         ctx = build_app_context()
         try:
             with tempfile.TemporaryDirectory(prefix="groundcv-analyze-") as tmp:
+                source = await _read_cv_file(cv, Path(tmp) / "copy", f"{cv.stem}.docx")
                 typer.echo("Reading your CV and the job post...", err=True)
                 result = await analyze(
-                    cv, jd_text, ctx.llm, work_dir=Path(tmp), settings=ctx.settings,
+                    source, jd_text, ctx.llm, work_dir=Path(tmp), settings=ctx.settings,
                     count_other=counts,
                 )  # fmt: skip
         except UnsafeDocument as exc:
@@ -235,7 +266,7 @@ DONE_WORDS = {"", "done", "go ahead", "that's enough", "thats enough", "enough"}
 
 @app.command("gaps")
 def gaps_command(
-    cv: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="CV (.docx)")],
+    cv: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="CV (.docx or .pdf)")],
     jd: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="job post (.txt)")],
     keep_profile: Annotated[
         bool, typer.Option("--keep-profile", help="use and update your real profile")
@@ -246,6 +277,7 @@ def gaps_command(
     Type answers in your own words. Start a line with "correct:" for a correction. An empty
     line or "done" moves on to the proposed lines.
     """
+    from core.ingest.safe_unzip import UnsafeDocument
     from core.results import render
     from core.store.profile import Profile
     from core.store.session import MemorySessionStore
@@ -258,8 +290,13 @@ def gaps_command(
         profile = Profile(app_ctx.settings, home=home)
         ctx = ToolContext(app_ctx.llm, app_ctx.settings, profile, MemorySessionStore())
         try:
+            # With the real profile the copy goes to the app's own folder, not next to the PDF.
+            kept = app_ctx.settings.home_dir / "sessions" / "default" / "uploads"
+            source = await _read_cv_file(cv, home / "copy" if home else kept, f"{cv.stem}.docx")
+            if keep_profile and source != cv and not _copy_is_right(source):
+                return 1
             typer.echo("Reading your CV and the job post...")
-            out = await call_tool("analyze", ctx, {"jd_text": jd_text, "cv_path": str(cv)})
+            out = await call_tool("analyze", ctx, {"jd_text": jd_text, "cv_path": str(source)})
             if not out.ok or out.view is None:
                 typer.echo(out.message)
                 return 1
@@ -303,6 +340,9 @@ def gaps_command(
                     return 0
                 for item in result.items:
                     typer.echo(f"  {item.number}. {item.location}: {item.text}")
+        except UnsafeDocument as exc:
+            typer.echo(f"Refused: {exc.reason}", err=True)
+            return 1
         except (LLMError, PreconditionFailed) as exc:
             typer.echo(getattr(exc, "reason", str(exc)), err=True)
             return 1
@@ -319,7 +359,7 @@ def gaps_command(
 
 @app.command("tailor")
 def tailor_command(
-    cv: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="CV (.docx)")],
+    cv: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="CV (.docx or .pdf)")],
     jd: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="job post (.txt)")],
     out: Annotated[Path, typer.Option("--out", help="where to write the tailored .docx")],
     answers: Annotated[
@@ -335,6 +375,7 @@ def tailor_command(
 
     import yaml
 
+    from core.ingest.safe_unzip import UnsafeDocument
     from core.keys import skill_key
     from core.schemas import Answer
     from core.store.private import NOT_PRIVATE, is_private, private_dir
@@ -357,12 +398,15 @@ def tailor_command(
         profile = Profile(app_ctx.settings, home=home)
         ctx = ToolContext(app_ctx.llm, app_ctx.settings, profile, MemorySessionStore())
         try:
-            first = await call_tool("analyze", ctx, {"jd_text": jd_text, "cv_path": str(cv)})
+            source = await _read_cv_file(cv, out.parent, f"{cv.stem}_word_copy.docx", (out,))
+            if source != cv and not _copy_is_right(source):
+                return 1
+            first = await call_tool("analyze", ctx, {"jd_text": jd_text, "cv_path": str(source)})
             if not first.ok:
                 typer.echo(first.message, err=True)
                 return 1
             state = ctx.sessions.get()
-            state.cv_path = str(cv)
+            state.cv_path = str(source)
             for item in scripted or []:
                 answer = Answer(
                     key=skill_key(str(item["requirement"])),
@@ -387,6 +431,9 @@ def tailor_command(
                 shutil.copyfile(built.pdf, out.with_suffix(".pdf"))
             typer.echo(f"Wrote {out}. Changes: {built.changes or 'none'}. Pages: {built.pages}.")
             return 0
+        except UnsafeDocument as exc:
+            typer.echo(f"Refused: {exc.reason}", err=True)
+            return 1
         except (LLMError, PreconditionFailed) as exc:
             typer.echo(getattr(exc, "reason", str(exc)), err=True)
             return 1

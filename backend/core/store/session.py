@@ -88,6 +88,7 @@ class SessionState(BaseModel):
     delivered: list[str] = Field(default_factory=list)  # files delivered
     drop_bullets: list[int] = Field(default_factory=list)  # CV bullets the user asked to drop
     new_cv: str | None = None  # an uploaded CV not analysed yet (path in the session folder)
+    pdf_copy: str | None = None  # the Word copy of an uploaded PDF, waiting for the user's OK
     jd_waiting: str | None = None  # a job post received before the CV
     format: str = "both"  # docx, pdf or both
     skipped: list[int] = Field(default_factory=list)  # items skipped during gap Q&A

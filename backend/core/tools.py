@@ -26,7 +26,7 @@ from core.analyze import analyze, ingest_notes, load_configured_reranker, read_j
 from core.budget import ContextTooLarge, estimate_tokens, fits
 from core.config import Settings
 from core.extract import extract_facts, extraction_key
-from core.files import copy_limited
+from core.files import copy_limited, keep_copy
 from core.gaps import (
     GapItem,
     ParsedBatch,
@@ -48,7 +48,9 @@ from core.gaps import (
     said_together,
     taken_back,
 )
+from core.ingest import pdf as pdf_cv
 from core.ingest.pipeline import IngestResult, ingest
+from core.ingest.safe_unzip import UnsafeDocument
 from core.jd import (
     JDCheck,
     company_name,
@@ -117,6 +119,10 @@ __all__ = [
 
 # States in which the questions on screen are the subject; WAIT_INPUT: tools called without a chat.
 QUESTION_STATES = ("WAIT_INPUT", "SHOW_RESULT", "GAP_QA")
+
+
+# The chat knows "CV yet" and then keeps the job post until the CV comes.
+NO_CV = "I don't have your CV yet. Please upload it as a Word file (.docx) or a PDF."
 
 
 class PreconditionFailed(Exception):
@@ -222,7 +228,7 @@ def _all_answers(ctx: ToolContext, state: SessionState) -> list[Answer]:
 def _bank(ctx: ToolContext) -> FactBank:
     bank = ctx.profile.load_fact_bank()
     if bank is None:
-        raise PreconditionFailed("I don't have your CV yet. Please upload it as a .docx file.")
+        raise PreconditionFailed(NO_CV)
     return bank
 
 
@@ -319,7 +325,9 @@ class AnalyzeInput(BaseModel):
 class AnalyzeOutput(BaseModel):
     ok: bool
     message: str = ""
-    status: str = "ok"  # or the JD check result: url_only, too_short, not_english, multiple_jobs
+    status: str = (
+        "ok"  # or the JD check result: url_only, too_short, not_english, multiple_jobs; check_copy
+    )
     titles: list[str] = Field(default_factory=list)  # multiple_jobs
     view: ResultsView | None = None
     text: str = ""  # the results message as plain text
@@ -344,6 +352,10 @@ class AnalyzeTool(Tool):
     async def run(self, ctx: ToolContext, state: SessionState, data: AnalyzeInput) -> AnalyzeOutput:
         from core.analyze import check_message
 
+        if data.cv_path and pdf_cv.is_pdf(Path(data.cv_path)):
+            raise PreconditionFailed(
+                "I can't score a PDF directly. Check the Word copy I make from it first."
+            )
         if len(data.jd_text) > ctx.settings.max_message_chars:
             raise ContextTooLarge(estimate_tokens(data.jd_text), ctx.settings.num_ctx)
         conflicts: list[str] = []
@@ -1108,6 +1120,58 @@ async def _preview(pdf: Path, out_dir: Path) -> str | None:
     return str(pages[0]) if pages else None
 
 
+class ReadPdfInput(BaseModel):
+    path: str  # the uploaded PDF; only ever read
+
+
+class ReadPdfOutput(BaseModel):
+    docx: str  # the Word copy, for the user to check
+    pages: int  # of the PDF
+    hidden_chars: int = 0  # characters nobody can see, left out
+    preview: str | None = None  # page 1 image of the copy
+
+
+@register
+class ReadPdfTool(Tool):
+    """Stage 19: the copy is never used here. `analyze` takes it once the user has checked it."""
+
+    name = "read_pdf"
+    description = "Make a Word copy of a PDF CV for the user to check."
+    input_model = ReadPdfInput
+    output_model = ReadPdfOutput
+
+    async def run(self, ctx: ToolContext, state: SessionState, data: ReadPdfInput) -> ReadPdfOutput:
+        source = Path(data.path)
+        if not pdf_cv.is_pdf(source):
+            raise PreconditionFailed("That is not a PDF.")
+        work = ctx.settings.home_dir / "sessions" / state.session_id
+        with tempfile.TemporaryDirectory(prefix="groundcv-pdf-") as tmp:
+            try:
+                made = await in_thread(
+                    pdf_cv.pdf_to_docx, source, Path(tmp) / "copy.docx", ctx.settings
+                )
+            except UnsafeDocument as exc:
+                raise PreconditionFailed(exc.reason) from None
+            copy = keep_copy(made.docx, work / "uploads", f"{source.stem}.docx")
+            preview = await _copy_preview(ctx, made.docx, Path(tmp), work / "pdf_copy" / copy.stem)
+        log.info("pdf read pages=%d hidden=%d", made.pages, made.hidden_chars)
+        return ReadPdfOutput(
+            docx=str(copy), pages=made.pages, hidden_chars=made.hidden_chars, preview=preview
+        )
+
+
+async def _copy_preview(ctx: ToolContext, docx: Path, tmp: Path, out_dir: Path) -> str | None:
+    """Page 1 of the Word copy, or None when LibreOffice can't draw it."""
+    from core import render
+
+    try:
+        printed = await render.to_pdf(docx, tmp / "printed", ctx.settings)
+    except render.RenderError:
+        log.warning("preview of the pdf copy could not be made")
+        return None
+    return await _preview(printed, out_dir)
+
+
 @register
 class BuildCvTool(Tool):
     """Verification, render checks and the page budget always run inside (hard rule 12)."""
@@ -1123,7 +1187,7 @@ class BuildCvTool(Tool):
         if state.proposals and not state.approved:
             return "Please approve the proposed lines first (or remove the ones you don't want)."
         if ctx.profile.load_base_cv() is None:
-            return "I don't have your CV file yet. Please upload it as a .docx file."
+            return "I don't have your CV file yet. Please upload a Word file (.docx) or a PDF."
         return None
 
     async def run(self, ctx: ToolContext, state: SessionState, data: BuildInput) -> BuildOutput:

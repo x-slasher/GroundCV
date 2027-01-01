@@ -14,11 +14,11 @@ export function Preview({ src }: { src: string }) {
   return (
     <>
       <button type="button" className="preview-frame" onClick={() => setOpen(true)} aria-label="Enlarge the page 1 preview">
-        <img className="preview" src={src} alt="Page 1 preview of your tailored CV" />
+        <img className="preview" src={src} alt="Page 1 preview of your CV" />
       </button>
       {open && (
         <div className="lightbox" role="dialog" aria-modal="true" aria-label="Page 1 preview" onClick={() => setOpen(false)}>
-          <img src={src} alt="Page 1 preview of your tailored CV, enlarged" onClick={(e) => e.stopPropagation()} />
+          <img src={src} alt="Page 1 preview of your CV, enlarged" onClick={(e) => e.stopPropagation()} />
           <button ref={close} type="button" className="lightbox-close" onClick={() => setOpen(false)}>
             Close
           </button>

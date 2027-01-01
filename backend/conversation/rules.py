@@ -6,15 +6,28 @@ from __future__ import annotations
 
 import re
 
-PDF_REPLY = (
-    "Thanks! I work with Word files so I can edit your CV safely. Could you upload the .docx "
-    "version instead?"
+COPY_QUESTION = "Please open the copy and compare it with your PDF. Is everything right?"
+COPY_REMINDER = "Is everything right in the Word copy of your PDF?"
+COPY_JD_WAITS = "I'll compare the job post with your CV once you've checked the Word copy."
+COPY_FIX = (
+    "I'll only use the Word copy once you say it's right. If something in it is wrong, correct it "
+    "in Word and upload that file, or upload your own .docx. Or is everything right?"
 )
-OTHER_FILE_REPLY = "I can only read CVs as .docx files. Could you upload your CV in that format?"
+COPY_NO = (
+    "OK, I won't use that copy. Please upload the .docx version of your CV, or correct the Word "
+    "copy and upload that."
+)
+COPY_NO_POST_WAITS = "To use the CV I already have instead, paste the job post again."
+DOCX_INSTEAD = "Please upload the .docx version of your CV instead."
+OTHER_FILE_REPLY = (
+    "I can only read CVs as Word files (.docx) or PDFs. Could you upload your CV in one of those?"
+)
 URL_REPLY = "I can't open links. Please paste the text of the job post here."
 TITLE_REPLY = "I keep job titles exactly as they are in your CV, so I won't change that one."
 REDIRECT_REPLY = "I can only help with your CV and job applications. Want to work on one?"
-NEED_CV_REPLY = "Got the job post. Now upload your CV as a .docx file and I'll compare them."
+NEED_CV_REPLY = (
+    "Got the job post. Now upload your CV as a Word file (.docx) or a PDF and I'll compare them."
+)
 NEED_JD_REPLY = "Got your CV. Now paste the job post and I'll compare them."
 UNSUPPORTED_EDIT = (
     "I can only add things you've done. Where and when did you do that? I'll note it first, "
@@ -40,6 +53,20 @@ TRACKED_NO = (
     "OK, I won't accept the tracked changes, so I'll leave your file as it is. The score and "
     "gaps still apply, and I can write a cover letter or an email."
 )
+
+
+def copy_made(hidden_chars: int, job_post: bool) -> str:
+    """What the user should know about the Word copy of their PDF, and the question."""
+    parts = [
+        "I made a Word copy of your PDF, because I can only edit Word files. Its layout is simpler "
+        "than your PDF's; if you have the .docx, upload that for the best result."
+    ]
+    if hidden_chars:
+        what = "1 character" if hidden_chars == 1 else f"{hidden_chars} characters"
+        parts.append(f"I left out {what} that nobody can see in the PDF.")
+    if job_post:
+        parts.append("The job post waits until then.")
+    return " ".join([*parts, COPY_QUESTION])
 
 
 _REFUSAL = re.compile(r"\b(don'?t|do not|no)\b", re.I)

@@ -32,7 +32,7 @@ docker compose run --rm dev pytest -m needs_lo                      # uses Libre
 docker compose run --rm dev pytest -m live --live                   # needs Ollama and the models
 docker compose run --rm dev ruff check .
 docker compose run --rm dev ruff format --check .
-docker compose run --rm dev scripts/gate.sh 18                      # lint + every stage's tests
+docker compose run --rm dev scripts/gate.sh 19                      # lint + every stage's tests
 docker compose run --rm -w /work/groundcv/frontend dev npm test     # web app
 docker compose run --rm -w /work/groundcv/frontend dev npm run build
 ```

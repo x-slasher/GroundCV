@@ -65,6 +65,10 @@ class Settings(BaseSettings):
     # Sessions and files
     session_ttl_hours: int = 24
     max_upload_mb: int = 10
+    # Reading a PDF CV (Stage 19): its own process, ended at these limits
+    pdf_max_pages: int = 15
+    pdf_timeout_s: int = 40
+    pdf_memory_mb: int = 2048
     max_unzipped_mb: int = 50
     # One message or job post. A long job post is about 10,000 characters.
     max_message_chars: int = 50_000

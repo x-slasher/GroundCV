@@ -4,14 +4,18 @@ from __future__ import annotations
 
 import contextlib
 import fcntl
+import itertools
 import logging
 import os
 import shutil
 import stat
+from collections.abc import Sequence
 from pathlib import Path
 from typing import IO
 
 log = logging.getLogger(__name__)
+
+MAX_NAME_BYTES = 200  # most disks allow 255; the rest is for endings added later
 
 
 def try_lock(path: Path) -> IO[bytes] | None:
@@ -63,6 +67,29 @@ def copy_limited(source: Path, target: Path, limit: int) -> bool:
         delete(target)
         return False
     return True
+
+
+def keep_copy(source: Path, folder: Path, name: str, avoid: Sequence[Path] = ()) -> Path:
+    """Copy `source` into `folder` as `name`, or as "name-2", "name-3" ... when that name is taken
+    by another file. A file with the same content is used as it is. Never writes over anything."""
+    folder.mkdir(parents=True, exist_ok=True)
+    data = source.read_bytes()
+    stem, suffix = Path(name).stem, Path(name).suffix
+    while len(f"{stem}{suffix}".encode()) > MAX_NAME_BYTES:
+        stem = stem[:-1]
+    taken = {os.path.abspath(p).casefold() for p in avoid}
+    for number in itertools.count(1):
+        target = folder / (f"{stem}{suffix}" if number == 1 else f"{stem}-{number}{suffix}")
+        if os.path.abspath(target).casefold() in taken:
+            continue
+        try:
+            with target.open("xb") as write:
+                write.write(data)
+            return target
+        except FileExistsError:
+            if target.is_file() and not target.is_symlink() and target.read_bytes() == data:
+                return target
+    raise AssertionError  # pragma: no cover
 
 
 def delete(path: Path) -> bool:

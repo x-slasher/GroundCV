@@ -26,9 +26,11 @@ from mcp.server import Server
 from pydantic import BaseModel, ValidationError
 
 from core.budget import ContextTooLarge
+from core.files import same_file
+from core.ingest.pdf import is_pdf
 from core.llm import LLMError
 from core.store.session import StillOpen, lock_session, unlock_session
-from core.tools import REGISTRY, PreconditionFailed, ToolContext, call_tool
+from core.tools import REGISTRY, AnalyzeOutput, PreconditionFailed, ToolContext, call_tool
 
 log = logging.getLogger(__name__)
 
@@ -53,8 +55,10 @@ APPROVAL_NOTE = (
     'the user\'s own approval words (for example "approve", "remove 2", "change 1 to ...").'
 )
 EXTRA_DESCRIPTION = {
-    "analyze": " `cv_path` is a .docx file on this computer; GroundCV works on a copy and never "
-    "changes the original. Without it, the CV stored in the profile is used.",
+    "analyze": " `cv_path` is a .docx or PDF file on this computer; GroundCV works on a copy and "
+    "never changes the original. Without it, the CV stored in the profile is used. A PDF is not "
+    "scored at once: the result gives the path of a Word copy. Ask the user to compare it with "
+    "the PDF, and call analyze with that path only after the user says it is right.",
     "record_answers": " Pass the user's own words; never add facts they did not state.",
     "propose_additions": APPROVAL_NOTE,
     "approve_additions": APPROVAL_NOTE,
@@ -62,9 +66,10 @@ EXTRA_DESCRIPTION = {
     "forget": " Requires confirm: true, after the user has confirmed.",
 }
 INSTRUCTIONS = (
-    "GroundCV tailors a .docx CV to a job post using only facts from the CV and the user's own "
-    "answers. Typical order: analyze, record_answers, propose_additions, show the lines to the "
-    "user, approve_additions with the user's words, build_cv. Never invent facts for the user."
+    "GroundCV tailors a CV (.docx, or a PDF through a Word copy that the user checks first) to a "
+    "job post using only facts from the CV and the user's own answers. Typical order: analyze, "
+    "record_answers, propose_additions, show the lines to the user, approve_additions with the "
+    "user's words, build_cv. Never invent facts for the user."
 )
 
 
@@ -103,11 +108,11 @@ class FileRefused(Exception):
 
 def copy_cv(path: str, ctx: ToolContext) -> str:
     """Copy an uploaded CV into the session folder and return the copy's path. Only an
-    existing regular .docx file under `max_upload_mb` with no symlink in its path is
+    existing regular .docx or .pdf file under `max_upload_mb` with no symlink in its path is
     accepted; the original is only ever opened for reading."""
     given = Path(os.path.abspath(os.path.expanduser(path)))
-    if given.suffix.lower() != ".docx":
-        raise FileRefused("Please give the path of a .docx file.")
+    if given.suffix.lower() != ".docx" and not is_pdf(given):
+        raise FileRefused("Please give the path of a .docx or .pdf file.")
     try:
         info = os.lstat(given)
         real = given.resolve(strict=True)
@@ -122,8 +127,26 @@ def copy_cv(path: str, ctx: ToolContext) -> str:
     folder = ctx.settings.home_dir / "sessions" / SESSION / "uploads"
     folder.mkdir(parents=True, exist_ok=True)
     copy = folder / given.name
-    shutil.copyfile(real, copy)
+    if not same_file(real, copy):  # the Word copy of a PDF is there already
+        shutil.copyfile(real, copy)
     return str(copy)
+
+
+async def word_copy(pdf: str, ctx: ToolContext) -> AnalyzeOutput:
+    """A PDF is not analysed: the user checks its Word copy first (Stage 19)."""
+    made: Any = await call_tool("read_pdf", ctx, {"path": pdf}, SESSION)
+    path = Path(made.docx).resolve()  # noqa: ASYNC240  (a path with a link in it is refused)
+    left_out = f" {made.hidden_chars} characters nobody can see were left out."
+    return AnalyzeOutput(
+        ok=False,
+        status="check_copy",
+        message="Nothing is scored yet. GroundCV made a Word copy of the PDF, with a simpler "
+        f"layout:\n{path}\n"
+        + (left_out.strip() + " " if made.hidden_chars else "")
+        + "Ask the user to open it and compare it with the PDF. Only when the user says that it "
+        "is right, call analyze again with that path as cv_path. If it is not, the user can "
+        "correct it in Word first, or give the path of their own .docx, which works best.",
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -212,7 +235,10 @@ async def run_tool(ctx: ToolContext, name: str, arguments: dict[str, Any]) -> ty
     try:
         if name == "analyze" and payload.get("cv_path"):
             payload["cv_path"] = copy_cv(payload["cv_path"], ctx)
-        out = await call_tool(name, ctx, payload, SESSION)
+        if name == "analyze" and is_pdf(Path(payload.get("cv_path") or "")):
+            out: BaseModel = await word_copy(payload["cv_path"], ctx)
+        else:
+            out = await call_tool(name, ctx, payload, SESSION)
     except (PreconditionFailed, FileRefused) as exc:
         log.info("mcp tool refused name=%s", name)
         return _error(exc.reason)
