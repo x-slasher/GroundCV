@@ -3,8 +3,9 @@
 Dev time only. Users never install any of this: the app reads plain prompt files and talks to
 whatever model `GROUNDCV_MODEL` names.
 
-Run every command on this page from `backend/` (the Python project); paths such as
-`training/` and `tests/` are relative to it.
+The `training` extra is too large for the development container, so the recipe below needs a copy
+without Docker ([CONTRIBUTING.md](../CONTRIBUTING.md#without-docker-linux-only)). Run its commands from
+`backend/` (the Python project); paths such as `training/` and `tests/` are relative to it.
 
 ## What it does (amendment A1: CPU only, helper model)
 
@@ -55,7 +56,7 @@ Nothing leaves this PC: the teacher runs in the local Ollama under the same netw
 ```bash
 uv sync --extra training
 ollama pull qwen3:0.6b                              # the untuned student, for comparison
-hf download Qwen/Qwen3-0.6B --local-dir ~/.cache/groundcv-train/qwen3-0.6b
+uv run hf download Qwen/Qwen3-0.6B --local-dir ~/.cache/groundcv-train/qwen3-0.6b
 
 # S9-L01: the teacher must be at least as good as the untuned student on each task.
 uv run python -m training.evaluate --teacher-check gemma4:e4b
@@ -109,11 +110,12 @@ by default, and its data is used only with `training.dataset --include ... --loc
 
 ## Checked replies from saved chats
 
-On "My data", "Download checked replies" saves the replies you marked good or wrong. This turns the
-file into chat examples (the conversation, then the good reply or your better answer):
+On "My data", "Download checked replies" saves the replies you marked good or wrong. Move the file to
+`private/` in the project folder, which the development container can read. This turns it into chat
+examples (the conversation, then the good reply or your better answer):
 
 ```bash
-uv run python -m training.checked ~/Downloads/groundcv_checked_replies.jsonl
+docker compose run --rm dev python -m training.checked /work/groundcv/private/groundcv_checked_replies.jsonl --local-only
 ```
 
 It prints counts only and writes `training/out/checked/examples.jsonl` (gitignored). A file under

@@ -37,9 +37,7 @@ docker compose run --rm -w /work/groundcv/frontend dev npm test     # web app
 docker compose run --rm -w /work/groundcv/frontend dev npm run build
 ```
 
-Where this page says `uv run ...`, put `docker compose run --rm dev` before it (with Docker Desktop,
-`scripts/installed_check.py` cannot reach the app from there). To add a package, change the lock
-file and build the image again:
+To add a package, change the lock file and build the image again:
 
 ```bash
 docker compose run --rm dev uv add --no-sync NAME
@@ -78,22 +76,23 @@ system, memory and the seconds until the first score. Look at the DOCX in Word a
 the sidebar and the page count right? Never attach your CV or a job post, and check screenshots for personal
 details.
 
-`uv run python scripts/installed_check.py --out FOLDER` tailors a made-up CV through a running GroundCV with
-Ollama and checks both files. It replaces the CV stored there, so do not run it against one in use.
+`docker compose run --rm dev python scripts/installed_check.py --out FOLDER` (Linux only: with Docker
+Desktop it cannot reach the app) tailors a made-up CV through a running GroundCV with Ollama and checks both
+files. `FOLDER` must be in the project folder, for example `/work/groundcv/private/check`. It replaces the
+CV stored there, so do not run it against one in use.
 
-Performance work (Stage 7): `uv run groundcv --trace chat` (or `GROUNDCV_TRACE=1`) writes
-step timings, never content, to the session folder; `uv run groundcv trace report` summarises
-them. `scripts/quant_study.py` compares model quantizations and writes `docs/PERFORMANCE.md`;
-`scripts/bench_openvino.py` (needs the `openvino` extra, without Docker) benchmarks OpenVINO against
-Ollama. Both download models only after asking.
+Performance work (Stage 7): `docker compose run --rm dev groundcv --trace chat` writes step timings, never
+content, to the session folder; `docker compose run --rm dev groundcv trace report` summarises them.
+`scripts/quant_study.py` compares model quantizations and writes `docs/PERFORMANCE.md`;
+`scripts/bench_openvino.py` (needs the `openvino` extra, without Docker) benchmarks OpenVINO against Ollama.
+Both download models only after asking.
 
-Prompt tuning (Stage 8): `uv run python -m optimize.run --prompt
-route` tunes a prompt with DSPy against the train and dev splits of `tests/eval/routing/` or
-`tests/eval/answers/`, using only the local Ollama (it shows the call estimate and asks first).
-`uv run python -m optimize.evaluate --prompt route [--adopt]` compares the result with the
-current prompt on the held-out test split and records the decision in
-`docs/PROMPT-OPTIMIZATION.md`. A tuned prompt is adopted only if it clearly wins there and the
-live gate still passes.
+Prompt tuning (Stage 8): `docker compose run --rm dev python -m optimize.run --prompt route` tunes a prompt
+with DSPy against the train and dev splits of `tests/eval/routing/` or `tests/eval/answers/`, using only the
+local Ollama (it shows the call estimate and asks first).
+`docker compose run --rm dev python -m optimize.evaluate --prompt route [--adopt]` compares the result with
+the current prompt on the held-out test split and records the decision in `docs/PROMPT-OPTIMIZATION.md`. A
+tuned prompt is adopted only if it clearly wins there and the live gate still passes.
 
 Fine-tuning (Stage 9, needs the `training` extra, without Docker): see [docs/FINETUNE.md](docs/FINETUNE.md).
 `python -m training.generate` writes the synthetic inputs; `training.teach`, `training.review`,
@@ -102,14 +101,15 @@ adopted (or rejected) model. Teaching and training run on a rented GPU with synt
 only; the tuned model is adopted only if it clearly wins on held-out data and the live gate
 passes with it. Without the extra, the one training test (`needs_training`) is skipped.
 
-Real CVs (owner only, hard rule 7): `uv run python scripts/private_report.py [--patterns]`
-reads every `.docx` and `.pdf` under `private/` and writes `private/cv_report.json` with counts
-and fixed labels only (no CV text). A layout that breaks there becomes a synthetic fixture with
-the same structure in `tests/fixtures/build_fixtures.py`, then a failing test, then a fix.
+Real CVs (owner only, hard rule 7):
+`docker compose run --rm dev python scripts/private_report.py [--patterns]` reads every `.docx` and `.pdf`
+under `private/` and writes `private/cv_report.json` with counts and fixed labels only (no CV text). A
+layout that breaks there becomes a synthetic fixture with the same structure in
+`tests/fixtures/build_fixtures.py`, then a failing test, then a fix.
 
-Adding an AI component? Measure it first: run the evals before and after (`evals/`), and
-record both numbers. Changing the eval baseline needs a reason:
-`uv run python -m evals.accept --reason "..."`.
+Adding an AI component? Measure it first: run the evals before and after (`evals/`), and record both
+numbers. Changing the eval baseline needs a reason:
+`docker compose run --rm dev python -m evals.accept --reason "..."`.
 
 ## Pull requests
 

@@ -65,7 +65,7 @@ flowchart LR
         ollama["Ollama<br/>127.0.0.1:11434<br/>chat + embedding models"]
         onnx["ONNX models<br/>reranker + NLI"]
         lo["LibreOffice<br/>DOCX to PDF"]
-        store[("~/.groundcv<br/>profile, saved chats, sessions")]
+        store[("Data volume<br/>profile, saved chats, sessions")]
     end
 
     browser -- "HTTP + server-sent events" --> api
@@ -453,14 +453,14 @@ Ollama stays outside. Docker Desktop on a Mac or Windows has no such network, so
 `compose.desktop.yaml` the script `scripts/container_forward.py` starts the app and passes two
 connections on: from the computer's 127.0.0.1 to the app, and from the app to Ollama on the
 computer. In both cases the app runs as a normal user without special rights; only the data volume
-(`/data`, in place of `~/.groundcv`) and a temporary folder in memory are writable. `.dockerignore`
+(`/data`) and a temporary folder in memory are writable. `.dockerignore`
 lists the files that may go into the image, so personal files cannot. The models are not in the
 image, because they are downloaded only after the user agrees.
 
 All model calls go through `core/llm.py`. JSON calls pass the schema in Ollama's `format`
 field, with thinking turned off. Extraction, routing, answer reading and verification use
 temperature 0 to 0.2. Writing uses 0.4 to 0.6. ONNX models are pinned by revision and
-SHA-256 in `core/models/registry.yaml` and load offline from `~/.groundcv/models`. Models
+SHA-256 in `core/models/registry.yaml` and load offline from `/data/models`. Models
 download only at install time, and only after the user agrees.
 
 ## Data and privacy

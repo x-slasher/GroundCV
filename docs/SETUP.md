@@ -70,6 +70,9 @@ Then open <http://127.0.0.1:8080>. To use another port, set
   `docker compose logs` says so. Stop the other program or choose another port.
 - **GroundCV says Ollama is not running:** check it with `ollama list`. Ollama must run on the same
   computer.
+- **Linux, "docker-credential-desktop: executable file not found" during the build:** Docker still looks for a
+  login helper of Docker Desktop, which is not installed. Remove the `"credsStore": "desktop"` line from
+  `~/.docker/config.json`. GroundCV needs no Docker login.
 - **Linux, "failed to connect to the docker API" at `.docker/desktop/docker.sock`:** Docker is set to
   Docker Desktop, which is not running. Put `DOCKER_CONTEXT=default` before the command to use Docker
   Engine, or start Docker Desktop and use `compose.desktop.yaml`.

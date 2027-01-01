@@ -149,7 +149,8 @@ a date or company, or note a new fact you describe. You approve that fact before
 added. It never changes job titles, never adds sections and never approves anything for you.
 
 It is on by default because it measured better than fixed replies (0.79 against 0.37 on 30 test
-requests, with no rule broken). Set `GROUNDCV_AGENT=off` to get a short fixed reply instead.
+requests, with no rule broken). Put `GROUNDCV_AGENT=off` in `.env` and run `docker compose up -d` to
+get a short fixed reply instead.
 
 ### Use from an MCP assistant (optional)
 
@@ -302,15 +303,12 @@ Commands start in `backend/`.
 If your change touches matching, answer reading, routing, wording or verification, measure it.
 The eval sets in `backend/tests/eval/` are synthetic and labelled.
 
-Put `docker compose run --rm dev` before each command:
-
 ```bash
-python scripts/ci_evals.py              # evals on recorded model replies, no Ollama needed;
-                                        # fails if a metric is worse than evals/baseline.json
-pytest -m live --live                   # live evals with Ollama; reports go to evals/reports/
-python -m evals.conversations           # whole made-up chats with Ollama; prints a pass rate
-python scripts/rerecord.py              # after a prompt change: record fresh replies
-python -m evals.accept --reason "why"   # accept the new numbers as the baseline
+docker compose run --rm dev python scripts/ci_evals.py              # recorded model replies, no Ollama; compares with evals/baseline.json
+docker compose run --rm dev pytest -m live --live                   # live evals with Ollama; reports go to evals/reports/
+docker compose run --rm dev python -m evals.conversations           # whole made-up chats with Ollama; prints a pass rate
+docker compose run --rm dev python scripts/rerecord.py              # after a prompt change: record fresh replies
+docker compose run --rm dev python -m evals.accept --reason "why"   # accept the new numbers as the baseline
 ```
 
 Run the evals before and after your change, and keep the change only if the numbers improve.
@@ -338,22 +336,6 @@ the ones that were not adopted.
 - `docs/`: architecture, setup, performance, prompt-tuning and fine-tuning notes.
 - `Dockerfile`, `compose.yaml`, `compose.desktop.yaml`: run GroundCV, or a development copy of
   it, in a container, on Linux and with Docker Desktop.
-
-## Third-party components
-
-All Python dependencies are MIT, BSD or Apache-2.0 licensed (checked by
-`backend/scripts/check_licenses.py`); there are no LGPL Python dependencies. Developer timing
-traces use `opentelemetry-api` and `opentelemetry-sdk` (Apache-2.0, local file output only).
-The optional `openvino` extra (`openvino-genai`, Apache-2.0) is used only by the developer
-benchmark `backend/scripts/bench_openvino.py`. The optional `optimize` extra (`dspy` and
-`optuna`, MIT) is used only for developer prompt tuning in `backend/optimize/` and is in the
-development image, not in the app; it pulls in `orjson` (MPL-2.0 parts, used unmodified) and `regex`
-(Apache-2.0 and CNRI-Python). The optional `training` extra (`torch`, CPU build, BSD;
-`transformers`, `peft`, `sentencepiece`, Apache-2.0) is used only for developer fine-tuning
-in `backend/training/` ([docs/FINETUNE.md](docs/FINETUNE.md)) and is in neither
-image. Page images are made with `pypdfium2` (Apache-2.0 or BSD-3-Clause; it includes
-PDFium). LibreOffice, Ollama and the ONNX models run as separate programs or data files (see
-[docs/SETUP.md](docs/SETUP.md)).
 
 ## License
 
