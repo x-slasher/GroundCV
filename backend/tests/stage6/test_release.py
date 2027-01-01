@@ -39,7 +39,8 @@ def test_s6_t07_web_build_and_tests() -> None:
 
 def test_s6_t09_repo_hygiene() -> None:
     """S6-T09 (R31, R50): no .docx outside tests/fixtures; LICENSE is MIT; .gitignore has
-    private/; no GPL or AGPL Python dependency; LGPL packages appear in the README."""
+    private/; no GPL or AGPL Python dependency; LGPL packages are listed in
+    docs/ARCHITECTURE.md."""
     tracked = subprocess.run(["git", "ls-files"], cwd=REPO, capture_output=True, text=True)
     if tracked.returncode == 0:
         files = tracked.stdout.splitlines()

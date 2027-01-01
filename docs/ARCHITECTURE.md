@@ -25,6 +25,7 @@ start with `frontend/` or `docs/`.
 - [Cover letters and emails](#cover-letters-and-emails)
 - [Change requests after delivery](#change-requests-after-delivery)
 - [Models and outside programs](#models-and-outside-programs)
+- [Third-party licences](#third-party-licences)
 - [Data and privacy](#data-and-privacy)
 - [Staying inside the context window](#staying-inside-the-context-window)
 - [Speed](#speed)
@@ -462,6 +463,24 @@ field, with thinking turned off. Extraction, routing, answer reading and verific
 temperature 0 to 0.2. Writing uses 0.4 to 0.6. ONNX models are pinned by revision and
 SHA-256 in `core/models/registry.yaml` and load offline from `/data/models`. Models
 download only at install time, and only after the user agrees.
+
+## Third-party licences
+
+All Python dependencies are MIT, BSD or Apache-2.0 licensed, apart from the parts named below. CI
+checks them with `scripts/check_licenses.py`: no GPL or AGPL package is allowed, and an LGPL package
+must be listed here. There are no LGPL packages today.
+
+| Package | Licence | Use |
+|---|---|---|
+| `pypdfium2` | Apache-2.0 or BSD-3-Clause; includes PDFium | Page images |
+| `opentelemetry-api`, `opentelemetry-sdk` | Apache-2.0 | Developer timing traces, written to a local file only |
+| `dspy`, `optuna` (`optimize` extra) | MIT | Developer prompt tuning in `optimize/`. In the development image, not in the app |
+| `orjson`, `regex` (come with `dspy`) | MPL-2.0 parts, used unmodified; Apache-2.0 and CNRI-Python | As above |
+| `torch` (CPU build), `transformers`, `peft`, `sentencepiece` (`training` extra) | BSD; the others Apache-2.0 | Developer fine-tuning in `training/` ([FINETUNE.md](FINETUNE.md)). In neither image |
+| `openvino-genai` (`openvino` extra) | Apache-2.0 | The developer benchmark `scripts/bench_openvino.py`. In neither image |
+
+LibreOffice, Ollama and the ONNX models are separate programs or data files. The licences of the ONNX
+models are in [SETUP.md](SETUP.md#onnx-models).
 
 ## Data and privacy
 

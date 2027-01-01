@@ -1,5 +1,5 @@
 """License check (R31, R50, hard rule 8): no GPL or AGPL Python dependency; LGPL only as an
-unmodified library that the README lists.
+unmodified library listed under "Third-party licences" in docs/ARCHITECTURE.md.
 
 Reads every installed distribution's metadata (License, License-Expression and classifiers);
 `licenses_override.yaml` fills in packages whose metadata is missing or unclear.
@@ -42,11 +42,18 @@ def classify(text: str) -> str:
     return "ok"
 
 
+def licence_notes() -> str:
+    """The "Third-party licences" section of docs/ARCHITECTURE.md; empty when it is missing."""
+    text = (ROOT.parent / "docs" / "ARCHITECTURE.md").read_text(encoding="utf-8")
+    found = re.search(r"^## Third-party licences\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    return found[1] if found else ""
+
+
 def check() -> list[str]:
     overrides = {}
     if OVERRIDES.is_file():
         overrides = yaml.safe_load(OVERRIDES.read_text(encoding="utf-8")) or {}
-    readme = (ROOT.parent / "README.md").read_text(encoding="utf-8").lower()
+    notes = licence_notes().lower()
     problems = []
     for dist in distributions():
         name = (dist.metadata["Name"] or "").lower()
@@ -56,8 +63,8 @@ def check() -> list[str]:
         kind = classify(text)
         if kind in ("agpl", "gpl"):
             problems.append(f"{name}: {kind.upper()} ({text[:80]})")
-        elif kind == "lgpl" and name not in readme:
-            problems.append(f"{name}: LGPL but not listed in the README (R50)")
+        elif kind == "lgpl" and name not in notes:
+            problems.append(f"{name}: LGPL but not listed in docs/ARCHITECTURE.md (R50)")
     return problems
 
 

@@ -8,11 +8,11 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-REPO = ROOT.parent
 
 
 def test_s15_t19_licences() -> None:
-    """S15-T19: pypdfium2 is a direct dependency, passes the licence check and is in the README."""
+    """S15-T19: pypdfium2 is a direct dependency, passes the licence check and is in the
+    licence section of docs/ARCHITECTURE.md."""
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert "pypdfium2" in project["dependencies"]
     got = subprocess.run(
@@ -21,4 +21,6 @@ def test_s15_t19_licences() -> None:
         text=True,
     )
     assert got.returncode == 0, got.stdout
-    assert "pypdfium2" in (REPO / "README.md").read_text(encoding="utf-8")
+    from scripts.check_licenses import licence_notes
+
+    assert "pypdfium2" in licence_notes()
