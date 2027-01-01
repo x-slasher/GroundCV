@@ -43,6 +43,7 @@ GroundCV solves each of these:
 - **Lines for your approval.** Every proposed line is shown with its number and where it goes.
   Approve, edit or remove each one.
 - **Tailored CV as DOCX or PDF**, with the design and page count of your Word file kept.
+  Only the sections you already have are edited; no new ones are created.
 - **PDF CVs too.** GroundCV makes a clean Word copy of the PDF, and you check it before it is used.
 - **Cover letter and job email**, using only facts from your CV and your answers.
 - **Changes after delivery** in plain words: "make the Kafka line shorter", "keep it to one
@@ -203,14 +204,12 @@ the chat. `docker compose down -v` removes the app and deletes the volume with e
 
 ## Limitations (v1)
 
-- A PDF CV loses its design: you get a simpler copy in one column. Scans, files with a password
-  and some unusual PDFs cannot be read, and GroundCV asks for the .docx instead.
-- Job posts must be in English.
-- In a CV from a design tool (every line a positioned shape), a new line is added only if the page
-  has room for it, and bullets keep their order. If the shapes are grouped or locked, you get the
-  score, gap questions, cover letter and email, but no tailored file.
-- No new sections are ever created, not even a summary.
-- Answers to career questions keep only statements your profile supports, so they can be brief.
+- **PDF CVs:** you get a simpler design in one column. Scans and files with a password can't be read.
+  A .docx gives the best result.
+- **Job posts** must be in English.
+- **Word CVs from design tools** (every line a positioned shape): a new line is added only if the page
+  has room for it. If the shapes are grouped or locked, you get the score, gap questions, cover letter
+  and email, but no tailored file.
 
 ## Improve GroundCV on your own computer
 

@@ -390,10 +390,14 @@ flowchart LR
     user -- yes --> ingest["Ingest, as for<br/>any Word CV"]
 ```
 
-The copy keeps the words and their order, not the design: it has one column and plain styles. Scans
-(there is no text recognition), files with a password, damaged files and fonts that cannot be turned
-back into letters are refused with a reason. The order of an unusual layout can still be wrong, which
-is why the user checks the copy. A .docx gives the best result.
+The copy keeps the words, not the design: it has one column and plain styles. The check covers the
+words, not their order, and the order of an unusual layout can be wrong. That is why the user checks the
+copy. A .docx gives the best result.
+
+These PDFs are refused with a reason: scans (there is no text recognition), files with a password,
+damaged files, fonts that cannot be turned back into letters, and files over a limit. The limits are
+10 MB, 15 pages, 40 seconds and 2 GB of memory, set by `max_upload_mb`, `pdf_max_pages`,
+`pdf_timeout_s` and `pdf_memory_mb` in `core/config.py`.
 
 ## Checking every new line
 
