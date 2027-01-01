@@ -61,7 +61,7 @@ Then open <http://127.0.0.1:8080>. To use another port, set
 - **Rights:** it runs as a normal user on a read-only file system, without any special rights.
 - **Settings** go in your terminal or in a `.env` file next to `compose.yaml`, which lists the ones that are
   passed on. Run `docker compose up -d` after a change.
-- **Not included:** the [MCP server](#optional-mcp-server). It is in the development container, which
+- **Not included:** the [MCP server](../README.md#use-from-an-mcp-assistant-optional). It is in the development container, which
   `docker compose up -d` does not start.
 
 ## Problems and fixes
@@ -77,20 +77,6 @@ Then open <http://127.0.0.1:8080>. To use another port, set
   Docker Desktop, which is not running. Put `DOCKER_CONTEXT=default` before the command to use Docker
   Engine, or start Docker Desktop and use `compose.desktop.yaml`.
 
-## Coming from the old installer
-
-Until December 2026 GroundCV could also be installed without Docker. That is no longer supported. The old
-app keeps running and uses port 8080, so remove it first. In the project folder:
-
-```bash
-git checkout 5e75fd2 -- uninstall.sh     # Linux and Mac; Windows: uninstall.ps1
-./uninstall.sh                           # Windows: powershell -ExecutionPolicy Bypass -File .\uninstall.ps1
-git rm -f uninstall.sh                   # Windows: uninstall.ps1
-```
-
-It asks before it deletes your profile and saved chats in `~/.groundcv`. They are not moved to Docker:
-download the files you want to keep first, and upload your CV again in the new app.
-
 ## Ollama
 
 GroundCV does not install Ollama for you. On a Mac or Windows, get the app from <https://ollama.com/download>
@@ -104,7 +90,7 @@ Models:
 
 | Model | Size | Use |
 |---|---|---|
-| `gemma4:e4b` | 6.6 GB | Chat model (chosen by the Stage 0 benchmark) |
+| `gemma4:e4b` | 6.6 GB | Chat model |
 | `qwen3-embedding:0.6b` | 0.6 GB | Embeddings for matching |
 
 Recommended Ollama service settings on Linux (`sudo systemctl edit ollama`, then restart it):
@@ -141,7 +127,7 @@ into the data volume. At run time they load offline.
 |---|---|---|---|
 | `jinaai/jina-reranker-v1-tiny-en` | 132 MB | Apache-2.0 | Reranks CV lines for each requirement |
 | `cross-encoder/nli-deberta-v3-small` | 568 MB | Apache-2.0 | Checks each new line is supported by your facts |
-| `BAAI/bge-reranker-base` | 1.1 GB | MIT | Optional; only compared in the Stage 2 evaluation |
+| `BAAI/bge-reranker-base` | 1.1 GB | MIT | Optional; only the tests use it |
 
 ## Settings
 
@@ -153,26 +139,10 @@ run `docker compose up -d`. `compose.yaml` lists the ones that are passed on; to
 GroundCV lets Ollama choose how many processor threads to use. `GROUNDCV_NUM_THREAD=4` sets the number
 yourself. Do not set more than your processor has: replies then become much slower and can time out.
 
-Settings added after release:
+Other settings:
 
 | Variable | Default | What it does |
 |---|---|---|
-| `GROUNDCV_AGENT` | `on` | Free-form change requests after delivery go to the small capped helper (Stage 10). `off` gives a short fixed reply instead |
+| `GROUNDCV_AGENT` | `on` | Free-form change requests after delivery go to the small capped helper. `off` gives a short fixed reply instead |
 | `GROUNDCV_NATURAL_REPLIES` | off | `1` lets the model word the sentence that says what was noted; code checks it and falls back to the fixed sentence. Replies take longer |
-| `GROUNDCV_HELPER_MODEL` | empty | Optional smaller model for routing, answer parsing and job-post reading only. Not recommended: the Stage 9 trial was faster but less accurate |
 | `GROUNDCV_TRACE` | off | Developer timing traces (step names, counts and timings only) |
-
-## Optional: MCP server
-
-It is not in the app's image. It needs a development copy
-([README](../README.md#1-set-up-a-development-copy)), whose data is apart from the app's. Your MCP assistant
-starts this command from the project folder (stdio only):
-
-```bash
-docker compose run --rm -T dev groundcv mcp
-```
-
-It sees only the project folder: put your CV in `private/` and give its path as `/work/groundcv/private/CV.docx`.
-
-It uses the `mcp` Python SDK (MIT). Read the privacy note in the README first: whatever the
-tools return is sent to the connected assistant.

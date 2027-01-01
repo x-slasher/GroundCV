@@ -122,8 +122,7 @@ Open <http://127.0.0.1:8080>. GroundCV listens on your computer only. It starts 
 until you run `docker compose stop`.
 
 To update, run `git pull` and then `docker compose up -d --build`. How to remove it, change settings and
-fix problems is in [docs/SETUP.md](docs/SETUP.md). If you used the old installer, see
-[Coming from the old installer](docs/SETUP.md#coming-from-the-old-installer).
+fix problems is in [docs/SETUP.md](docs/SETUP.md).
 
 ## Using GroundCV
 

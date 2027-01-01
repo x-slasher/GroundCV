@@ -529,8 +529,7 @@ the variable parts last, so Ollama can reuse its cache for the shared beginning.
 ## Speed
 
 On a 6-core laptop CPU with no GPU, the first analysis of the synthetic reference CV took
-about 40 seconds in the Stage 11 live gate and again in Stage 14 (82 seconds in Stage 7). These
-changes made the difference:
+about 40 seconds, down from 82. These changes made the difference:
 
 - The JD check runs first; then CV extraction and job post parsing run at the same time.
 - An unchanged CV reuses its stored facts (65 seconds down to 23 seconds in that step).

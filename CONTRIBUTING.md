@@ -81,31 +81,21 @@ Desktop it cannot reach the app) tailors a made-up CV through a running GroundCV
 files. `FOLDER` must be in the project folder, for example `/work/groundcv/private/check`. It replaces the
 CV stored there, so do not run it against one in use.
 
-Performance work (Stage 7): `docker compose run --rm dev groundcv --trace chat` writes step timings, never
+Performance work: `docker compose run --rm dev groundcv --trace chat` writes step timings, never
 content, to the session folder; `docker compose run --rm dev groundcv trace report` summarises them.
 `scripts/quant_study.py` compares model quantizations and writes `docs/PERFORMANCE.md`;
 `scripts/bench_openvino.py` (needs the `openvino` extra, without Docker) benchmarks OpenVINO against Ollama.
 Both download models only after asking.
 
-Prompt tuning (Stage 8): `docker compose run --rm dev python -m optimize.run --prompt route` tunes a prompt
+Prompt tuning: `docker compose run --rm dev python -m optimize.run --prompt route` tunes a prompt
 with DSPy against the train and dev splits of `tests/eval/routing/` or `tests/eval/answers/`, using only the
 local Ollama (it shows the call estimate and asks first).
 `docker compose run --rm dev python -m optimize.evaluate --prompt route [--adopt]` compares the result with
 the current prompt on the held-out test split and records the decision in `docs/PROMPT-OPTIMIZATION.md`. A
 tuned prompt is adopted only if it clearly wins there and the live gate still passes.
 
-Fine-tuning (Stage 9, needs the `training` extra, without Docker): see [docs/FINETUNE.md](docs/FINETUNE.md).
-`python -m training.generate` writes the synthetic inputs; `training.teach`, `training.review`,
-`training.dataset`, `training.train`, `training.export` and `training.evaluate` take them to an
-adopted (or rejected) model. Teaching and training run on a rented GPU with synthetic data
-only; the tuned model is adopted only if it clearly wins on held-out data and the live gate
-passes with it. Without the extra, the one training test (`needs_training`) is skipped.
-
-Real CVs (owner only, hard rule 7):
-`docker compose run --rm dev python scripts/private_report.py [--patterns]` reads every `.docx` and `.pdf`
-under `private/` and writes `private/cv_report.json` with counts and fixed labels only (no CV text). A
-layout that breaks there becomes a synthetic fixture with the same structure in
-`tests/fixtures/build_fixtures.py`, then a failing test, then a fix.
+Fine-tuning a small helper model (needs the `training` extra, without Docker): see
+[docs/FINETUNE.md](docs/FINETUNE.md).
 
 Adding an AI component? Measure it first: run the evals before and after (`evals/`), and record both
 numbers. Changing the eval baseline needs a reason:

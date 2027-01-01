@@ -292,7 +292,7 @@ async def test_dev_server_stops_when_asked(tmp_path) -> None:
 
 def test_docker_is_the_only_way_to_run_it() -> None:
     """DECISIONS 63: no installer, and the guides never send anyone to one
-    (Ollama has its own; the old uninstaller is mentioned)."""
+    (Ollama has its own)."""
     assert not [p.name for p in REPO.glob("*install*")]
     for name in ("README.md", "docs/SETUP.md", "CONTRIBUTING.md"):
         assert not re.search(r"(?<!un)(?<!ollama\.com/)install\.(sh|ps1)", _read(name)), name

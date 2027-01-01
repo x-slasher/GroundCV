@@ -1,4 +1,4 @@
-# Fine-tuning with distillation (Stage 9)
+# Fine-tuning with distillation
 
 Dev time only. Users never install any of this: the app reads plain prompt files and talks to
 whatever model `GROUNDCV_MODEL` names.
@@ -7,7 +7,7 @@ The `training` extra is too large for the development container, so the recipe b
 without Docker ([CONTRIBUTING.md](../CONTRIBUTING.md#without-docker-linux-only)). Run its commands from
 `backend/` (the Python project); paths such as `training/` and `tests/` are relative to it.
 
-## What it does (amendment A1: CPU only, helper model)
+## What it does (CPU only, helper model)
 
 There is no GPU, so the shipped model cannot be fine-tuned here (7.5B parameters in fp32 need
 more than 14 GB RAM). Instead a **small helper model** is trained on this PC for the three JSON
@@ -49,7 +49,7 @@ Notes from the first run (2026-12-01):
   250. Dataset: 598 train and 74 validation examples.
 
 Nothing leaves this PC: the teacher runs in the local Ollama under the same network guard as
-`optimize/`, and the data is synthetic. Captured real sessions are not used (owner decision 4).
+`optimize/`, and the data is synthetic. Captured real sessions are not used.
 
 ## Recipe (all on this PC, one model job at a time)
 
@@ -85,7 +85,7 @@ uv run --extra training python -m training.export --model ~/.cache/groundcv-trai
 uv run python -m training.evaluate --helper groundcv-ft:<hash> --gate
 ```
 
-## Adoption rule (amendment A1)
+## Adoption rule
 
 The helper is adopted only if all of these hold (a new AI component stays only if the evals show it helps):
 
@@ -93,15 +93,14 @@ The helper is adopted only if all of these hold (a new AI component stays only i
   `evals/metrics.py` (routing 0.03, answers 0.03, label agreement 0.02), and no helper run is
   below the base mean by more than twice that;
 - the median time per target call is at most 0.7 times the shipped app's (at least 30% faster).
-  Speed counts in this decision only; gates never use timings (R48);
+  Speed counts in this decision only; gates never use timings;
 - the full live gate passes with `GROUNDCV_HELPER_MODEL` set, and no line fails the verifier;
 - peak RAM with both models loaded stays under 14 GB.
 
 If adopted, the owner sets `GROUNDCV_HELPER_MODEL=groundcv-ft:<hash>` locally. The shipped
-setting stays empty until the weights are published with a pinned checksum (owner decision 5).
-The build 8 rule (`--model`, a full replacement) is kept for reference.
+setting stays empty until the weights are published with a pinned checksum.
 
-## Developer capture flag (R13)
+## Developer capture flag
 
 `GROUNDCV_TRAINING_CAPTURE=1` appends each model call (prompt name, messages, reply) to
 `private/training/<date>.jsonl`. It works only from a source checkout whose `private/`
