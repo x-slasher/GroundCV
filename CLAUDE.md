@@ -59,6 +59,15 @@ uv run groundcv --help                  # CLI
 cd ../frontend && npm test && npm run build   # web app
 ```
 
+The same without installing anything but Docker (service `dev`; starts in `backend/`, any system):
+
+```bash
+docker compose build dev                       # again after a change in uv.lock or package-lock.json
+docker compose up dev                          # page with live reload on http://127.0.0.1:5173, own data volume
+docker compose run --rm dev pytest -m "not live and not needs_lo"   # any command from the list above
+docker compose run --rm -w /work/groundcv/frontend dev npm test
+```
+
 ## Test levels and markers
 
 | Marker | Needs | When it runs |
@@ -134,7 +143,8 @@ groundcv/
   docs/                public: ARCHITECTURE, SETUP, PERFORMANCE, PROMPT-OPTIMIZATION, FINETUNE;
                        on the owner's PC only (gitignored): PLAN, DECISIONS, PROGRESS, FUTURE, TASKS, stages/
   private/             real files, gitignored, never read into context
-  Dockerfile, compose.yaml, compose.desktop.yaml, .dockerignore   how users run it (Stage 17), checked by backend/scripts/docker_smoke.sh
+  Dockerfile, compose.yaml, compose.desktop.yaml, .dockerignore   how users run it (Stage 17), checked by backend/scripts/docker_smoke.sh;
+                       service `dev` is the development container, checked by backend/scripts/dev_smoke.sh
 ```
 
 ## Conventions

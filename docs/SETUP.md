@@ -61,7 +61,8 @@ Then open <http://127.0.0.1:8080>. To use another port, set
 - **Rights:** it runs as a normal user on a read-only file system, without any special rights.
 - **Settings** go in your terminal or in a `.env` file next to `compose.yaml`, which lists the ones that are
   passed on. Run `docker compose up -d` after a change.
-- **Not included:** the [MCP server](#optional-mcp-server).
+- **Not included:** the [MCP server](#optional-mcp-server). It is in the development container, which
+  `docker compose up -d` does not start.
 
 ## Problems and fixes
 
@@ -160,14 +161,15 @@ Settings added after release:
 
 ## Optional: MCP server
 
-It is not in the Docker image. It needs a development copy on Linux
-([README](../README.md#1-set-up-a-development-copy)); its profile is in `~/.groundcv`, apart from the one in Docker.
+It is not in the app's image. It needs a development copy
+([README](../README.md#1-set-up-a-development-copy)), whose data is apart from the app's. Your MCP assistant
+starts this command from the project folder (stdio only):
 
 ```bash
-cd backend
-uv sync --no-dev --extra mcp
-uv run --no-sync groundcv mcp   # stdio only; your MCP assistant starts this command (from backend/)
+docker compose run --rm -T dev groundcv mcp
 ```
+
+It sees only the project folder: put your CV in `private/` and give its path as `/work/groundcv/private/CV.docx`.
 
 It uses the `mcp` Python SDK (MIT). Read the privacy note in the README first: whatever the
 tools return is sent to the connected assistant.

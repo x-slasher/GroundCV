@@ -39,7 +39,11 @@ def test_s8_t08_app_never_imports_dspy() -> None:
             if any(f"import {m}" in text or f"from {m}" in text for m in ("dspy", "litellm")):
                 users.append(str(path.relative_to(ROOT)))
     assert users == []
-    assert "optimize" not in (ROOT.parent / "Dockerfile").read_text(encoding="utf-8")
+    # Every stage of the image that users run; the development image may have them (DECISIONS 65).
+    stages = (ROOT.parent / "Dockerfile").read_text(encoding="utf-8").split("\nFROM ")
+    app = [stage for stage in stages if not stage.startswith("system AS dev\n")]
+    assert len(app) == len(stages) - 1
+    assert "optimize" not in "".join(app)
 
 
 def _fake_factory(fake: FakeLLM):  # type: ignore[no-untyped-def]

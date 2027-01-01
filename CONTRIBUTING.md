@@ -18,24 +18,50 @@ together, with diagrams.
 
 ## Development
 
-The Python project (app code, tests, evals and developer tools) is in `backend/`; every `uv`
-and `scripts/` command and every Python path below is relative to it. The web app is in
+The Python project (app code, tests, evals and developer tools) is in `backend/`; every
+`scripts/` command and every Python path below is relative to it. The web app is in
 `frontend/`.
+
+Everything runs in the development container, on any system with Docker. Set it up as in the
+[README](README.md#1-set-up-a-development-copy); commands start in `backend/`.
+
+```bash
+docker compose up dev                                               # page with live reload on http://127.0.0.1:5173
+docker compose run --rm dev pytest -m "not live and not needs_lo"   # fast tests, no Ollama, no LibreOffice
+docker compose run --rm dev pytest -m needs_lo                      # uses LibreOffice
+docker compose run --rm dev pytest -m live --live                   # needs Ollama and the models
+docker compose run --rm dev ruff check .
+docker compose run --rm dev ruff format --check .
+docker compose run --rm dev scripts/gate.sh 18                      # lint + every stage's tests
+docker compose run --rm -w /work/groundcv/frontend dev npm test     # web app
+docker compose run --rm -w /work/groundcv/frontend dev npm run build
+```
+
+Where this page says `uv run ...`, put `docker compose run --rm dev` before it (with Docker Desktop,
+`scripts/installed_check.py` cannot reach the app from there). To add a package, change the lock
+file and build the image again:
+
+```bash
+docker compose run --rm dev uv add --no-sync NAME
+docker compose run --rm -w /work/groundcv/frontend dev npm install --package-lock-only NAME
+docker compose build dev
+```
+
+The container is Linux on every computer, and CI runs the tests on Linux too. Lock and delete stored files
+through `core/files.py`, and always name the encoding of a text file.
+
+### Without Docker (Linux only)
+
+The very large `training` and `openvino` extras are not in the development image. For those you need a copy
+without Docker, with [uv](https://docs.astral.sh/uv/) and, for rendering, LibreOffice and the fonts named in
+the `Dockerfile`:
 
 ```bash
 cd backend
 uv sync --all-extras                            # or only the ones you need: optimize, training, mcp, openvino
-uv run pytest -m "not live and not needs_lo"   # fast tests, no Ollama, no LibreOffice
-uv run pytest -m needs_lo                       # needs LibreOffice
-uv run pytest -m live --live                    # needs Ollama and the models
-uv run ruff check . && uv run ruff format --check .
-scripts/gate.sh 18                              # lint + every stage's tests
-cd ../frontend && npm ci && npm test && npm run build   # web app
 ```
 
-GroundCV runs in Docker only, so the code and these tests are for Linux (on Windows, use WSL). CI runs
-them there, and builds and checks the image on Intel/AMD and on ARM. Lock and delete stored files through
-`core/files.py`, and always name the encoding of a text file.
+It keeps its data in `~/.groundcv`.
 
 ### Testing the container
 
@@ -43,9 +69,11 @@ them there, and builds and checks the image on Intel/AMD and on ARM. Lock and de
 `--desktop` does the same with the file for Docker Desktop. It
 uses its own port and data volume, so a GroundCV you already use in Docker keeps its data. A new file or
 folder that the app needs at run time must be added to `.dockerignore`, which lists what may go in.
+`scripts/dev_smoke.sh`, also with `--desktop`, checks the development container. Run both kinds of script on the
+Linux computer itself, not in the container.
 
-Do you have Docker Desktop on a Mac or Windows? Follow "Run with Docker" in the
-[README](README.md#run-with-docker), tailor a CV, and tell us in an issue what was unclear or failed, with your
+Do you have Docker Desktop on a Mac or Windows? Follow the "Quick start" in the
+[README](README.md#quick-start), tailor a CV, and tell us in an issue what was unclear or failed, with your
 system, memory and the seconds until the first score. Look at the DOCX in Word and at the PDF: are the fonts,
 the sidebar and the page count right? Never attach your CV or a job post, and check screenshots for personal
 details.
@@ -56,10 +84,10 @@ Ollama and checks both files. It replaces the CV stored there, so do not run it 
 Performance work (Stage 7): `uv run groundcv --trace chat` (or `GROUNDCV_TRACE=1`) writes
 step timings, never content, to the session folder; `uv run groundcv trace report` summarises
 them. `scripts/quant_study.py` compares model quantizations and writes `docs/PERFORMANCE.md`;
-`scripts/bench_openvino.py` (needs `uv sync --extra openvino`) benchmarks OpenVINO against
+`scripts/bench_openvino.py` (needs the `openvino` extra, without Docker) benchmarks OpenVINO against
 Ollama. Both download models only after asking.
 
-Prompt tuning (Stage 8, needs the `optimize` extra): `uv run python -m optimize.run --prompt
+Prompt tuning (Stage 8): `uv run python -m optimize.run --prompt
 route` tunes a prompt with DSPy against the train and dev splits of `tests/eval/routing/` or
 `tests/eval/answers/`, using only the local Ollama (it shows the call estimate and asks first).
 `uv run python -m optimize.evaluate --prompt route [--adopt]` compares the result with the
@@ -67,7 +95,7 @@ current prompt on the held-out test split and records the decision in
 `docs/PROMPT-OPTIMIZATION.md`. A tuned prompt is adopted only if it clearly wins there and the
 live gate still passes.
 
-Fine-tuning (Stage 9, needs the `training` extra): see [docs/FINETUNE.md](docs/FINETUNE.md).
+Fine-tuning (Stage 9, needs the `training` extra, without Docker): see [docs/FINETUNE.md](docs/FINETUNE.md).
 `python -m training.generate` writes the synthetic inputs; `training.teach`, `training.review`,
 `training.dataset`, `training.train`, `training.export` and `training.evaluate` take them to an
 adopted (or rejected) model. Teaching and training run on a rented GPU with synthetic data

@@ -25,7 +25,7 @@ jobs:
       - name: Lint
         run: uv run ruff check . && uv run ruff format --check .
       - name: Shell scripts
-        run: uv run shellcheck scripts/gate.sh scripts/docker_smoke.sh
+        run: uv run shellcheck scripts/gate.sh scripts/docker_smoke.sh scripts/dev_smoke.sh
       - name: Licenses
         run: uv run python scripts/check_licenses.py
       - name: Fast tests
@@ -70,3 +70,5 @@ jobs:
       - uses: actions/checkout@v5
       - run: backend/scripts/docker_smoke.sh
       - run: backend/scripts/docker_smoke.sh --desktop
+      - run: backend/scripts/dev_smoke.sh  # the container for changing GroundCV
+      - run: backend/scripts/dev_smoke.sh --desktop

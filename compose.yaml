@@ -45,5 +45,27 @@ services:
       start_period: 60s
       start_interval: 2s
 
+  # For changing GroundCV: README, "Improve GroundCV on your own computer". Starts only when named.
+  dev:
+    profiles: [dev]
+    build:
+      context: .
+      target: dev
+    image: groundcv:dev
+    network_mode: host
+    user: "${GROUNDCV_UID:-1000}:${GROUNDCV_GID:-1000}"  # so that new files belong to you
+    environment:
+      OLLAMA_HOST:
+      GROUNDCV_MODEL:
+      GROUNDCV_EMBED_MODEL:
+      GROUNDCV_API_PORT: "8090"  # the app itself may keep running on 8080
+    volumes:
+      - .:/work/groundcv
+      - dev-data:/data  # apart from the profile and chats of the app
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+
 volumes:
   data:
+  dev-data:

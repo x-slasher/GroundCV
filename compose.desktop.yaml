@@ -18,5 +18,22 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
+  dev:
+    extends:
+      file: compose.yaml
+      service: dev
+    network_mode: !reset null
+    # Runs the command given after "dev", from any folder.
+    entrypoint: [python, /work/groundcv/backend/scripts/container_forward.py]
+    command: [python, scripts/dev_server.py]
+    environment:
+      OLLAMA_HOST: http://127.0.0.1:11434
+      CHOKIDAR_USEPOLLING: "1"  # a folder shared from Windows does not report changes by itself
+    ports:
+      - "127.0.0.1:5173:5174"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
 volumes:
   data:
+  dev-data:

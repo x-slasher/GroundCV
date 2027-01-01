@@ -154,14 +154,15 @@ requests, with no rule broken). Set `GROUNDCV_AGENT=off` to get a short fixed re
 ### Use from an MCP assistant (optional)
 
 GroundCV can also serve its tools to an assistant that speaks the Model Context Protocol
-(MCP). It uses stdio only, so no network port is opened. It is not in the Docker image: it needs a
-[development copy](#1-set-up-a-development-copy) on Linux.
+(MCP). It uses stdio only, so no network port is opened. It is not in the app's image: it needs a
+[development copy](#1-set-up-a-development-copy).
 
 ```bash
-cd backend
-uv sync --no-dev --extra mcp
-uv run --no-sync groundcv mcp     # the command your assistant starts (from backend/)
+docker compose run --rm -T dev groundcv mcp     # the command your assistant starts (from the groundcv folder)
 ```
+
+It sees only the project folder, so put your CV in `private/` and give its path as
+`/work/groundcv/private/CV.docx`. Its data is apart from the app's.
 
 Tools: `analyze` (a job post and the path of your .docx CV; GroundCV copies the file and never
 changes it), `record_answers`, `correct_fact`, `propose_additions`, `approve_additions`,
@@ -214,65 +215,70 @@ Vite and TypeScript).
 
 ### 1. Set up a development copy
 
-To use GroundCV, follow the [Quick start](#quick-start). To change its code, you need this copy on Linux
-(on Windows, inside WSL); it runs without Docker, and other systems are not supported.
+Development runs in Docker too, with the same LibreOffice and fonts as the app, so these commands are
+the same on Linux, Mac and Windows. You need Docker, Git and Ollama, as in the
+[Quick start](#quick-start). On a Mac or Windows, write the `.env` line from there first.
 
 ```bash
 git clone https://github.com/x-slasher/groundcv.git
-cd groundcv/backend
-uv sync --all-extras                       # Python 3.12 to 3.14 and every dependency
-ollama pull gemma4:e4b                     # chat model
-ollama pull qwen3-embedding:0.6b           # embedding model
-uv run python scripts/download_models.py   # reranker and NLI models (asks first)
-cd ../frontend && npm ci && npm run build  # web app: dependencies, then the page itself
+cd groundcv
+docker compose build dev                   # an image of about 1.8 GB, with Python, Node.js, LibreOffice and the fonts
+ollama pull gemma4:e4b                     # chat model, if you don't have it yet
+ollama pull qwen3-embedding:0.6b           # embedding model, if you don't have it yet
+docker compose run --rm dev python scripts/download_models.py --all   # 1.8 GB, asks first
 ```
 
-You also need [Node.js](https://nodejs.org) 20.19 or newer in version 20, or 22.12 or newer, and for
-rendering LibreOffice and the fonts:
+`--all` also gets a model that only the tests use; without it, those tests are skipped.
+
+On Linux, if `id -u` does not print 1000, first put your own numbers from `id -u` and `id -g` in `.env`,
+so that new files belong to you:
 
 ```bash
-sudo apt install libreoffice-writer fonts-crosextra-carlito fonts-crosextra-caladea fonts-liberation fontconfig
+GROUNDCV_UID=1001
+GROUNDCV_GID=1001
 ```
 
-[docs/SETUP.md](docs/SETUP.md#ollama) has Ollama settings that make it faster. A development copy keeps its
-data in `~/.groundcv`, apart from the Docker volume.
+Tried on Linux only, with the setup for Docker Desktop as well, but not on a real Mac or Windows computer.
+On Windows, a project folder inside WSL is faster.
 
-### 2. Run it from source
-
-Stop the container first (`docker compose stop`), because both use port 8080. Then, from the `groundcv`
-folder:
+### 2. Run your copy
 
 ```bash
-cd backend && uv run groundcv serve        # API and built web app on http://127.0.0.1:8080
+docker compose up dev                      # Ctrl+C stops it
 ```
 
-To work on the web app, keep that running and open a second terminal in the `groundcv` folder:
+Open <http://127.0.0.1:5173>. Edit the files with your usual editor: the page reloads when you change the
+web app. After a change in the Python code, run `docker compose restart dev`. The app on port 8080 can keep
+running, because the development copy has its own port and its own data (the Docker volume
+`groundcv_dev-data`; `docker compose down -v` deletes both).
+
+For backend work, the terminal is often quicker than the browser:
 
 ```bash
-cd frontend && npm run dev                 # live-reloading web app on http://127.0.0.1:5173
+docker compose run --rm dev groundcv chat
+docker compose run --rm dev groundcv analyze /work/groundcv/private/CV.docx /work/groundcv/private/JD.txt
 ```
 
-The dev server forwards `/api` calls to the backend. The page on port 8080 shows your web changes only
-after `npm run build` in `frontend/`. For backend work,
-`uv run groundcv chat` is often quicker than the browser, and `uv run groundcv analyze CV.docx JD.txt`
-gives a quick score.
+The container sees only the project folder. Put a real CV in `private/`, which Git ignores.
 
-To try your change in the container, run `docker compose up -d --build`.
+To try your change in the app itself, run `docker compose up -d --build`.
 
 ### 3. Run the tests
 
 ```bash
-cd backend
-uv run pytest -m "not live and not needs_lo"   # fast tests: no Ollama, no LibreOffice (minutes)
-uv run pytest -m needs_lo                      # rendering tests: need LibreOffice
-uv run pytest -m live --live                   # end-to-end tests: need Ollama and the models
-uv run ruff check . && uv run ruff format --check .
-scripts/gate.sh 18                             # lint + every test from every stage
-cd ../frontend && npm test && npm run build
+docker compose run --rm dev pytest -m "not live and not needs_lo"   # fast tests: no Ollama, no LibreOffice (minutes)
+docker compose run --rm dev pytest -m needs_lo                      # rendering tests: use LibreOffice
+docker compose run --rm dev pytest -m live --live                   # end-to-end tests: need Ollama and the models
+docker compose run --rm dev ruff check .
+docker compose run --rm dev ruff format --check .
+docker compose run --rm dev scripts/gate.sh 18                      # lint + every test from every stage
+docker compose run --rm -w /work/groundcv/frontend dev npm test     # web app
+docker compose run --rm -w /work/groundcv/frontend dev npm run build
 ```
 
 The fast tests replace the language model with a fake one, so they need no GPU or Ollama. All of
 them take about 6 minutes on a laptop; while you work, run one folder, such as `tests/stage4`.
+Commands start in `backend/`.
 
 ### 4. Find the right place to change
 
@@ -296,14 +302,15 @@ them take about 6 minutes on a laptop; while you work, run one folder, such as `
 If your change touches matching, answer reading, routing, wording or verification, measure it.
 The eval sets in `backend/tests/eval/` are synthetic and labelled.
 
+Put `docker compose run --rm dev` before each command:
+
 ```bash
-cd backend
-uv run python scripts/ci_evals.py              # evals on recorded model replies, no Ollama needed;
-                                               # fails if a metric is worse than evals/baseline.json
-uv run pytest -m live --live                   # live evals with Ollama; reports go to evals/reports/
-uv run python -m evals.conversations           # whole made-up chats with Ollama; prints a pass rate
-uv run python scripts/rerecord.py              # after a prompt change: record fresh replies
-uv run python -m evals.accept --reason "why"   # accept the new numbers as the baseline
+python scripts/ci_evals.py              # evals on recorded model replies, no Ollama needed;
+                                        # fails if a metric is worse than evals/baseline.json
+pytest -m live --live                   # live evals with Ollama; reports go to evals/reports/
+python -m evals.conversations           # whole made-up chats with Ollama; prints a pass rate
+python scripts/rerecord.py              # after a prompt change: record fresh replies
+python -m evals.accept --reason "why"   # accept the new numbers as the baseline
 ```
 
 Run the evals before and after your change, and keep the change only if the numbers improve.
@@ -326,11 +333,11 @@ the ones that were not adopted.
 ## Repository layout
 
 - `backend/`: the Python project. App code is in `core/`, `conversation/`, `api/` and
-  `mcp_server/`, next to tests, evals and developer tools. Run `uv` commands from here.
+  `mcp_server/`, next to tests, evals and developer tools. Development commands run from here.
 - `frontend/`: the web app. It is built into `frontend/dist/`, which the server serves.
 - `docs/`: architecture, setup, performance, prompt-tuning and fine-tuning notes.
-- `Dockerfile`, `compose.yaml`, `compose.desktop.yaml`: run GroundCV in a container, on Linux and
-  with Docker Desktop.
+- `Dockerfile`, `compose.yaml`, `compose.desktop.yaml`: run GroundCV, or a development copy of
+  it, in a container, on Linux and with Docker Desktop.
 
 ## Third-party components
 
@@ -339,11 +346,11 @@ All Python dependencies are MIT, BSD or Apache-2.0 licensed (checked by
 traces use `opentelemetry-api` and `opentelemetry-sdk` (Apache-2.0, local file output only).
 The optional `openvino` extra (`openvino-genai`, Apache-2.0) is used only by the developer
 benchmark `backend/scripts/bench_openvino.py`. The optional `optimize` extra (`dspy` and
-`optuna`, MIT) is used only for developer prompt tuning in `backend/optimize/` and is not in
-the Docker image; it pulls in `orjson` (MPL-2.0 parts, used unmodified) and `regex`
+`optuna`, MIT) is used only for developer prompt tuning in `backend/optimize/` and is in the
+development image, not in the app; it pulls in `orjson` (MPL-2.0 parts, used unmodified) and `regex`
 (Apache-2.0 and CNRI-Python). The optional `training` extra (`torch`, CPU build, BSD;
 `transformers`, `peft`, `sentencepiece`, Apache-2.0) is used only for developer fine-tuning
-in `backend/training/` ([docs/FINETUNE.md](docs/FINETUNE.md)) and is not in the Docker
+in `backend/training/` ([docs/FINETUNE.md](docs/FINETUNE.md)) and is in neither
 image. Page images are made with `pypdfium2` (Apache-2.0 or BSD-3-Clause; it includes
 PDFium). LibreOffice, Ollama and the ONNX models run as separate programs or data files (see
 [docs/SETUP.md](docs/SETUP.md)).

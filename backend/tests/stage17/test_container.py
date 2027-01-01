@@ -3,9 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import re
+import signal
+import sys
+import time
 from pathlib import Path
 
+import pytest
 import yaml
 
 from scripts import container_forward
@@ -161,6 +166,130 @@ def test_s17_t05_packages_in_the_image() -> None:
     assert "npm ci" in dockerfile
 
 
+def _dev() -> dict:
+    return yaml.safe_load(_read("compose.yaml"))["services"]["dev"]
+
+
+def test_dev_starts_only_when_named_and_keeps_the_rules() -> None:
+    """DECISIONS 65: the development container has the same limits as the app and never touches
+    the app's port or data."""
+    service = _dev()
+    assert service["profiles"] == ["dev"]
+    assert service["network_mode"] == "host" and "ports" not in service
+    assert service["cap_drop"] == ["ALL"]
+    assert service["security_opt"] == ["no-new-privileges:true"]
+    assert not service.get("privileged")
+    assert service["environment"]["GROUNDCV_API_PORT"] not in ("8080", 8080)
+    app_data = {v.split(":")[0] for v in _service()["volumes"]}
+    dev_data = {v.split(":")[0] for v in service["volumes"]}
+    assert not app_data & dev_data
+    assert service["build"]["target"] == "dev" and service["image"] != _service()["image"]
+
+
+def test_dev_on_docker_desktop_stays_on_this_machine() -> None:
+    """DECISIONS 65: on Docker Desktop only the page is opened, on 127.0.0.1 only."""
+    service = yaml.load(_read("compose.desktop.yaml"), _Loader)["services"]["dev"]  # noqa: S506
+    assert service["extends"] == {"file": "compose.yaml", "service": "dev"}
+    assert service["network_mode"] is None
+    assert service["ports"] == ["127.0.0.1:5173:5174"]
+    assert service["extra_hosts"] == ["host.docker.internal:host-gateway"]
+    assert service["environment"]["OLLAMA_HOST"] == "http://127.0.0.1:11434"
+    assert not {"volumes", "cap_drop", "security_opt", "user", "privileged"} & set(service)
+    assert container_forward.DEV_PAGE == ("127.0.0.1", 5173)
+    assert container_forward.DEV_DOOR[1] == 5174
+
+
+def test_app_image_has_no_development_tools() -> None:
+    """DECISIONS 65: the image that users run is the last stage and takes nothing from "dev"."""
+    text = re.sub(r"^#.*\n", "", _read("Dockerfile"), flags=re.M)
+    stages = re.split(r"^FROM ", text, flags=re.M)[1:]
+    app = stages[-1]
+    system = next(s for s in stages if re.match(r"\S+ AS system$", s, re.M))
+    assert re.match(r"system$", app, re.M)
+    for text in (app, system):
+        assert not re.search(r"--from=dev|/bin/node|node_modules|\bnpm\b|/work\b|\buv\b", text)
+    assert "build" in _service() and "target" not in str(_service()["build"])
+
+
+def _program(folder: Path, name: str, script: str) -> None:
+    """A stand-in for a program, found first on the PATH."""
+    folder.mkdir(exist_ok=True)
+    path = folder / name
+    path.write_text(f"#!/bin/sh\n{script}\n", encoding="utf-8")
+    path.chmod(0o755)
+
+
+async def test_forwarder_runs_the_command_it_is_given(tmp_path, monkeypatch) -> None:
+    """DECISIONS 65: a command's exit code is passed on and the page of the web development
+    server is opened; without a command it is `groundcv serve` and the app, as before."""
+    opened = []
+    listen = container_forward.listen
+
+    async def note(door, target):
+        opened.append((door, target))
+        return await listen(("127.0.0.1", 0), target)
+
+    monkeypatch.setattr(container_forward, "listen", note)
+    _program(tmp_path / "bin", "groundcv", f'echo "$@" >{tmp_path}/args; exit 3')
+    monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}{os.pathsep}{os.environ['PATH']}")
+    ollama = (container_forward.OLLAMA_DOOR, container_forward.OLLAMA)
+
+    assert await container_forward.main([sys.executable, "-c", "raise SystemExit(7)"]) == 7
+    assert opened == [(container_forward.DEV_DOOR, container_forward.DEV_PAGE), ollama]
+    assert not (tmp_path / "args").exists()
+
+    opened.clear()
+    assert await container_forward.main([]) == 3
+    assert opened == [(container_forward.APP_DOOR, container_forward.APP), ollama]
+    assert (tmp_path / "args").read_text(encoding="utf-8").strip() == "serve"
+
+
+def _until(path: Path) -> None:
+    end = time.monotonic() + 10
+    while not path.exists():
+        assert time.monotonic() < end, f"no {path.name}"
+        time.sleep(0.02)
+
+
+async def _dev_server(tmp_path: Path, *ending: str) -> asyncio.subprocess.Process:
+    """scripts/dev_server.py with stand-ins that run until stopped, except those in `ending`."""
+    for name in ("groundcv", "npx"):
+        stays = (
+            f"trap 'echo >{tmp_path}/{name}.stopped; exit 0' TERM\n"
+            f"echo >{tmp_path}/{name}.up\nwhile :; do sleep 0.05; done"
+        )
+        wait = f"while [ ! -e {tmp_path}/end ]; do sleep 0.02; done"
+        ends = f"echo >{tmp_path}/{name}.up\n{wait}\nexit 5"
+        _program(tmp_path / "bin", name, ends if name in ending else stays)
+    server = await asyncio.create_subprocess_exec(
+        sys.executable,
+        str(REPO / "backend/scripts/dev_server.py"),
+        env=os.environ | {"PATH": f"{tmp_path / 'bin'}{os.pathsep}{os.environ['PATH']}"},
+    )
+    for name in ("groundcv", "npx"):
+        await asyncio.to_thread(_until, tmp_path / f"{name}.up")
+    return server
+
+
+@pytest.mark.parametrize(("ends", "stays"), [("groundcv", "npx"), ("npx", "groundcv")])
+async def test_dev_server_ends_both_programs_together(tmp_path, ends, stays) -> None:
+    """DECISIONS 65: when one program ends, the other is stopped and the failure is reported."""
+    server = await _dev_server(tmp_path, ends)
+    (tmp_path / "end").touch()
+    assert await asyncio.wait_for(server.wait(), 10) == 5
+    assert (tmp_path / f"{stays}.stopped").exists()
+
+
+async def test_dev_server_stops_when_asked(tmp_path) -> None:
+    """DECISIONS 65: `docker compose stop` ends both programs, and that is no failure."""
+    server = await _dev_server(tmp_path)
+    await asyncio.sleep(0.3)  # the programs are up a moment before the signal is listened for
+    server.send_signal(signal.SIGTERM)
+    assert await asyncio.wait_for(server.wait(), 10) == 0
+    for name in ("groundcv", "npx"):
+        assert (tmp_path / f"{name}.stopped").exists()
+
+
 def test_docker_is_the_only_way_to_run_it() -> None:
     """DECISIONS 63: no installer, and the guides never send anyone to one
     (Ollama has its own; the old uninstaller is mentioned)."""
@@ -182,5 +311,8 @@ def test_s17_t11_ci_builds_and_checks_the_image() -> None:
     steps = "\n".join(str(step.get("run", "")) for step in jobs["docker"]["steps"])
     assert "backend/scripts/docker_smoke.sh" in steps
     assert "backend/scripts/docker_smoke.sh --desktop" in steps
+    assert "backend/scripts/dev_smoke.sh" in steps.splitlines()
+    assert "backend/scripts/dev_smoke.sh --desktop" in steps
     lint = "\n".join(str(step.get("run", "")) for step in jobs["python"]["steps"])
     assert re.search(r"shellcheck .*docker_smoke\.sh", lint, re.S)
+    assert re.search(r"shellcheck .*dev_smoke\.sh", lint, re.S)
