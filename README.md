@@ -78,13 +78,18 @@ models are installed on your computer itself.
 
 ### Requirements
 
-| | Linux | Mac | Windows |
-|---|---|---|---|
-| Docker | [Docker Engine](https://docs.docker.com/engine/install/) 25 or newer | [Docker Desktop](https://docs.docker.com/desktop/) | [Docker Desktop](https://docs.docker.com/desktop/) |
-| Also needed | [Ollama](https://ollama.com), Git | [Ollama](https://ollama.com/download), Git | [Ollama](https://ollama.com/download), [Git](https://git-scm.com/download/win) |
+GroundCV runs on Linux, Mac and Windows. Install these first:
 
-You need about 12 GB of free disk space, models included, and 16 GB of memory is recommended. Docker
-Desktop needs some memory of its own next to Ollama's. No GPU is needed.
+- **Docker:** [Docker Engine](https://docs.docker.com/engine/install/) 25 or newer on Linux,
+  [Docker Desktop](https://docs.docker.com/desktop/) on Mac and Windows.
+- **[Ollama](https://ollama.com/download)**, which runs the AI models on your computer.
+- **[Git](https://git-scm.com/downloads)**, to download GroundCV.
+
+Your computer needs:
+
+- **Disk:** about 12 GB free, models included.
+- **Memory:** 16 GB is recommended. Docker Desktop needs some of its own next to Ollama's.
+- **Graphics card:** not needed.
 
 GroundCV was built and tested on Linux with a 6-core laptop CPU. The Docker Desktop setup was tried on
 Linux only; nobody has reported using it on a real Mac or Windows computer yet. If you do,
@@ -332,14 +337,30 @@ the ones that were not adopted.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the full guide and the pull request checklist.
 
-## Repository layout
+## Project structure
 
-- `backend/`: the Python project. App code is in `core/`, `conversation/`, `api/` and
-  `mcp_server/`, next to tests, evals and developer tools. Development commands run from here.
-- `frontend/`: the web app. It is built into `frontend/dist/`, which the server serves.
-- `docs/`: architecture, setup, performance, prompt-tuning and fine-tuning notes.
-- `Dockerfile`, `compose.yaml`, `compose.desktop.yaml`: run GroundCV, or a development copy of
-  it, in a container, on Linux and with Docker Desktop.
+```text
+groundcv/
+├── backend/              Python: the server and everything that works on a CV
+│   ├── core/             reads the CV and job post, scores, checks lines, writes the files
+│   ├── conversation/     the chat: understands messages and decides the next step
+│   ├── api/              the local web server
+│   ├── mcp_server/       optional connection for AI assistants
+│   ├── tests/            tests, with made-up CVs and job posts
+│   ├── evals/            measures how good the results are
+│   ├── optimize/         experiments with prompts
+│   ├── training/         experiments with a smaller model
+│   └── scripts/          model downloads, test runner and other tools
+├── frontend/             React and TypeScript: the chat page and the "My data" page
+├── docs/                 setup, architecture and performance guides
+├── Dockerfile            builds the app, and the development container
+├── compose.yaml          starts it on Linux
+└── compose.desktop.yaml  starts it with Docker Desktop (Mac and Windows)
+```
+
+The page in `frontend/` sends your messages to `backend/api/`. `conversation/` decides what to do and
+calls the tools in `core/`, which do the work and hold the safety checks. The AI models run outside the
+project, in Ollama. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains each part in detail.
 
 ## License
 
